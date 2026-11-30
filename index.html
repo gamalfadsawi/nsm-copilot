@@ -414,6 +414,16 @@
                   <option value="Terkirim ke Sales">Terkirim ke Sales</option>
                   <option value="Selesai">Selesai</option>
                 </select>
+                <div class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5" role="group" aria-label="Mode Tampilan">
+                  <button type="button" id="btnReqViewGrid" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-2xs transition-colors" title="Tampilan Kartu Grid">
+                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                    <span>Grid</span>
+                  </button>
+                  <button type="button" id="btnReqViewTable" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors" title="Tampilan Daftar Tabel">
+                    <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                    <span>Table List</span>
+                  </button>
+                </div>
                 <button id="btnAddRequest" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                   <span>Tambah Request / Penugasan</span>
@@ -433,6 +443,24 @@
           </div>
 
           <div id="requestsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+          <div id="requestsTableWrap" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  <tr>
+                    <th class="py-3 px-3.5">Kode &amp; Jenis</th>
+                    <th class="py-3 px-3.5">Instansi / KLPD &amp; Detail</th>
+                    <th class="py-3 px-3.5">Bendera &amp; Pagu</th>
+                    <th class="py-3 px-3.5">Sales Penugasan</th>
+                    <th class="py-3 px-3.5">Batas / Visit</th>
+                    <th class="py-3 px-3.5">Status</th>
+                    <th class="py-3 px-3.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="requestsTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
           <div id="requestsEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">
             Belum ada data request sales atau program penugasan pusat yang cocok dengan filter.
           </div>
@@ -1713,6 +1741,7 @@
     let charts = { method: null, wa: null };
     let monitoringPage = 1;
     const MONITORING_PAGE_SIZE = 25;
+    let requestsViewMode = 'grid';
 
     function saveState() {
       const json = JSON.stringify(state);
@@ -2421,10 +2450,25 @@
         return (!fJenis || jenis === fJenis) && matchesSalesQuery(r.salesId, fSalesQuery) && (!fStatus || r.status === fStatus);
       });
       const grid = document.getElementById('requestsGrid');
+      const tableWrap = document.getElementById('requestsTableWrap');
+      const tableBody = document.getElementById('requestsTableBody');
       const empty = document.getElementById('requestsEmpty');
+      const btnGrid = document.getElementById('btnReqViewGrid');
+      const btnTable = document.getElementById('btnReqViewTable');
+
+      if (btnGrid && btnTable) {
+        const activeBtnCls = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-2xs transition-colors';
+        const inactiveBtnCls = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors';
+        btnGrid.className = requestsViewMode === 'grid' ? activeBtnCls : inactiveBtnCls;
+        btnTable.className = requestsViewMode === 'table' ? activeBtnCls : inactiveBtnCls;
+      }
+
       grid.innerHTML = '';
+      if (tableBody) tableBody.innerHTML = '';
 
       if (filtered.length === 0) {
+        grid.classList.add('hidden');
+        if (tableWrap) tableWrap.classList.add('hidden');
         empty.classList.remove('hidden');
         return;
       }
@@ -2436,6 +2480,88 @@
         'Terkirim ke Sales': 'bg-indigo-50 text-indigo-700 border-indigo-200',
         'Selesai': 'bg-emerald-50 text-emerald-700 border-emerald-200'
       };
+
+      if (requestsViewMode === 'table' && tableWrap && tableBody) {
+        grid.classList.add('hidden');
+        tableWrap.classList.remove('hidden');
+
+        filtered.forEach(r => {
+          const sales = state.sales.find(s => s.id === r.salesId);
+          const jenis = normalizeJenisRequest(r.jenisRequest);
+          const isPusat = jenis === 'Program Penugasan Pusat';
+          const jenisPill = isPusat
+            ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">Program Penugasan Pusat</span>`
+            : `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Request Sales</span>`;
+          const sirupBadge = r.sirupId
+            ? `<a href="${escapeHtml(getSirupDetailUrl(r.sirupId))}" target="_blank" rel="noopener noreferrer" title="Buka detail paket SIRUP" class="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-mono font-semibold underline decoration-indigo-300">${escapeHtml(r.sirupId)}<i data-lucide="external-link" class="w-2.5 h-2.5"></i></a>`
+            : '';
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/80 transition-colors align-top';
+          tr.innerHTML = `
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-mono text-[11px] font-bold text-slate-700">${escapeHtml(r.id)}</span>
+                ${sirupBadge}
+              </div>
+              <div class="mt-1">${jenisPill}</div>
+            </td>
+            <td class="py-3 px-3.5 max-w-xs">
+              <p class="font-bold text-slate-900 leading-snug">${escapeHtml(r.kategori)}</p>
+              <p class="text-[11px] font-semibold text-indigo-600 mt-0.5">${escapeHtml(r.instansi)}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(r.detail)}</p>
+            </td>
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              ${r.namaBendera ? `<p class="text-[11px] font-semibold text-purple-800">${escapeHtml(r.namaBendera)}</p>` : '<p class="text-[11px] text-slate-400 italic">-</p>'}
+              ${r.pagu ? `<p class="text-[11px] font-bold text-emerald-700 tabular-nums mt-0.5">${formatRupiahFull(r.pagu)}</p>` : '<p class="text-[11px] text-slate-400 mt-0.5">Rp 0</p>'}
+            </td>
+            <td class="py-3 px-3.5">
+              ${sales ? `
+                <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(sales.id)}</span>
+                <p class="font-semibold text-slate-900 mt-0.5">${escapeHtml(sales.nama)}</p>
+                <p class="text-[10px] text-slate-500 line-clamp-1">${escapeHtml(sales.area)}</p>
+              ` : '<span class="text-slate-400 italic">-</span>'}
+            </td>
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <span class="font-semibold ${r.prioritas === 'Tinggi' ? 'text-rose-600' : 'text-slate-700'}">${escapeHtml(normalizeExcelDate(r.deadline, '-'))}</span>
+              <p class="text-[10px] text-slate-500 mt-0.5">Prioritas: ${escapeHtml(r.prioritas)}</p>
+            </td>
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <select data-req-status-sel class="text-xs px-2 py-1.5 rounded-lg border font-semibold ${statusBadge[r.status] || 'bg-slate-50 border-slate-300 text-slate-700'}">
+                ${buildSelectOptions(MASTER_ENUMS.REQUEST_STATUS, r.status)}
+              </select>
+            </td>
+            <td class="py-3 px-3.5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button data-req-wa-btn class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold inline-flex items-center gap-1" title="Follow-up Sales via WA">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  <span>WA</span>
+                </button>
+                <button data-edit-req class="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors" title="Edit / Hapus Data">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          `;
+          tr.querySelector('[data-edit-req]').addEventListener('click', () => openEditRequestModal(r));
+          tr.querySelector('[data-req-status-sel]').addEventListener('change', (e) => {
+            syncRequestStatusChange(r, e.target.value);
+            saveState();
+            renderAll();
+            showToast(`Status ${r.id} diubah ke "${r.status}" & tersinkron ke WA/SIRUP.`, 'success');
+          });
+          tr.querySelector('[data-req-wa-btn]').addEventListener('click', () => {
+            if (r.salesId) selectedSalesId = r.salesId;
+            switchTab('followup');
+          });
+          tableBody.appendChild(tr);
+        });
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      if (tableWrap) tableWrap.classList.add('hidden');
+      grid.classList.remove('hidden');
 
       filtered.forEach(r => {
         const sales = state.sales.find(s => s.id === r.salesId);
@@ -4287,6 +4413,14 @@
     document.getElementById('reqFilterJenis')?.addEventListener('change', renderRequests);
     document.getElementById('reqSearchSales').addEventListener('input', renderRequests);
     document.getElementById('reqFilterStatus').addEventListener('change', renderRequests);
+    document.getElementById('btnReqViewGrid')?.addEventListener('click', () => {
+      requestsViewMode = 'grid';
+      renderRequests();
+    });
+    document.getElementById('btnReqViewTable')?.addEventListener('click', () => {
+      requestsViewMode = 'table';
+      renderRequests();
+    });
     document.getElementById('btnAddRequest').addEventListener('click', () => openAddRequestModal());
 
     document.getElementById('waFilterStatus').addEventListener('change', renderFollowUp);
