@@ -55,13 +55,8 @@
           </button>
           <button data-tab="requests" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
             <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-            <span>Request Sales</span>
+            <span>Request &amp; Penugasan</span>
             <span id="badgePendingReq" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">0</span>
-          </button>
-          <button data-tab="program" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
-            <i data-lucide="briefcase" class="w-4 h-4"></i>
-            <span>Program Pusat</span>
-            <span id="badgePendingProg" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">0</span>
           </button>
           <button data-tab="followup" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
             <i data-lucide="message-circle" class="w-4 h-4"></i>
@@ -85,14 +80,14 @@
         <div class="bg-slate-800/70 rounded-xl p-3">
           <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
             <span>Siklus Follow-Up</span>
-            <span id="weekLabel" class="text-indigo-400 font-semibold">Minggu 47</span>
+            <span id="weekLabel" class="text-indigo-400 font-semibold">Minggu 48</span>
           </div>
           <p class="text-xs text-slate-200 font-medium">Jadwal rutin: Senin &amp; Kamis</p>
           <p id="syncStatusText" class="text-[11px] text-emerald-400 mt-1 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
             <span>Tersimpan otomatis di browser</span>
           </p>
-          <p class="text-[10px] text-slate-500 mt-1 font-mono">Build: v2.5 (Searchable Sales)</p>
+          <p class="text-[10px] text-slate-400 mt-1.5 font-mono">Build: v3.2 (Unified &amp; Synced)</p>
         </div>
         <button id="btnResetDemo" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700 transition-colors">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
@@ -107,7 +102,7 @@
       <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
         <div>
           <h2 id="pageTitle" class="text-lg font-bold text-slate-900">NSM Monitoring Propose</h2>
-          <p id="pageSubtitle" class="text-xs text-slate-500">Pantau seluruh peluang pengadaan SIRUP, permintaan tim sales, dan progres kunjungan mingguan.</p>
+          <p id="pageSubtitle" class="text-xs text-slate-500">Pantau seluruh peluang pengadaan SIRUP, request sales, penugasan program pusat, dan progres kunjungan.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button id="btnExcelHub" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 transition-colors">
@@ -120,7 +115,7 @@
           </button>
           <button id="btnQuickAddReq" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            <span>Catat Request</span>
+            <span>Catat Request / Penugasan</span>
           </button>
           <button id="btnQuickWA" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors">
             <i data-lucide="send" class="w-3.5 h-3.5"></i>
@@ -145,7 +140,7 @@
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Request Sales Aktif</span>
+                <span class="text-xs font-medium text-slate-500">Request &amp; Penugasan Aktif</span>
                 <span class="p-2 rounded-lg bg-amber-50 text-amber-600"><i data-lucide="inbox" class="w-4 h-4"></i></span>
               </div>
               <p id="kpiActiveReq" class="text-xl font-bold text-slate-900 mt-2 tabular-nums">0</p>
@@ -153,11 +148,11 @@
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Follow-Up WA Minggu Ini</span>
+                <span class="text-xs font-medium text-slate-500">Follow-Up WA Sales Aktif</span>
                 <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="message-circle" class="w-4 h-4"></i></span>
               </div>
               <p id="kpiWaDone" class="text-xl font-bold text-slate-900 mt-2 tabular-nums">0 / 0</p>
-              <p id="kpiWaPct" class="text-xs text-slate-500 mt-1">0% sales sudah lapor</p>
+              <p id="kpiWaPct" class="text-xs text-slate-500 mt-1">0% sales aktif sudah lapor</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
               <div class="flex items-center justify-between">
@@ -169,50 +164,34 @@
             </div>
           </div>
 
-          <!-- Statistik Proposal Pusat, Visiting & Prospek Panas per Sales -->
+          <!-- STATISTIK TOTAL PELUANG ANGGARAN (SUBMIT REQUEST SALES & PENUGASAN PROGRAM PUSAT) -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-slate-600">Proposal Pusat Dibuat</span>
-                  <span class="p-2 rounded-lg bg-sky-50 text-sky-600"><i data-lucide="file-plus-2" class="w-4 h-4"></i></span>
-                </div>
-                <p id="statPropTotal" class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">0</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">Total proposal disiapkan untuk visit KLPD</p>
+            <div class="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-sm bg-gradient-to-br from-amber-50/40 to-white">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-900">Total Peluang Anggaran — Request Sales</span>
+                <span class="p-2 rounded-lg bg-amber-100 text-amber-700"><i data-lucide="wallet" class="w-4 h-4"></i></span>
               </div>
-              <div class="mt-3 pt-3 border-t border-slate-100">
-                <p class="text-[11px] font-semibold text-slate-600 mb-1.5">Sales Penanggung Jawab:</p>
-                <div id="statPropSalesList" class="flex flex-wrap gap-1.5"></div>
-              </div>
+              <p id="statPaguRequestSales" class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">Rp 0</p>
+              <p id="statCountRequestSales" class="text-xs text-amber-800 mt-1 font-medium">0 submit Request Sales</p>
             </div>
 
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-slate-600">Proposal Diserahkan (Visiting)</span>
-                  <span class="p-2 rounded-lg bg-indigo-50 text-indigo-600"><i data-lucide="handshake" class="w-4 h-4"></i></span>
-                </div>
-                <p id="statVisitTotal" class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">0</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">Status Sudah Visit / Follow-Up Selesai</p>
+            <div class="bg-white rounded-2xl p-4 border border-sky-200/80 shadow-sm bg-gradient-to-br from-sky-50/40 to-white">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-sky-900">Total Peluang Anggaran — Penugasan Pusat</span>
+                <span class="p-2 rounded-lg bg-sky-100 text-sky-700"><i data-lucide="briefcase" class="w-4 h-4"></i></span>
               </div>
-              <div class="mt-3 pt-3 border-t border-slate-100">
-                <p class="text-[11px] font-semibold text-slate-600 mb-1.5">Sales yang Sudah Visit:</p>
-                <div id="statVisitSalesList" class="flex flex-wrap gap-1.5"></div>
-              </div>
+              <p id="statPaguProgramPusat" class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">Rp 0</p>
+              <p id="statCountProgramPusat" class="text-xs text-sky-800 mt-1 font-medium">0 submit Program Penugasan Pusat</p>
             </div>
 
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-slate-600">Hasil Prospek Panas</span>
-                  <span class="p-2 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="flame" class="w-4 h-4"></i></span>
+                  <span class="text-xs font-semibold text-indigo-300">Akumulasi Peluang Ter-Submit</span>
+                  <span class="p-2 rounded-lg bg-white/10 text-emerald-300"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
                 </div>
-                <p id="statHotTotal" class="text-2xl font-bold text-rose-600 mt-2 tabular-nums">0</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">Hasil laporan visit berpotensi closing tinggi</p>
-              </div>
-              <div class="mt-3 pt-3 border-t border-slate-100">
-                <p class="text-[11px] font-semibold text-slate-600 mb-1.5">Sales Peraih Prospek Panas:</p>
-                <div id="statHotSalesList" class="flex flex-wrap gap-1.5"></div>
+                <p id="statPaguCombined" class="text-2xl font-bold text-white mt-2 tabular-nums">Rp 0</p>
+                <p id="statCountCombined" class="text-xs text-slate-300 mt-1">Gabungan Request Sales + Penugasan Pusat</p>
               </div>
             </div>
           </div>
@@ -229,15 +208,15 @@
                     <h3 class="text-sm font-bold text-slate-900">Task Prioritas Harian — Wajib Dikerjakan Dahulu</h3>
                     <span id="dailyTaskDateBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">-</span>
                   </div>
-                  <p class="text-xs text-slate-600 mt-0.5">Urutan eksekusi wajib hari ini dari <strong>High Request Sales</strong>, <strong>High Analisa SIRUP</strong>, dan <strong>High Program Pusat</strong>.</p>
+                  <p class="text-xs text-slate-600 mt-0.5">Urutan eksekusi wajib hari ini dari <strong>High Request Sales</strong>, <strong>High Analisa SIRUP</strong>, dan <strong>High Penugasan Pusat</strong>.</p>
                 </div>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <select id="dailyTaskSourceFilter" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-medium">
                   <option value="">Semua Kategori High (3 Sumber)</option>
                   <option value="High Request Sales">High Request Sales</option>
+                  <option value="High Penugasan Pusat">High Penugasan Pusat</option>
                   <option value="High Analisa SIRUP">High Analisa SIRUP</option>
-                  <option value="High Program Pusat">High Program Pusat</option>
                 </select>
                 <span id="dailyTaskProgressBadge" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-900 text-white tabular-nums">0 / 0 Selesai</span>
               </div>
@@ -257,7 +236,7 @@
                 </div>
                 <div>
                   <h3 class="text-sm font-bold">Briefing Asisten AI NSM Hari Ini</h3>
-                  <p class="text-[11px] text-slate-300">Analisis otomatis gabungan data SIRUP, Request Sales &amp; Log Kunjungan WA</p>
+                  <p class="text-[11px] text-slate-300">Analisis otomatis gabungan data SIRUP, Request Sales &amp; Program Penugasan Pusat</p>
                 </div>
               </div>
               <button id="btnRefreshBrief" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition-colors inline-flex items-center gap-1.5">
@@ -268,29 +247,29 @@
             <div id="aiBriefList" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3"></div>
           </div>
 
-          <!-- Monitoring Table: Request Sales & Program Pusat Seluruh Sales -->
+          <!-- Monitoring Table: Hanya Submit Request Sales & Submit Penugasan Program Pusat (25 data/halaman) -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Monitoring Request Sales &amp; Program Pusat Seluruh Sales</h3>
-                <p class="text-xs text-slate-500">Rekap beban request, penugasan proposal pusat ke KLPD, dan prioritas tindak lanjut NSM (10 data/halaman).</p>
+                <h3 class="text-sm font-bold text-slate-900">Monitoring Submit Request Sales &amp; Program Penugasan Pusat</h3>
+                <p class="text-xs text-slate-500">Menampilkan khusus sales yang memiliki submit Request Sales atau Program Penugasan Pusat (25 data/halaman).</p>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <div class="relative">
                   <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2"></i>
-                  <input id="monSearchSales" type="text" placeholder="Cari sales / area..." class="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-44 sm:w-52" />
+                  <input id="monSearchSales" type="text" placeholder="Cari sales / area / instansi..." class="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-48 sm:w-56" />
                 </div>
                 <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Prioritas Otomatis AI</span>
               </div>
             </div>
-            <div class="w-full max-h-[460px] overflow-y-auto overflow-x-hidden">
+            <div class="w-full max-h-[540px] overflow-y-auto overflow-x-hidden">
               <table class="w-full lg:table-fixed text-left border-collapse">
                 <thead class="sticky top-0 z-10 shadow-2xs">
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                    <th class="py-3 px-3 lg:w-[23%]">Sales &amp; Area</th>
-                    <th class="py-3 px-3 lg:w-[19%]">Request Sales Aktif</th>
-                    <th class="py-3 px-3 lg:w-[19%]">Program Pusat (KLPD)</th>
-                    <th class="py-3 px-3 lg:w-[12%]">Status WA</th>
+                    <th class="py-3 px-3 lg:w-[22%]">Sales &amp; Area</th>
+                    <th class="py-3 px-3 lg:w-[20%]">Submit Request Sales</th>
+                    <th class="py-3 px-3 lg:w-[20%]">Submit Penugasan Pusat</th>
+                    <th class="py-3 px-3 lg:w-[11%]">Status WA</th>
                     <th class="py-3 px-3 lg:w-[19%]">Prioritas Follow-Up NSM</th>
                     <th class="py-3 px-3 lg:w-[8%] text-right">Aksi</th>
                   </tr>
@@ -409,18 +388,23 @@
           </div>
         </section>
 
-        <!-- VIEW 3: REQUEST SALES -->
+        <!-- VIEW 3: REQUEST SALES & PROGRAM PENUGASAN PUSAT (TERPADU) -->
         <section id="view-requests" class="hidden space-y-4">
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Log Permintaan / Request dari Tim Sales</h3>
-                <p class="text-xs text-slate-500">Catat kebutuhan sampel buku, surat dukungan, penawaran harga, dan hubungkan ke follow-up kunjungan.</p>
+                <h3 class="text-sm font-bold text-slate-900">Log Request Sales &amp; Program Penugasan Pusat</h3>
+                <p class="text-xs text-slate-500">Kelola permintaan dari sales lapangan maupun penugasan proposal/visit KLPD dari pusat dalam satu pintu terpadu.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
+                <select id="reqFilterJenis" class="px-3 py-2 text-xs rounded-lg border border-indigo-200 bg-indigo-50/60 font-semibold text-indigo-900">
+                  <option value="">Semua Jenis (Request &amp; Pusat)</option>
+                  <option value="Request Sales">Request Sales</option>
+                  <option value="Program Penugasan Pusat">Program Penugasan Pusat</option>
+                </select>
                 <div class="relative">
                   <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
-                  <input id="reqSearchSales" list="reqSalesDatalist" type="text" placeholder="Ketik nama / ID sales..." class="pl-8 pr-6 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 w-48" />
+                  <input id="reqSearchSales" list="reqSalesDatalist" type="text" placeholder="Ketik nama / ID sales..." class="pl-8 pr-6 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 w-44" />
                   <datalist id="reqSalesDatalist"></datalist>
                 </div>
                 <select id="reqFilterStatus" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
@@ -432,12 +416,12 @@
                 </select>
                 <button id="btnAddRequest" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                  <span>Tambah Request</span>
+                  <span>Tambah Request / Penugasan</span>
                 </button>
               </div>
             </div>
             <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-[11px] text-slate-600 flex flex-wrap items-center gap-2">
-              <span class="font-bold text-slate-800">Alur Status Request:</span>
+              <span class="font-bold text-slate-800">Alur Status Terpadu:</span>
               <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-semibold">1. Baru</span>
               <span>&rarr;</span>
               <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-semibold">2. Diproses NSM</span>
@@ -450,50 +434,7 @@
 
           <div id="requestsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
           <div id="requestsEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">
-            Belum ada request sales yang cocok dengan filter.
-          </div>
-        </section>
-
-        <!-- VIEW 3B: PROGRAM PUSAT -->
-        <section id="view-program" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Program Pusat — Proposal Visit Relasi KLPD &amp; Reporting WA</h3>
-                <p class="text-xs text-slate-500">Pusat menyiapkan proposal penawaran untuk dibawa sales saat visit ke relasi KLPD, lalu memantau laporan hasil kunjungan via WhatsApp.</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <div class="relative">
-                  <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
-                  <input id="progSearchSales" list="progSalesDatalist" type="text" placeholder="Ketik nama / ID sales..." class="pl-8 pr-6 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 w-48" />
-                  <datalist id="progSalesDatalist"></datalist>
-                </div>
-                <select id="progFilterStatus" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
-                  <option value="">Semua Status</option>
-                  <option value="Draft Pusat">Draft Pusat</option>
-                  <option value="Siap Visit">Siap Visit</option>
-                  <option value="Sudah Visit">Sudah Visit</option>
-                  <option value="Follow-Up Selesai">Follow-Up Selesai</option>
-                </select>
-                <button id="btnAddProgram" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                  <span>Buat Proposal Pusat</span>
-                </button>
-              </div>
-            </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-[11px] text-slate-600 flex flex-wrap items-center gap-2">
-              <span class="font-bold text-slate-800">Sinkronisasi Status Program &amp; WA:</span>
-              <span class="px-2 py-0.5 rounded bg-slate-200/70 text-slate-700 font-semibold">Draft Pusat / Siap Visit</span>
-              <span>&rarr; klik <strong>WA Proposal &amp; Visit</strong> &rarr;</span>
-              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">WA: Menunggu Balasan</span>
-              <span>&rarr; klik <strong>Lapor Hasil</strong> &rarr;</span>
-              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Follow-Up Selesai &amp; WA: Sudah Lapor</span>
-            </div>
-          </div>
-
-          <div id="programsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
-          <div id="programsEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">
-            Belum ada program proposal pusat yang sesuai filter.
+            Belum ada data request sales atau program penugasan pusat yang cocok dengan filter.
           </div>
         </section>
 
@@ -501,7 +442,7 @@
         <section id="view-followup" class="hidden space-y-4">
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">Follow-Up Mingguan WA Sales (Hasil Kunjungan atas Request &amp; Program Pusat)</h3>
+              <h3 class="text-sm font-bold text-slate-900">Follow-Up Mingguan WA Sales (Hasil Kunjungan atas Request &amp; Penugasan Pusat)</h3>
               <p class="text-xs text-slate-500">Pilih sales, pilih topik draf WA (prioritas jadwal kunjungan atau follow-up setelah visit), kirim via WhatsApp, lalu catat hasil kunjungannya.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -567,15 +508,15 @@
                   </div>
                 </div>
 
-                <!-- Linked Requests for this Sales -->
+                <!-- Linked Request Sales for this Sales -->
                 <div>
-                  <p class="text-xs font-semibold text-slate-700 mb-2">Request Aktif yang Perlu Ditanyakan Hasil Kunjungannya:</p>
+                  <p class="text-xs font-semibold text-slate-700 mb-2">Request Sales Aktif yang Perlu Ditanyakan Hasil Kunjungannya:</p>
                   <div id="selSalesRequests" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
                 </div>
 
-                <!-- Linked Program Pusat for this Sales -->
+                <!-- Linked Program Penugasan Pusat for this Sales -->
                 <div>
-                  <p class="text-xs font-semibold text-slate-700 mb-2">Program Pusat (Visit Relasi KLPD) yang Perlu Di-Follow-Up:</p>
+                  <p class="text-xs font-semibold text-slate-700 mb-2">Program Penugasan Pusat (Visit Relasi KLPD) yang Perlu Di-Follow-Up:</p>
                   <div id="selSalesPrograms" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
                 </div>
 
@@ -584,9 +525,9 @@
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <label for="waDraftTopicSelect" class="text-xs font-semibold text-slate-700">Menu Pilihan Draf Pesan WhatsApp Mingguan:</label>
                     <select id="waDraftTopicSelect" class="text-xs px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50/70 text-indigo-900 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                      <option value="prioritas_jadwal">1. Prioritas Jadwal Kunjungan Program Pusat (Proposal/RAB)</option>
+                      <option value="prioritas_jadwal">1. Prioritas Jadwal Kunjungan Program Penugasan Pusat (Proposal/RAB)</option>
                       <option value="followup_setelah_visit">2. Follow-Up Proposal/RAB Setelah Kunjungan</option>
-                      <option value="gabungan">3. Gabungan (Request Sales &amp; Program Pusat)</option>
+                      <option value="gabungan">3. Gabungan (Request Sales &amp; Program Penugasan Pusat)</option>
                     </select>
                   </div>
                   <textarea id="waMessageDraft" rows="7" class="w-full p-3 text-xs leading-relaxed rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
@@ -621,7 +562,7 @@
           </div>
         </section>
 
-        <!-- VIEW 4B: DATABASE SALES (MENU DATA BARU) -->
+        <!-- VIEW 4B: DATABASE SALES -->
         <section id="view-salesdb" class="hidden space-y-4">
           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -698,7 +639,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">Bentuk Laporan Hasil Kunjungan &amp; Riwayat Database</h3>
-                <p class="text-xs text-slate-500">Seluruh hasil kunjungan lapangan atas Program Pusat (Proposal/RAB) dan Request Sales tersimpan otomatis di database.</p>
+                <p class="text-xs text-slate-500">Seluruh hasil kunjungan lapangan atas Program Penugasan Pusat (Proposal/RAB) dan Request Sales tersimpan otomatis di database.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 no-print">
                 <button id="btnPrintReport" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 transition-colors">
@@ -723,7 +664,8 @@
               </select>
               <select id="repFilterSource" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
                 <option value="">Semua Sumber Tugas</option>
-                <option value="Program Pusat">Program Pusat (Proposal/RAB)</option>
+                <option value="Program Penugasan Pusat">Program Penugasan Pusat</option>
+                <option value="Program Pusat">Program Pusat (Legacy)</option>
                 <option value="Request Sales">Request Sales</option>
                 <option value="Kunjungan Umum">Kunjungan Umum</option>
               </select>
@@ -745,7 +687,7 @@
             <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h4 class="text-xs font-bold uppercase tracking-wider">Rekapitulasi Resmi Laporan Hasil Kunjungan Lapangan (NSM)</h4>
-                <p id="reportPrintMeta" class="text-[11px] text-slate-300 mt-0.5">Tersinkronisasi dengan Database Program Pusat &amp; Request Sales</p>
+                <p id="reportPrintMeta" class="text-[11px] text-slate-300 mt-0.5">Tersinkronisasi dengan Database Request Sales &amp; Program Penugasan Pusat</p>
               </div>
               <span id="reportCountLabel" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15">0 Laporan</span>
             </div>
@@ -786,6 +728,7 @@
       SIRUP_DANA: ['APBD', 'APBN', 'DAK', 'BLUD'],
       SIRUP_STATUS: ['Peluang Baru', 'Sudah Di-assign', 'Follow-Up Sales', 'Selesai / Closing'],
       WA_STATUS: ['Belum Di-WA', 'Menunggu Balasan', 'Sudah Lapor', 'Butuh Eskalasi'],
+      REQUEST_JENIS: ['Request Sales', 'Program Penugasan Pusat'],
       REQUEST_KATEGORI: [
         'Sampel Buku & Daftar Harga',
         'Penawaran Harga / RAB',
@@ -796,9 +739,8 @@
       ],
       REQUEST_PRIORITAS: ['Tinggi', 'Sedang', 'Rendah'],
       REQUEST_STATUS: ['Baru', 'Diproses NSM', 'Terkirim ke Sales', 'Selesai'],
-      PROGRAM_STATUS: ['Draft Pusat', 'Siap Visit', 'Sudah Visit', 'Follow-Up Selesai'],
       VISIT_HASIL: ['Prospek Panas', 'Menunggu Anggaran', 'Butuh Penawaran Ulang', 'Batal / Kalah'],
-      SUMBER_TUGAS: ['Program Pusat', 'Request Sales', 'Kunjungan Umum']
+      SUMBER_TUGAS: ['Program Penugasan Pusat', 'Program Pusat', 'Request Sales', 'Kunjungan Umum']
     };
 
     function buildSelectOptions(list, selectedVal = '') {
@@ -810,6 +752,15 @@
       if (!val) return fallback;
       const exact = allowedList.find(x => x.toLowerCase() === val.toLowerCase());
       return exact || fallback;
+    }
+
+    function normalizeJenisRequest(raw) {
+      const val = String(raw || '').trim().toLowerCase();
+      if (!val) return 'Request Sales';
+      if (val.includes('pusat') || val.includes('penugasan') || val.includes('program')) {
+        return 'Program Penugasan Pusat';
+      }
+      return 'Request Sales';
     }
 
     function normalizeWaStatus(raw) {
@@ -839,24 +790,6 @@
         if (linkedPkg && linkedPkg.status !== 'Selesai / Closing') {
           linkedPkg.status = 'Selesai / Closing';
         }
-      }
-    }
-
-    function syncProgramStatusChange(prog, newStatus) {
-      prog.status = matchEnum(newStatus, MASTER_ENUMS.PROGRAM_STATUS, prog.status || 'Siap Visit');
-      const sales = state.sales.find(s => s.id === prog.salesId);
-      const linkedPkg = prog.sirupId ? state.sirup.find(p => p.id === prog.sirupId) : null;
-
-      if (prog.status === 'Siap Visit') {
-        if (linkedPkg && linkedPkg.status === 'Peluang Baru') linkedPkg.status = 'Sudah Di-assign';
-      } else if (prog.status === 'Sudah Visit') {
-        if (prog.waReportStatus === 'Belum Di-WA') prog.waReportStatus = 'Menunggu Balasan';
-        if (sales && sales.waStatus === 'Belum Di-WA') sales.waStatus = 'Menunggu Balasan';
-        if (linkedPkg && linkedPkg.status !== 'Selesai / Closing') linkedPkg.status = 'Follow-Up Sales';
-      } else if (prog.status === 'Follow-Up Selesai') {
-        prog.waReportStatus = 'Sudah Lapor';
-        if (sales && sales.waStatus !== 'Butuh Eskalasi') sales.waStatus = 'Sudah Lapor';
-        if (linkedPkg) linkedPkg.status = 'Selesai / Closing';
       }
     }
 
@@ -970,10 +903,7 @@
 
     function buildBenderaDatalistHtml() {
       const defaults = ['PT Penerbit Intan Pariwara', 'PT Macananjaya Cemerlang', 'CV Mitra Nusantara', 'PT Gramedia Widiasarana Indonesia', 'PT Erlangga'];
-      const fromData = [
-        ...state.requests.map(r => r.namaBendera),
-        ...(state.programs || []).map(p => p.namaBendera)
-      ].filter(Boolean);
+      const fromData = state.requests.map(r => r.namaBendera).filter(Boolean);
       const unique = [...new Set([...fromData, ...defaults])];
       return `<datalist id="benderaDatalist">${unique.map(b => `<option value="${escapeHtml(b)}"></option>`).join('')}</datalist>`;
     }
@@ -1239,8 +1169,6 @@
       const extLink = formEl.querySelector('[data-sirup-ext-link]');
       const paguInput = formEl.querySelector('[name="pagu"]');
       const instansiInput = formEl.querySelector('[name="instansi"]');
-      const klpdInput = formEl.querySelector('[name="klpd"]');
-      const satkerInput = formEl.querySelector('[name="satker"]');
       const salesSelect = formEl.querySelector('[name="salesId"]');
       const suggestBox = formEl.querySelector('[data-sales-suggest-box]');
 
@@ -1259,8 +1187,6 @@
           if (pkg) {
             if (paguInput) paguInput.value = Number(pkg.pagu) || 0;
             if (instansiInput && !instansiInput.value.trim()) instansiInput.value = pkg.satker || '';
-            if (klpdInput && !klpdInput.value.trim()) klpdInput.value = pkg.klpd || '';
-            if (satkerInput && !satkerInput.value.trim()) satkerInput.value = pkg.satker || '';
             const suggestions = suggestSalesForSirup(pkg);
             if (autoAssignBest && suggestions.length > 0 && salesSelect) {
               if (typeof salesSelect.setComboValue === 'function') {
@@ -1340,7 +1266,6 @@
     function normalizeExcelDate(val, fallback = '') {
       if (val === null || val === undefined || val === '') return fallback;
       if (val instanceof Date && !isNaN(val.getTime())) {
-        // Shift +12 hours in UTC to prevent midnight timezone rollback (e.g. WIB/UTC+7 -> UTC-1 day)
         const midUtc = new Date(val.getTime() + 12 * 3600 * 1000);
         const y = midUtc.getUTCFullYear();
         const m = String(midUtc.getUTCMonth() + 1).padStart(2, '0');
@@ -1368,7 +1293,6 @@
       if (dmy) {
         return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
       }
-      // Handle JS Date.toString() like "Sun Jul 26 2026 00:00:00 GMT+0700 (Western Indonesia Time)"
       if (/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+[A-Za-z]{3}\s+\d{1,2}\s+\d{4}/i.test(str)) {
         const parsedDt = new Date(str);
         if (!isNaN(parsedDt.getTime())) return formatLocalYMD(parsedDt);
@@ -1507,7 +1431,7 @@
             {
               id: 'LAP-003',
               tanggal: '2026-11-23',
-              sumberJenis: 'Program Pusat',
+              sumberJenis: 'Program Penugasan Pusat',
               refId: 'PRG-202',
               judulProgram: 'Proposal Modernisasi Peralatan TIK & Lab Sekolah',
               instansi: 'Dinas Pendidikan dan Kebudayaan Prov. Jateng',
@@ -1549,6 +1473,7 @@
       requests: [
         {
           id: 'REQ-101',
+          jenisRequest: 'Request Sales',
           salesId: 'SP-01',
           instansi: 'Dinas Pendidikan Kab. Klaten',
           namaBendera: 'PT Penerbit Intan Pariwara',
@@ -1563,6 +1488,7 @@
         },
         {
           id: 'REQ-102',
+          jenisRequest: 'Request Sales',
           salesId: 'SR-01',
           instansi: 'Dinas Pendidikan Kab. Sleman',
           namaBendera: 'PT Macananjaya Cemerlang',
@@ -1577,6 +1503,7 @@
         },
         {
           id: 'REQ-103',
+          jenisRequest: 'Request Sales',
           salesId: 'MP-01',
           instansi: 'Disarpus Prov. Jateng',
           namaBendera: 'PT Penerbit Intan Pariwara',
@@ -1591,6 +1518,7 @@
         },
         {
           id: 'REQ-104',
+          jenisRequest: 'Request Sales',
           salesId: 'BM-01',
           instansi: 'Dinas Pendidikan DKI Jakarta',
           namaBendera: 'CV Mitra Nusantara',
@@ -1602,38 +1530,36 @@
           status: 'Baru',
           sirupId: 'RUP-54860411',
           createdAt: '2026-11-22'
-        }
-      ],
-      programs: [
+        },
         {
           id: 'PRG-201',
-          judul: 'Proposal Paket Katalog V6 & Pendampingan DAK Pendidikan',
+          jenisRequest: 'Program Penugasan Pusat',
+          salesId: 'SP-01',
+          instansi: 'Dinas Pendidikan Kab. Klaten',
           namaBendera: 'PT Penerbit Intan Pariwara',
           pagu: 1450000000,
-          klpd: 'Kab. Klaten',
-          satker: 'Dinas Pendidikan Kab. Klaten',
+          kategori: 'Penawaran Harga / RAB',
+          detail: 'Proposal Paket Katalog V6 & Pendampingan DAK Pendidikan — Penawaran paket pengadaan buku & perangkat kurikulum merdeka TKDN tinggi, skema pembayaran termin APBD/DAK, plus layanan pelatihan guru.',
+          prioritas: 'Tinggi',
+          deadline: '2026-11-27',
+          status: 'Diproses NSM',
           sirupId: 'RUP-54829101',
-          salesId: 'SP-01',
-          ringkasanProposal: 'Penawaran paket pengadaan buku & perangkat kurikulum merdeka TKDN tinggi, skema pembayaran termin APBD/DAK, plus layanan pelatihan guru.',
-          targetVisit: '2026-11-27',
-          status: 'Siap Visit',
-          waReportStatus: 'Belum Di-WA',
-          hasilKunjungan: ''
+          createdAt: '2026-11-21'
         },
         {
           id: 'PRG-202',
-          judul: 'Proposal Modernisasi Peralatan TIK & Lab Sekolah',
+          jenisRequest: 'Program Penugasan Pusat',
+          salesId: 'MP-01',
+          instansi: 'Dinas Pendidikan dan Kebudayaan Prov. Jateng',
           namaBendera: 'PT Macananjaya Cemerlang',
           pagu: 1850000000,
-          klpd: 'Prov. Jawa Tengah',
-          satker: 'Dinas Pendidikan dan Kebudayaan Prov. Jateng',
+          kategori: 'Pendampingan Kunjungan',
+          detail: 'Proposal Modernisasi Peralatan TIK & Lab Sekolah — Proposal teknis spesifikasi Chromebook & perangkat lab bersertifikat TKDN, garansi resmi 3 tahun, dan simulasi e-Purchasing.',
+          prioritas: 'Tinggi',
+          deadline: '2026-11-25',
+          status: 'Selesai',
           sirupId: 'RUP-54831244',
-          salesId: 'MP-01',
-          ringkasanProposal: 'Proposal teknis spesifikasi Chromebook & perangkat lab bersertifikat TKDN, garansi resmi 3 tahun, dan simulasi e-Purchasing.',
-          targetVisit: '2026-11-25',
-          status: 'Sudah Visit',
-          waReportStatus: 'Sudah Lapor',
-          hasilKunjungan: '2026-11-23 • Kabid Sarpras menyambut baik proposal pusat; meminta lampiran surat dukungan distributor sebelum tayang paket.'
+          createdAt: '2026-11-20'
         }
       ],
       completedDailyTasks: []
@@ -1651,13 +1577,19 @@
       }
     }
 
+    function mapLegacyProgramStatusToUnified(rawStatus) {
+      const low = String(rawStatus || '').trim().toLowerCase();
+      if (low.includes('selesai')) return 'Selesai';
+      if (low.includes('sudah visit') || low.includes('terkirim')) return 'Terkirim ke Sales';
+      if (low.includes('siap visit') || low.includes('diproses')) return 'Diproses NSM';
+      if (low.includes('draft') || low.includes('baru')) return 'Baru';
+      return matchEnum(rawStatus, MASTER_ENUMS.REQUEST_STATUS, 'Diproses NSM');
+    }
+
     function parseAndNormalizeState(raw) {
       if (!raw) return null;
       const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
       if (parsed && Array.isArray(parsed.sirup) && Array.isArray(parsed.sales) && Array.isArray(parsed.requests)) {
-        if (!Array.isArray(parsed.programs)) {
-          parsed.programs = JSON.parse(JSON.stringify(DEFAULT_DATA.programs));
-        }
         parsed.sirup = parsed.sirup.map(p => {
           const cleanId = String(p.id || '').trim() || ('RUP-' + Math.floor(100000 + Math.random() * 900000));
           const rawLink = String(p.linkSirup || '').trim();
@@ -1686,7 +1618,7 @@
           history: Array.isArray(s.history) ? s.history.map((h, idx) => ({
             id: String(h.id || `LAP-${100 + idx}`).trim(),
             tanggal: normalizeExcelDate(h.tanggal, getTodayISO()),
-            sumberJenis: matchEnum(h.sumberJenis, MASTER_ENUMS.SUMBER_TUGAS, (h.refId && String(h.refId).startsWith('PRG') ? 'Program Pusat' : h.refId && String(h.refId).startsWith('REQ') ? 'Request Sales' : 'Kunjungan Umum')),
+            sumberJenis: matchEnum(h.sumberJenis, MASTER_ENUMS.SUMBER_TUGAS, (h.refId && String(h.refId).startsWith('PRG') ? 'Program Penugasan Pusat' : h.refId && String(h.refId).startsWith('REQ') ? 'Request Sales' : 'Kunjungan Umum')),
             refId: String(h.refId || '-').trim(),
             judulProgram: sanitizeAllDatesInText(h.judulProgram || h.instansi || '-'),
             instansi: String(h.instansi || '-').trim(),
@@ -1694,35 +1626,61 @@
             ringkasan: sanitizeAllDatesInText(h.ringkasan || '-')
           })) : []
         }));
-        parsed.requests = parsed.requests.map(r => ({
-          id: String(r.id || '').trim() || ('REQ-' + Math.floor(100 + Math.random() * 900)),
-          salesId: String(r.salesId || '').trim(),
-          instansi: String(r.instansi || '').trim(),
-          namaBendera: String(r.namaBendera || '').trim(),
-          pagu: Number(r.pagu) || 0,
-          kategori: matchEnum(r.kategori, MASTER_ENUMS.REQUEST_KATEGORI, 'Sampel Buku & Daftar Harga'),
-          detail: sanitizeAllDatesInText(r.detail || ''),
-          prioritas: matchEnum(r.prioritas, MASTER_ENUMS.REQUEST_PRIORITAS, 'Sedang'),
-          deadline: normalizeExcelDate(r.deadline, getTodayISO()),
-          status: matchEnum(r.status, MASTER_ENUMS.REQUEST_STATUS, 'Baru'),
-          sirupId: String(r.sirupId || '').trim(),
-          createdAt: normalizeExcelDate(r.createdAt, getTodayISO())
-        }));
-        parsed.programs = parsed.programs.map(p => ({
-          id: String(p.id || '').trim() || ('PRG-' + Math.floor(200 + Math.random() * 800)),
-          judul: sanitizeAllDatesInText(p.judul || ''),
-          namaBendera: String(p.namaBendera || '').trim(),
-          pagu: Number(p.pagu) || 0,
-          klpd: String(p.klpd || '').trim(),
-          satker: String(p.satker || '').trim(),
-          sirupId: String(p.sirupId || '').trim(),
-          salesId: String(p.salesId || '').trim(),
-          ringkasanProposal: sanitizeAllDatesInText(p.ringkasanProposal || ''),
-          targetVisit: normalizeExcelDate(p.targetVisit, getTodayISO()),
-          status: matchEnum(p.status, MASTER_ENUMS.PROGRAM_STATUS, 'Siap Visit'),
-          waReportStatus: normalizeWaStatus(p.waReportStatus),
-          hasilKunjungan: sanitizeAllDatesInText(p.hasilKunjungan || '')
-        }));
+        parsed.requests = parsed.requests.map(r => {
+          const cleanId = String(r.id || '').trim() || ('REQ-' + Math.floor(100 + Math.random() * 900));
+          const inferredJenis = r.jenisRequest
+            ? normalizeJenisRequest(r.jenisRequest)
+            : (/^PRG-/i.test(cleanId) ? 'Program Penugasan Pusat' : 'Request Sales');
+          return {
+            id: cleanId,
+            jenisRequest: inferredJenis,
+            salesId: String(r.salesId || '').trim(),
+            instansi: String(r.instansi || '').trim(),
+            namaBendera: String(r.namaBendera || '').trim(),
+            pagu: Number(r.pagu) || 0,
+            kategori: matchEnum(r.kategori, MASTER_ENUMS.REQUEST_KATEGORI, 'Sampel Buku & Daftar Harga'),
+            detail: sanitizeAllDatesInText(r.detail || ''),
+            prioritas: matchEnum(r.prioritas, MASTER_ENUMS.REQUEST_PRIORITAS, 'Sedang'),
+            deadline: normalizeExcelDate(r.deadline, getTodayISO()),
+            status: matchEnum(r.status, MASTER_ENUMS.REQUEST_STATUS, 'Baru'),
+            sirupId: String(r.sirupId || '').trim(),
+            createdAt: normalizeExcelDate(r.createdAt, getTodayISO())
+          };
+        });
+
+        // Auto-migrate legacy parsed.programs into parsed.requests as "Program Penugasan Pusat"
+        if (Array.isArray(parsed.programs) && parsed.programs.length > 0) {
+          parsed.programs.forEach(p => {
+            const progId = String(p.id || '').trim() || ('PRG-' + Math.floor(200 + Math.random() * 800));
+            const inst = [p.klpd, p.satker].filter(Boolean).join(' — ') || 'Relasi KLPD';
+            const mergedDetail = [p.judul, p.ringkasanProposal, p.hasilKunjungan ? `(Hasil Visit: ${p.hasilKunjungan})` : '']
+              .filter(Boolean)
+              .join(' • ');
+            const mappedItem = {
+              id: progId,
+              jenisRequest: 'Program Penugasan Pusat',
+              salesId: String(p.salesId || '').trim(),
+              instansi: inst,
+              namaBendera: String(p.namaBendera || '').trim(),
+              pagu: Number(p.pagu) || 0,
+              kategori: 'Pendampingan Kunjungan',
+              detail: sanitizeAllDatesInText(mergedDetail),
+              prioritas: 'Tinggi',
+              deadline: normalizeExcelDate(p.targetVisit, getTodayISO()),
+              status: mapLegacyProgramStatusToUnified(p.status),
+              sirupId: String(p.sirupId || '').trim(),
+              createdAt: getTodayISO()
+            };
+            const existIdx = parsed.requests.findIndex(x => x.id === progId);
+            if (existIdx >= 0) {
+              parsed.requests[existIdx] = { ...parsed.requests[existIdx], ...mappedItem };
+            } else {
+              parsed.requests.unshift(mappedItem);
+            }
+          });
+        }
+        delete parsed.programs;
+
         if (!Array.isArray(parsed.completedDailyTasks)) {
           parsed.completedDailyTasks = [];
         }
@@ -1754,7 +1712,7 @@
     let selectedSalesId = state.sales[0]?.id || null;
     let charts = { method: null, wa: null };
     let monitoringPage = 1;
-    const MONITORING_PAGE_SIZE = 10;
+    const MONITORING_PAGE_SIZE = 25;
 
     function saveState() {
       const json = JSON.stringify(state);
@@ -1821,8 +1779,9 @@
 
     function switchTab(tab) {
       activeTab = tab;
-      ['dashboard', 'sirup', 'requests', 'program', 'followup', 'salesdb', 'reports'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      ['dashboard', 'sirup', 'requests', 'followup', 'salesdb', 'reports'].forEach(t => {
+        const el = document.getElementById(`view-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tab;
@@ -1832,16 +1791,17 @@
         btn.classList.toggle('hover:bg-slate-800', !isActive);
       });
       const titles = {
-        dashboard: ['NSM Monitoring Propose', 'Pantau seluruh peluang pengadaan SIRUP, statistik proposal pusat, permintaan sales, dan progres kunjungan mingguan.'],
+        dashboard: ['NSM Monitoring Propose', 'Pantau seluruh peluang pengadaan SIRUP, request sales, penugasan program pusat, dan progres kunjungan.'],
         sirup: ['Peluang Seluruh Pengadaan (SIRUP.INAPROC.ID)', 'Analisa paket RUP instansi pemerintah (Barang, Konstruksi, Konsultansi, Jasa Lainnya) & skor AI.'],
-        requests: ['Log Request Tim Sales', 'Kelola permintaan sampel, RAB, surat dukungan, dan persetujuan harga dari sales lapangan.'],
-        program: ['Program Pusat (Proposal & Visit KLPD)', 'Buat proposal dari pusat agar sales visit ke relasi KLPD, dan pantau reporting hasil kunjungan via WA.'],
+        requests: ['Log Request Sales & Program Penugasan Pusat', 'Kelola permintaan sampel/RAB dari sales maupun penugasan proposal pusat ke KLPD dalam satu pintu.'],
         followup: ['Follow-Up WA Mingguan Sales', 'Pilih sales, pilih topik draf WA (jadwal kunjungan atau follow-up hasil visit), dan catat laporan kunjungan.'],
         salesdb: ['Database Tim Sales & Rekanan', 'Tambah anggota baru (SP/SR/MP/AM/BM/RKN), perbarui data area/WA, dan lihat rekap seluruh data sales yang sudah diinput.'],
-        reports: ['Laporan Hasil Kunjungan & Riwayat Database', 'Arsip terstruktur seluruh laporan kunjungan atas Program Pusat dan Request Sales, siap cetak maupun ekspor Excel.']
+        reports: ['Laporan Hasil Kunjungan & Riwayat Database', 'Arsip terstruktur seluruh laporan kunjungan atas Program Penugasan Pusat dan Request Sales, siap cetak maupun ekspor Excel.']
       };
-      document.getElementById('pageTitle').textContent = titles[tab][0];
-      document.getElementById('pageSubtitle').textContent = titles[tab][1];
+      if (titles[tab]) {
+        document.getElementById('pageTitle').textContent = titles[tab][0];
+        document.getElementById('pageSubtitle').textContent = titles[tab][1];
+      }
 
       const nav = document.getElementById('sidebarNav');
       if (window.innerWidth < 1024) nav.classList.add('hidden');
@@ -1873,55 +1833,37 @@
 
     function renderBadges() {
       const pendingReq = state.requests.filter(r => r.status !== 'Selesai').length;
-      const pendingWA = state.sales.filter(s => s.waStatus !== 'Sudah Lapor').length;
-      const pendingProg = (state.programs || []).filter(p => p.status !== 'Follow-Up Selesai').length;
+      const activeSalesIds = new Set(state.requests.map(r => r.salesId).filter(Boolean));
+      const pendingWA = state.sales.filter(s => activeSalesIds.has(s.id) && s.waStatus !== 'Sudah Lapor').length;
       const totalReports = getAllVisitReports().length;
       const totalSalesCount = state.sales.length;
       document.getElementById('badgePendingReq').textContent = pendingReq;
-      document.getElementById('badgePendingProg').textContent = pendingProg;
       document.getElementById('badgePendingWA').textContent = pendingWA;
       document.getElementById('badgeTotalSales').textContent = totalSalesCount;
       document.getElementById('badgeTotalReports').textContent = totalReports;
     }
 
-    function renderSalesChipGroup(containerId, items, salesResolver, badgeClass) {
-      const container = document.getElementById(containerId);
-      if (!container) return;
-      const countsBySales = {};
-      items.forEach(item => {
-        const s = salesResolver(item);
-        const name = s ? s.nama : 'Belum Di-assign';
-        countsBySales[name] = (countsBySales[name] || 0) + 1;
-      });
-      const entries = Object.entries(countsBySales);
-      if (entries.length === 0) {
-        container.innerHTML = '<span class="text-[11px] text-slate-400 italic">Belum ada data</span>';
-        return;
-      }
-      container.innerHTML = entries.map(([name, count]) =>
-        `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">${escapeHtml(name)} <span class="opacity-75">(${count})</span></span>`
-      ).join('');
-    }
-
     function buildDailyPriorityTasks() {
       const tasks = [];
 
-      // 1. High Request Sales (Prioritas Tinggi & belum Selesai)
+      // 1 & 2. High Request Sales & High Program Penugasan Pusat (dari state.requests)
       state.requests
-        .filter(r => r.status !== 'Selesai' && r.prioritas === 'Tinggi')
+        .filter(r => r.status !== 'Selesai' && (r.prioritas === 'Tinggi' || normalizeJenisRequest(r.jenisRequest) === 'Program Penugasan Pusat'))
         .forEach(r => {
           const sls = state.sales.find(s => s.id === r.salesId);
+          const jenis = normalizeJenisRequest(r.jenisRequest);
+          const isPusat = jenis === 'Program Penugasan Pusat';
           tasks.push({
             key: `REQ:${r.id}`,
-            rankGroup: 1,
+            rankGroup: isPusat ? 2 : 1,
             urgencyScore: 100 - (r.deadline ? Math.max(0, Math.min(30, Math.round((new Date(r.deadline) - new Date()) / 86400000))) : 15),
-            source: 'High Request Sales',
-            sourceBadge: 'bg-amber-100 text-amber-800 border-amber-200',
+            source: isPusat ? 'High Penugasan Pusat' : 'High Request Sales',
+            sourceBadge: isPusat ? 'bg-sky-100 text-sky-800 border-sky-200' : 'bg-amber-100 text-amber-800 border-amber-200',
             code: r.id,
-            title: `${r.kategori} — ${r.instansi}`,
+            title: `${r.kategori} — ${r.instansi}${r.pagu ? ` (${formatRupiah(r.pagu)})` : ''}`,
             subtitle: `Sales: ${sls ? `[${sls.id}] ${sls.nama}` : '-'} • Status: ${r.status} • Deadline: ${normalizeExcelDate(r.deadline, '-')}`,
             detail: r.detail,
-            actionLabel: r.status === 'Terkirim ke Sales' ? 'Follow-Up WA' : 'Proses Request',
+            actionLabel: r.status === 'Terkirim ke Sales' ? 'Follow-Up WA' : 'Proses Data',
             onAction: () => {
               if (r.status === 'Terkirim ke Sales' && r.salesId) {
                 selectedSalesId = r.salesId;
@@ -1930,26 +1872,6 @@
                 switchTab('requests');
               }
             }
-          });
-        });
-
-      // 2. High Program Pusat (Siap Visit / Draft Pusat / Sudah Visit belum selesai)
-      (state.programs || [])
-        .filter(p => p.status !== 'Follow-Up Selesai')
-        .forEach(p => {
-          const sls = state.sales.find(s => s.id === p.salesId);
-          tasks.push({
-            key: `PRG:${p.id}`,
-            rankGroup: 2,
-            urgencyScore: p.status === 'Siap Visit' ? 95 : 85,
-            source: 'High Program Pusat',
-            sourceBadge: 'bg-sky-100 text-sky-800 border-sky-200',
-            code: p.id,
-            title: `${p.judul} (${p.klpd})`,
-            subtitle: `Sales Visit: ${sls ? `[${sls.id}] ${sls.nama}` : '-'} • Status: ${p.status} • Target Visit: ${normalizeExcelDate(p.targetVisit, '-')}`,
-            detail: p.ringkasanProposal,
-            actionLabel: 'Kawal Visit',
-            onAction: () => switchTab('program')
           });
         });
 
@@ -2008,7 +1930,6 @@
       }
       if (emptyEl) emptyEl.classList.add('hidden');
 
-      // Show unchecked tasks first, then checked tasks
       const ordered = [
         ...filteredTasks.filter(t => !doneSet.has(t.key)),
         ...filteredTasks.filter(t => doneSet.has(t.key))
@@ -2064,8 +1985,10 @@
       const totalPagu = state.sirup.reduce((acc, p) => acc + (Number(p.pagu) || 0), 0);
       const activeReqs = state.requests.filter(r => r.status !== 'Selesai');
       const urgentReqs = activeReqs.filter(r => r.prioritas === 'Tinggi');
-      const waDone = state.sales.filter(s => s.waStatus === 'Sudah Lapor').length;
-      const totalSales = state.sales.length || 1;
+      const submittedSalesIds = new Set(state.requests.map(r => r.salesId).filter(Boolean));
+      const submittedSalesList = state.sales.filter(s => submittedSalesIds.has(s.id));
+      const waDone = submittedSalesList.filter(s => s.waStatus === 'Sudah Lapor').length;
+      const totalSubmittedSales = submittedSalesList.length || 1;
       const allReports = getAllVisitReports();
       const hotReports = allReports.filter(h => h.hasil === 'Prospek Panas');
 
@@ -2073,42 +1996,35 @@
       document.getElementById('kpiTotalPaket').textContent = `${state.sirup.length} paket pengadaan terdata`;
       document.getElementById('kpiActiveReq').textContent = activeReqs.length;
       document.getElementById('kpiUrgentReq').textContent = `${urgentReqs.length} prioritas tinggi`;
-      document.getElementById('kpiWaDone').textContent = `${waDone} / ${state.sales.length}`;
-      document.getElementById('kpiWaPct').textContent = `${Math.round((waDone / totalSales) * 100)}% sales sudah lapor`;
+      document.getElementById('kpiWaDone').textContent = `${waDone} / ${submittedSalesList.length}`;
+      document.getElementById('kpiWaPct').textContent = `${submittedSalesList.length ? Math.round((waDone / totalSubmittedSales) * 100) : 0}% sales ter-submit sudah lapor`;
       document.getElementById('kpiHotVisits').textContent = hotReports.length;
 
-      // Statistik Proposal Pusat, Visiting & Prospek Panas per Sales
-      const allPrograms = state.programs || [];
-      const visitedPrograms = allPrograms.filter(p => p.status === 'Sudah Visit' || p.status === 'Follow-Up Selesai');
+      // Statistik Total Peluang Anggaran: Submit Request Sales vs Submit Program Penugasan Pusat
+      const reqSalesList = state.requests.filter(r => normalizeJenisRequest(r.jenisRequest) === 'Request Sales');
+      const progPusatList = state.requests.filter(r => normalizeJenisRequest(r.jenisRequest) === 'Program Penugasan Pusat');
+      const paguReqSales = reqSalesList.reduce((acc, r) => acc + (Number(r.pagu) || 0), 0);
+      const paguProgPusat = progPusatList.reduce((acc, r) => acc + (Number(r.pagu) || 0), 0);
+      const paguCombined = paguReqSales + paguProgPusat;
 
-      document.getElementById('statPropTotal').textContent = allPrograms.length;
-      renderSalesChipGroup(
-        'statPropSalesList',
-        allPrograms,
-        p => state.sales.find(s => s.id === p.salesId),
-        'bg-sky-50 text-sky-800 border-sky-200'
-      );
+      const elPaguReq = document.getElementById('statPaguRequestSales');
+      const elCntReq = document.getElementById('statCountRequestSales');
+      const elPaguProg = document.getElementById('statPaguProgramPusat');
+      const elCntProg = document.getElementById('statCountProgramPusat');
+      const elPaguAll = document.getElementById('statPaguCombined');
+      const elCntAll = document.getElementById('statCountCombined');
 
-      document.getElementById('statVisitTotal').textContent = visitedPrograms.length;
-      renderSalesChipGroup(
-        'statVisitSalesList',
-        visitedPrograms,
-        p => state.sales.find(s => s.id === p.salesId),
-        'bg-indigo-50 text-indigo-800 border-indigo-200'
-      );
-
-      document.getElementById('statHotTotal').textContent = hotReports.length;
-      renderSalesChipGroup(
-        'statHotSalesList',
-        hotReports,
-        h => ({ nama: h.salesNama }),
-        'bg-rose-50 text-rose-800 border-rose-200'
-      );
+      if (elPaguReq) elPaguReq.textContent = formatRupiah(paguReqSales);
+      if (elCntReq) elCntReq.textContent = `${reqSalesList.length} submit Request Sales (${formatRupiahFull(paguReqSales)})`;
+      if (elPaguProg) elPaguProg.textContent = formatRupiah(paguProgPusat);
+      if (elCntProg) elCntProg.textContent = `${progPusatList.length} submit Penugasan Pusat (${formatRupiahFull(paguProgPusat)})`;
+      if (elPaguAll) elPaguAll.textContent = formatRupiah(paguCombined);
+      if (elCntAll) elCntAll.textContent = `Total ${state.requests.length} pengajuan (${formatRupiahFull(paguCombined)})`;
 
       renderDailyPriorityTasks();
 
       const topPkg = [...state.sirup].sort((a, b) => calcAiScore(b) - calcAiScore(a))[0];
-      const needWa = state.sales.filter(s => s.waStatus === 'Belum Di-WA' || s.waStatus === 'Butuh Eskalasi');
+      const needWa = submittedSalesList.filter(s => s.waStatus === 'Belum Di-WA' || s.waStatus === 'Butuh Eskalasi');
       const briefItems = [
         {
           tag: 'Prioritas SIRUP',
@@ -2118,16 +2034,16 @@
           onClick: () => switchTab('sirup')
         },
         {
-          tag: 'Request Mendesak',
-          title: `${urgentReqs.length} Permintaan Prioritas Tinggi`,
-          desc: urgentReqs[0] ? `Terdekat: ${urgentReqs[0].kategori} untuk ${urgentReqs[0].instansi} (batas ${urgentReqs[0].deadline}).` : 'Semua request prioritas tinggi telah tertangani.',
-          actionLabel: 'Buka Request',
+          tag: 'Request & Penugasan Mendesak',
+          title: `${urgentReqs.length} Pengajuan Prioritas Tinggi`,
+          desc: urgentReqs[0] ? `Terdekat: [${normalizeJenisRequest(urgentReqs[0].jenisRequest)}] ${urgentReqs[0].instansi} (batas ${urgentReqs[0].deadline}).` : 'Semua pengajuan prioritas tinggi telah tertangani.',
+          actionLabel: 'Buka Request & Penugasan',
           onClick: () => switchTab('requests')
         },
         {
           tag: 'Follow-Up WA Mingguan',
-          title: `${needWa.length} Sales Perlu Ditindaklanjuti`,
-          desc: needWa[0] ? `Mulai dari ${needWa[0].nama} (${needWa[0].waStatus}) — ${needWa[0].area}.` : 'Seluruh tim sales sudah melaporkan hasil kunjungan minggu ini.',
+          title: `${needWa.length} Sales Ter-Submit Perlu Di-WA`,
+          desc: needWa[0] ? `Mulai dari ${needWa[0].nama} (${needWa[0].waStatus}) — ${needWa[0].area}.` : 'Seluruh sales dengan request/penugasan sudah melaporkan hasil kunjungan.',
           actionLabel: 'Kirim WA Sekarang',
           onClick: () => {
             if (needWa[0]) selectedSalesId = needWa[0].id;
@@ -2161,36 +2077,37 @@
     }
 
     function getFollowUpPriority(sales) {
-      const activeReqs = state.requests.filter(r => r.salesId === sales.id && r.status !== 'Selesai');
-      const activeProgs = (state.programs || []).filter(p => p.salesId === sales.id && p.status !== 'Follow-Up Selesai');
-      const highReqs = activeReqs.filter(r => r.prioritas === 'Tinggi');
-      const pendingWaProg = activeProgs.filter(p => p.waReportStatus !== 'Sudah Lapor');
+      const salesItems = state.requests.filter(r => r.salesId === sales.id);
+      const activeItems = salesItems.filter(r => r.status !== 'Selesai');
+      const activeReqs = activeItems.filter(r => normalizeJenisRequest(r.jenisRequest) === 'Request Sales');
+      const activeProgs = activeItems.filter(r => normalizeJenisRequest(r.jenisRequest) === 'Program Penugasan Pusat');
+      const highItems = activeItems.filter(r => r.prioritas === 'Tinggi');
 
       if (sales.waStatus === 'Butuh Eskalasi') {
         return {
           level: 'Tinggi',
           badge: 'bg-rose-50 text-rose-700 border-rose-200',
-          reason: `Butuh eskalasi NSM segera (${activeReqs.length} request, ${activeProgs.length} program pusat).`
+          reason: `Butuh eskalasi NSM segera (${activeReqs.length} request sales, ${activeProgs.length} penugasan pusat).`
         };
       }
-      if (highReqs.length > 0 && sales.waStatus !== 'Sudah Lapor') {
+      if (highItems.length > 0 && sales.waStatus !== 'Sudah Lapor') {
         return {
           level: 'Tinggi',
           badge: 'bg-rose-50 text-rose-700 border-rose-200',
-          reason: `Ada ${highReqs.length} request prioritas tinggi & status WA "${sales.waStatus}".`
+          reason: `Ada ${highItems.length} pengajuan prioritas tinggi & status WA "${sales.waStatus}".`
         };
       }
-      if (sales.waStatus === 'Belum Di-WA' || pendingWaProg.length > 0 || activeReqs.length > 0) {
+      if (sales.waStatus === 'Belum Di-WA' || activeItems.length > 0) {
         return {
           level: 'Sedang',
           badge: 'bg-amber-50 text-amber-700 border-amber-200',
-          reason: `Follow-up rutin ${activeReqs.length} request & ${activeProgs.length} proposal KLPD (${sales.waStatus}).`
+          reason: `Follow-up rutin ${activeReqs.length} request sales & ${activeProgs.length} penugasan pusat (${sales.waStatus}).`
         };
       }
       return {
         level: 'Rendah',
         badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        reason: 'Semua laporan kunjungan & request minggu ini sudah terpantau.'
+        reason: 'Semua submit request & penugasan pusat sales ini sudah selesai.'
       };
     }
 
@@ -2206,27 +2123,36 @@
         'Butuh Eskalasi': 'bg-rose-100 text-rose-800'
       };
 
+      // Hanya tampilkan sales yang memiliki data submit Request Sales atau submit Program Penugasan Pusat
+      const submittedSalesIds = new Set(state.requests.map(r => r.salesId).filter(Boolean));
       const qMon = (document.getElementById('monSearchSales')?.value || '').trim().toLowerCase();
-      const sortedSales = [...state.sales]
-        .filter(s => !qMon || s.id.toLowerCase().includes(qMon) || s.nama.toLowerCase().includes(qMon) || s.area.toLowerCase().includes(qMon))
+
+      const filteredSales = state.sales
+        .filter(s => submittedSalesIds.has(s.id))
+        .filter(s => {
+          if (!qMon) return true;
+          const salesReqs = state.requests.filter(r => r.salesId === s.id);
+          const reqText = salesReqs.map(r => `${r.instansi} ${r.kategori} ${r.namaBendera || ''}`).join(' ');
+          return [s.id, s.nama, s.area, getSalesRoleLabel(s.id), reqText].join(' ').toLowerCase().includes(qMon);
+        })
         .sort((a, b) => {
           const order = { 'Tinggi': 0, 'Sedang': 1, 'Rendah': 2 };
           return order[getFollowUpPriority(a).level] - order[getFollowUpPriority(b).level];
         });
 
-      const totalItems = sortedSales.length;
+      const totalItems = filteredSales.length;
       const totalPages = Math.max(1, Math.ceil(totalItems / MONITORING_PAGE_SIZE));
       if (monitoringPage > totalPages) monitoringPage = totalPages;
       if (monitoringPage < 1) monitoringPage = 1;
 
       const startIdx = (monitoringPage - 1) * MONITORING_PAGE_SIZE;
-      const pageItems = sortedSales.slice(startIdx, startIdx + MONITORING_PAGE_SIZE);
+      const pageItems = filteredSales.slice(startIdx, startIdx + MONITORING_PAGE_SIZE);
 
       const pageInfoEl = document.getElementById('monPageInfo');
       if (pageInfoEl) {
         const fromNum = totalItems === 0 ? 0 : startIdx + 1;
         const toNum = Math.min(startIdx + MONITORING_PAGE_SIZE, totalItems);
-        pageInfoEl.textContent = `Menampilkan ${fromNum}–${toNum} dari ${totalItems} sales (Hal. ${monitoringPage}/${totalPages})`;
+        pageInfoEl.textContent = `Menampilkan ${fromNum}–${toNum} dari ${totalItems} sales ber-submit (Hal. ${monitoringPage}/${totalPages})`;
       }
 
       const firstBtn = document.getElementById('btnMonFirst');
@@ -2277,22 +2203,23 @@
       }
 
       if (pageItems.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 px-4 text-center text-xs text-slate-500">Tidak ada data sales yang sesuai pencarian.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 px-4 text-center text-xs text-slate-500">Belum ada data submit Request Sales maupun Program Penugasan Pusat yang sesuai pencarian.</td></tr>`;
         return;
       }
 
       pageItems.forEach(s => {
-        const activeReqs = state.requests.filter(r => r.salesId === s.id && r.status !== 'Selesai');
-        const activeProgs = (state.programs || []).filter(p => p.salesId === s.id && p.status !== 'Follow-Up Selesai');
+        const allForSales = state.requests.filter(r => r.salesId === s.id);
+        const reqSalesItems = allForSales.filter(r => normalizeJenisRequest(r.jenisRequest) === 'Request Sales');
+        const progPusatItems = allForSales.filter(r => normalizeJenisRequest(r.jenisRequest) === 'Program Penugasan Pusat');
         const prio = getFollowUpPriority(s);
 
-        const reqSummary = activeReqs.length
-          ? activeReqs.map(r => `<div class="break-words leading-snug text-[11px] text-slate-700">• <span class="font-medium text-slate-900">${escapeHtml(r.instansi)}</span> <span class="text-[10px] text-slate-500">(${escapeHtml(r.status)})</span></div>`).join('')
-          : '<span class="text-slate-400 italic text-[11px]">Tidak ada request aktif</span>';
+        const reqSummary = reqSalesItems.length
+          ? reqSalesItems.map(r => `<div class="break-words leading-snug text-[11px] text-slate-700">• <span class="font-medium text-slate-900">${escapeHtml(r.instansi)}</span> <span class="text-[10px] text-slate-500">(${escapeHtml(r.status)}${r.pagu ? ` • ${formatRupiah(r.pagu)}` : ''})</span></div>`).join('')
+          : '<span class="text-slate-400 italic text-[11px]">Tidak ada submit request sales</span>';
 
-        const progSummary = activeProgs.length
-          ? activeProgs.map(p => `<div class="break-words leading-snug text-[11px] text-slate-700">• <span class="font-medium text-slate-900">${escapeHtml(p.klpd)}</span> <span class="text-[10px] text-slate-500">(${escapeHtml(p.status)})</span></div>`).join('')
-          : '<span class="text-slate-400 italic text-[11px]">Belum ada program pusat</span>';
+        const progSummary = progPusatItems.length
+          ? progPusatItems.map(p => `<div class="break-words leading-snug text-[11px] text-slate-700">• <span class="font-medium text-slate-900">${escapeHtml(p.instansi)}</span> <span class="text-[10px] text-slate-500">(${escapeHtml(p.status)}${p.pagu ? ` • ${formatRupiah(p.pagu)}` : ''})</span></div>`).join('')
+          : '<span class="text-slate-400 italic text-[11px]">Tidak ada penugasan pusat</span>';
 
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50/80 transition-colors align-top';
@@ -2306,11 +2233,11 @@
             <p class="text-[11px] text-slate-500 leading-snug mt-0.5">${escapeHtml(s.area)}</p>
           </td>
           <td class="py-3 px-3 space-y-1 break-words">
-            <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">${activeReqs.length} Aktif</span>
+            <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">${reqSalesItems.length} Submit</span>
             ${reqSummary}
           </td>
           <td class="py-3 px-3 space-y-1 break-words">
-            <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700">${activeProgs.length} Aktif</span>
+            <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700">${progPusatItems.length} Submit</span>
             ${progSummary}
           </td>
           <td class="py-3 px-3">
@@ -2485,10 +2412,14 @@
 
     function renderRequests() {
       populateSalesFilterDatalist('reqSalesDatalist');
+      const fJenis = document.getElementById('reqFilterJenis')?.value || '';
       const fSalesQuery = document.getElementById('reqSearchSales').value;
       const fStatus = document.getElementById('reqFilterStatus').value;
 
-      const filtered = state.requests.filter(r => matchesSalesQuery(r.salesId, fSalesQuery) && (!fStatus || r.status === fStatus));
+      const filtered = state.requests.filter(r => {
+        const jenis = normalizeJenisRequest(r.jenisRequest);
+        return (!fJenis || jenis === fJenis) && matchesSalesQuery(r.salesId, fSalesQuery) && (!fStatus || r.status === fStatus);
+      });
       const grid = document.getElementById('requestsGrid');
       const empty = document.getElementById('requestsEmpty');
       grid.innerHTML = '';
@@ -2508,21 +2439,27 @@
 
       filtered.forEach(r => {
         const sales = state.sales.find(s => s.id === r.salesId);
+        const jenis = normalizeJenisRequest(r.jenisRequest);
+        const isPusat = jenis === 'Program Penugasan Pusat';
+        const jenisPill = isPusat
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">Program Penugasan Pusat</span>`
+          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Request Sales</span>`;
         const sirupBadge = r.sirupId
           ? `<a href="${escapeHtml(getSirupDetailUrl(r.sirupId))}" target="_blank" rel="noopener noreferrer" title="Buka detail paket SIRUP" class="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-mono font-semibold underline decoration-indigo-300">${escapeHtml(r.sirupId)}<i data-lucide="external-link" class="w-2.5 h-2.5"></i></a>`
           : '';
         const card = document.createElement('div');
-        card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
+        card.className = `bg-white rounded-2xl border ${isPusat ? 'border-sky-200' : 'border-slate-200'} shadow-sm p-4 flex flex-col justify-between gap-3`;
         card.innerHTML = `
           <div>
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[11px] font-mono font-semibold text-slate-500">${escapeHtml(r.id)}</span>
+                ${jenisPill}
                 ${sirupBadge}
               </div>
               <div class="flex items-center gap-1.5">
                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${statusBadge[r.status] || 'bg-slate-100 text-slate-600'}">${escapeHtml(r.status)}</span>
-                <button data-edit-req class="p-1 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors" title="Edit / Hapus Request">
+                <button data-edit-req class="p-1 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors" title="Edit / Hapus Data">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -2540,7 +2477,7 @@
           <div class="border-t border-slate-100 pt-3 space-y-2.5">
             <div class="flex items-center justify-between text-[11px] text-slate-500">
               <span>Sales: <strong class="text-slate-800">${escapeHtml(sales ? `[${sales.id}] ${sales.nama}` : '-')}</strong></span>
-              <span>Batas: <strong class="${r.prioritas === 'Tinggi' ? 'text-rose-600' : 'text-slate-700'}">${escapeHtml(normalizeExcelDate(r.deadline, '-'))}</strong></span>
+              <span>Batas / Visit: <strong class="${r.prioritas === 'Tinggi' ? 'text-rose-600' : 'text-slate-700'}">${escapeHtml(normalizeExcelDate(r.deadline, '-'))}</strong></span>
             </div>
             <div class="flex items-center gap-2">
               <select data-req-status-sel class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50">
@@ -2570,33 +2507,32 @@
     }
 
     function buildWaMessage(sales, tone, topic = 'prioritas_jadwal') {
-      const reqs = state.requests.filter(r => r.salesId === sales.id && r.status !== 'Selesai');
-      const progs = (state.programs || []).filter(p => p.salesId === sales.id && p.status !== 'Follow-Up Selesai');
+      const allActive = state.requests.filter(r => r.salesId === sales.id && r.status !== 'Selesai');
+      const reqs = allActive.filter(r => normalizeJenisRequest(r.jenisRequest) === 'Request Sales');
+      const progs = allActive.filter(r => normalizeJenisRequest(r.jenisRequest) === 'Program Penugasan Pusat');
 
       const progScheduleLines = progs.length
-        ? progs.map((p, i) => `${i + 1}. *${p.klpd} (${p.satker})*\n   • Proposal/RAB Pusat: _${p.judul}_${p.namaBendera ? ` (Bendera: *${p.namaBendera}*)` : ''}${p.pagu ? ` — Pagu: *${formatRupiah(p.pagu)}*` : ''}\n   • Target Jadwal Visit: *${p.targetVisit}* (Status: ${p.status})`).join('\n')
-        : '- Belum ada proposal/RAB Program Pusat aktif, silakan konfirmasi jadwal visit relasi KLPD prioritas minggu ini.';
+        ? progs.map((p, i) => `${i + 1}. *${p.instansi}*\n   • Penugasan Proposal/RAB Pusat: _${p.detail}_${p.namaBendera ? ` (Bendera: *${p.namaBendera}*)` : ''}${p.pagu ? ` — Pagu: *${formatRupiah(p.pagu)}*` : ''}\n   • Target Jadwal Visit: *${p.deadline}* (Status: ${p.status})`).join('\n')
+        : '- Belum ada Program Penugasan Pusat aktif, silakan konfirmasi jadwal visit relasi KLPD prioritas minggu ini.';
 
       const progAfterVisitLines = progs.length
-        ? progs.map((p, i) => `${i + 1}. *${p.klpd} (${p.satker})* — _${p.judul}_${p.namaBendera ? ` [${p.namaBendera}]` : ''} (Visit: ${p.targetVisit})`).join('\n')
+        ? progs.map((p, i) => `${i + 1}. *${p.instansi}* — _${p.kategori}_${p.namaBendera ? ` [${p.namaBendera}]` : ''} (Target Visit: ${p.deadline})`).join('\n')
         : '';
 
       const reqLines = reqs.length
         ? '*[Request Sales]*\n' + reqs.map((r, i) => `${i + 1}. *${r.instansi}* — ${r.kategori}${r.namaBendera ? ` [Bendera: ${r.namaBendera}]` : ''}${r.pagu ? ` (${formatRupiah(r.pagu)})` : ''} (Status: ${r.status})`).join('\n')
         : '';
 
-      // Topik 1: Prioritas Jadwal Kunjungan atas Program Pusat Proposal/RAB
       if (topic === 'prioritas_jadwal') {
         if (tone === 'tegas') {
-          return `Halo ${sales.nama}, selamat pagi.\n\nSesuai monitoring NSM untuk area *${sales.area}*, mohon prioritaskan *jadwal kunjungan lapangan* atas Proposal/RAB Program Pusat berikut:\n\n${progScheduleLines}\n\nMohon konfirmasi kepastian hari & jam visit ke pejabat KLPD/PPK terkait hari ini maksimal pukul 15.00 WIB agar dukungan dari pusat bisa kita kawal penuh. Terima kasih.`;
+          return `Halo ${sales.nama}, selamat pagi.\n\nSesuai monitoring NSM untuk area *${sales.area}*, mohon prioritaskan *jadwal kunjungan lapangan* atas Program Penugasan Pusat berikut:\n\n${progScheduleLines}\n\nMohon konfirmasi kepastian hari & jam visit ke pejabat KLPD/PPK terkait hari ini maksimal pukul 15.00 WIB agar dukungan dari pusat bisa kita kawal penuh. Terima kasih.`;
         }
         if (tone === 'singkat') {
-          return `Pagi ${sales.nama}, izin reminder prioritas jadwal kunjungan untuk Proposal/RAB Pusat berikut ya:\n\n${progScheduleLines}\n\nKira-kira jadwal visit ke KLPD-nya fix hari apa? Kabari ya biar pusat siap bantu support. Makasih!`;
+          return `Pagi ${sales.nama}, izin reminder prioritas jadwal kunjungan untuk Program Penugasan Pusat berikut ya:\n\n${progScheduleLines}\n\nKira-kira jadwal visit ke KLPD-nya fix hari apa? Kabari ya biar pusat siap bantu support. Makasih!`;
         }
         return `Selamat pagi ${sales.nama}, semoga aktivitas di *${sales.area}* lancar hari ini.\n\nMenindaklanjuti Proposal/RAB dari Pusat yang sudah disiapkan, mohon jadikan *prioritas jadwal kunjungan* ke relasi KLPD berikut minggu ini:\n\n${progScheduleLines}\n\nMohon infokan rencana tanggal visit-nya dan apakah ada bahan tambahan dari pusat yang perlu disiapkan sebelum bertemu PPK/pejabat terkait. Terima kasih!`;
       }
 
-      // Topik 2: Follow-Up atas Proposal/RAB Setelah Kunjungan
       if (topic === 'followup_setelah_visit') {
         const listAfterVisit = [progAfterVisitLines, reqLines].filter(Boolean).join('\n\n')
           || '- Mohon update hasil kunjungan terbaru ke relasi KLPD/Dinas di area Anda minggu ini.';
@@ -2609,11 +2545,10 @@
         return `Selamat pagi ${sales.nama}, terima kasih atas kunjungan lapangan yang sudah dijalankan di *${sales.area}*.\n\nSaya ingin *follow-up hasil kunjungan atas Proposal/RAB* yang sudah disampaikan ke relasi KLPD berikut:\n\n${listAfterVisit}\n\nBagaimana tanggapan dari PPK/pejabat setempat setelah paparan proposal? Jika diperlukan penyesuaian RAB, surat dukungan, atau approval diskon khusus dari NSM untuk mengunci peluangnya, langsung sampaikan ya. Terima kasih!`;
       }
 
-      // Topik 3: Gabungan Request Sales & Program Pusat
       const progBlock = progs.length
-        ? '*[Program Pusat — Visit KLPD]*\n' + progs.map((p, i) => `${i + 1}. *${p.klpd} (${p.satker})* — ${p.judul} (Target: ${p.targetVisit})`).join('\n')
+        ? '*[Program Penugasan Pusat — Visit KLPD]*\n' + progs.map((p, i) => `${i + 1}. *${p.instansi}* — ${p.kategori} (Target: ${p.deadline})`).join('\n')
         : '';
-      const combinedLines = [reqLines, progBlock].filter(Boolean).join('\n\n') || '- Belum ada request/program pusat terbuka, mohon update kunjungan prospek area minggu ini.';
+      const combinedLines = [reqLines, progBlock].filter(Boolean).join('\n\n') || '- Belum ada request/penugasan pusat terbuka, mohon update kunjungan prospek area minggu ini.';
 
       if (tone === 'tegas') {
         return `Halo ${sales.nama}, selamat pagi.\n\nSesuai jadwal evaluasi mingguan NSM, mohon laporan hasil kunjungan lapangan Anda untuk area *${sales.area}* atas daftar berikut:\n\n${combinedLines}\n\nMohon kirimkan ringkasan respon PPK/KLPD, kendala harga/katalog (jika ada), dan target closing hari ini maksimal pukul 16.00 WIB. Terima kasih.`;
@@ -2621,7 +2556,7 @@
       if (tone === 'singkat') {
         return `Pagi ${sales.nama}, izin follow-up mingguan ya. Bagaimana hasil kunjungan ke instansi/KLPD berikut?\n\n${combinedLines}\n\nDitunggu update singkatnya via chat ini supaya bisa langsung saya bantu tindak lanjuti. Makasih!`;
       }
-      return `Selamat pagi ${sales.nama}, semoga aktivitas kunjungannya di *${sales.area}* lancar hari ini.\n\nSaya ingin follow-up mingguan mengenai perkembangan kunjungan atas request dan program proposal pusat yang berjalan:\n\n${combinedLines}\n\nBagaimana respon dari pihak Dinas/KLPD sejauh ini? Jika ada kendala teknis, butuh penyesuaian penawaran, atau dukungan katalog, kabari ya agar tim NSM bisa langsung bantu dorong. Terima kasih!`;
+      return `Selamat pagi ${sales.nama}, semoga aktivitas kunjungannya di *${sales.area}* lancar hari ini.\n\nSaya ingin follow-up mingguan mengenai perkembangan kunjungan atas request sales dan program penugasan pusat yang berjalan:\n\n${combinedLines}\n\nBagaimana respon dari pihak Dinas/KLPD sejauh ini? Jika ada kendala teknis, butuh penyesuaian penawaran, atau dukungan katalog, kabari ya agar tim NSM bisa langsung bantu dorong. Terima kasih!`;
     }
 
     function renderFollowUp() {
@@ -2647,8 +2582,9 @@
       }
 
       filtered.forEach(s => {
-        const activeReqCount = state.requests.filter(r => r.salesId === s.id && r.status !== 'Selesai').length;
-        const activeProgCount = (state.programs || []).filter(p => p.salesId === s.id && p.status !== 'Follow-Up Selesai').length;
+        const activeItems = state.requests.filter(r => r.salesId === s.id && r.status !== 'Selesai');
+        const activeReqCount = activeItems.filter(r => normalizeJenisRequest(r.jenisRequest) === 'Request Sales').length;
+        const activeProgCount = activeItems.filter(r => normalizeJenisRequest(r.jenisRequest) === 'Program Penugasan Pusat').length;
         const isSelected = s.id === selectedSalesId;
         const btn = document.createElement('button');
         btn.className = `w-full text-left p-3.5 transition-colors flex items-start justify-between gap-2 ${isSelected ? 'bg-indigo-50/90 border-l-4 border-indigo-600' : 'hover:bg-slate-50'}`;
@@ -2660,7 +2596,7 @@
             </div>
             <p class="text-xs font-bold text-slate-900 mt-0.5">${escapeHtml(s.nama)}</p>
             <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(s.area)}</p>
-            <p class="text-[11px] text-slate-400 mt-1">${activeReqCount} request • ${activeProgCount} program pusat • WA: ${escapeHtml(s.lastWaSent)}</p>
+            <p class="text-[11px] text-slate-400 mt-1">${activeReqCount} request • ${activeProgCount} penugasan pusat • WA: ${escapeHtml(s.lastWaSent)}</p>
           </div>
           <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${badgeColors[s.waStatus] || 'bg-slate-100 text-slate-600'}">${escapeHtml(s.waStatus)}</span>
         `;
@@ -2682,7 +2618,8 @@
       badge.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${badgeColors[sel.waStatus] || 'bg-slate-100 text-slate-600'}`;
       document.getElementById('selSalesMeta').textContent = `${sel.area} • WhatsApp: +${sel.wa}`;
 
-      const reqs = state.requests.filter(r => r.salesId === sel.id && r.status !== 'Selesai');
+      const allActiveSel = state.requests.filter(r => r.salesId === sel.id && r.status !== 'Selesai');
+      const reqs = allActiveSel.filter(r => normalizeJenisRequest(r.jenisRequest) === 'Request Sales');
       const reqContainer = document.getElementById('selSalesRequests');
       reqContainer.innerHTML = reqs.length
         ? reqs.map(r => `
@@ -2694,22 +2631,22 @@
             <span class="text-[11px] font-medium text-indigo-600 whitespace-nowrap">${escapeHtml(r.status)}</span>
           </div>
         `).join('')
-        : '<p class="text-xs text-slate-400 italic">Tidak ada request aktif untuk sales ini.</p>';
+        : '<p class="text-xs text-slate-400 italic">Tidak ada request sales aktif untuk sales ini.</p>';
 
-      const progs = (state.programs || []).filter(p => p.salesId === sel.id && p.status !== 'Follow-Up Selesai');
+      const progs = allActiveSel.filter(r => normalizeJenisRequest(r.jenisRequest) === 'Program Penugasan Pusat');
       const progContainer = document.getElementById('selSalesPrograms');
       if (progContainer) {
         progContainer.innerHTML = progs.length
           ? progs.map(p => `
             <div class="flex items-center justify-between gap-2 bg-sky-50/70 border border-sky-200 rounded-lg px-3 py-2 text-xs">
               <div class="min-w-0">
-                <p class="font-semibold text-slate-800 truncate">${escapeHtml(p.klpd)} (${escapeHtml(p.satker)}) <span class="font-normal text-slate-600">— ${escapeHtml(p.judul)}</span></p>
-                <p class="text-[11px] text-slate-500 truncate">Target Visit: ${escapeHtml(normalizeExcelDate(p.targetVisit, '-'))} • WA: ${escapeHtml(p.waReportStatus)}</p>
+                <p class="font-semibold text-slate-800 truncate">${escapeHtml(p.instansi)} <span class="font-normal text-slate-600">— ${escapeHtml(p.kategori)}</span></p>
+                <p class="text-[11px] text-slate-500 truncate">Target Visit: ${escapeHtml(normalizeExcelDate(p.deadline, '-'))} • ${escapeHtml(p.detail)}</p>
               </div>
               <span class="text-[11px] font-medium text-sky-700 whitespace-nowrap">${escapeHtml(p.status)}</span>
             </div>
           `).join('')
-          : '<p class="text-xs text-slate-400 italic">Tidak ada program pusat aktif untuk sales ini.</p>';
+          : '<p class="text-xs text-slate-400 italic">Tidak ada program penugasan pusat aktif untuk sales ini.</p>';
       }
 
       const tone = document.getElementById('waToneSelect').value;
@@ -2809,8 +2746,9 @@
       };
 
       filtered.forEach(s => {
-        const reqCount = state.requests.filter(r => r.salesId === s.id && r.status !== 'Selesai').length;
-        const progCount = (state.programs || []).filter(p => p.salesId === s.id && p.status !== 'Follow-Up Selesai').length;
+        const activeItems = state.requests.filter(r => r.salesId === s.id && r.status !== 'Selesai');
+        const reqCount = activeItems.filter(r => normalizeJenisRequest(r.jenisRequest) === 'Request Sales').length;
+        const progCount = activeItems.filter(r => normalizeJenisRequest(r.jenisRequest) === 'Program Penugasan Pusat').length;
         const visitCount = (s.history || []).length;
 
         const tr = document.createElement('tr');
@@ -2825,7 +2763,7 @@
           <td class="py-3 px-4 font-mono text-slate-700 whitespace-nowrap">+${escapeHtml(s.wa)}</td>
           <td class="py-3 px-4 whitespace-nowrap text-[11px]">
             <span class="text-amber-700 font-semibold">${reqCount} Req</span> •
-            <span class="text-sky-700 font-semibold">${progCount} Prog</span> •
+            <span class="text-sky-700 font-semibold">${progCount} Pusat</span> •
             <span class="text-emerald-700 font-semibold">${visitCount} Visit</span>
           </td>
           <td class="py-3 px-4 whitespace-nowrap">
@@ -2869,7 +2807,7 @@
       });
 
       const summaryEl = document.getElementById('reportSummaryCards');
-      const progCount = filtered.filter(r => r.sumberJenis === 'Program Pusat').length;
+      const progCount = filtered.filter(r => r.sumberJenis === 'Program Penugasan Pusat' || r.sumberJenis === 'Program Pusat').length;
       const reqCount = filtered.filter(r => r.sumberJenis === 'Request Sales').length;
       const hotCount = filtered.filter(r => r.hasil === 'Prospek Panas').length;
       summaryEl.innerHTML = `
@@ -2878,7 +2816,7 @@
           <p class="text-lg font-bold text-slate-900 mt-0.5 tabular-nums">${filtered.length}</p>
         </div>
         <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3">
-          <p class="text-[11px] text-sky-700">Laporan Program Pusat</p>
+          <p class="text-[11px] text-sky-700">Laporan Penugasan Pusat</p>
           <p class="text-lg font-bold text-sky-900 mt-0.5 tabular-nums">${progCount}</p>
         </div>
         <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3">
@@ -2909,6 +2847,7 @@
         'Batal / Kalah': 'bg-slate-100 text-slate-600 border-slate-200'
       };
       const sourceColors = {
+        'Program Penugasan Pusat': 'bg-sky-50 text-sky-700 border-sky-200',
         'Program Pusat': 'bg-sky-50 text-sky-700 border-sky-200',
         'Request Sales': 'bg-amber-50 text-amber-700 border-amber-200',
         'Kunjungan Umum': 'bg-slate-100 text-slate-700 border-slate-200'
@@ -2944,12 +2883,20 @@
 
     function openAddRequestModal(prefillPkg = null) {
       const initPagu = prefillPkg ? (Number(prefillPkg.pagu) || 0) : '';
-      openModal('Catat Permintaan / Request Sales', `
+      openModal('Catat Request Sales / Program Penugasan Pusat', `
         <form id="formAddRequest" class="space-y-3 text-xs">
           ${buildBenderaDatalistHtml()}
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Tautkan Paket SIRUP (Opsional — Otomatis Isi Pagu &amp; Suggest Sales)</label>
-            ${buildSirupPickerHtml('sirupId', prefillPkg ? prefillPkg.id : '')}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Jenis Request / Penugasan</label>
+              <select name="jenisRequest" class="w-full px-3 py-2 rounded-lg border border-indigo-300 bg-indigo-50/50 font-bold text-indigo-900">
+                ${buildSelectOptions(MASTER_ENUMS.REQUEST_JENIS, 'Request Sales')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Tautkan Paket SIRUP (Auto Pagu &amp; Sales)</label>
+              ${buildSirupPickerHtml('sirupId', prefillPkg ? prefillPkg.id : '')}
+            </div>
           </div>
           <div data-sales-suggest-box class="hidden"></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2964,17 +2911,17 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="sm:col-span-2">
-              <label class="block font-semibold text-slate-700 mb-1">Instansi / Dinas / Sekolah Tujuan</label>
+              <label class="block font-semibold text-slate-700 mb-1">Instansi / Dinas / KLPD Tujuan</label>
               <input name="instansi" required value="${prefillPkg ? escapeHtml(prefillPkg.satker) : ''}" placeholder="Contoh: Dinas Pendidikan Kab. Klaten" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Nilai PAGU (Rp)</label>
-              <input name="pagu" type="number" min="0" step="1" value="${initPagu}" placeholder="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums font-semibold text-emerald-700" />
+              <input name="pagu" type="text" inputmode="numeric" value="${initPagu}" placeholder="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums font-semibold text-emerald-700" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Kategori Request</label>
+              <label class="block font-semibold text-slate-700 mb-1">Kategori Kebutuhan</label>
               <select name="kategori" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
                 ${buildSelectOptions(MASTER_ENUMS.REQUEST_KATEGORI, 'Sampel Buku & Daftar Harga')}
               </select>
@@ -2986,24 +2933,24 @@
               </select>
             </div>
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Status Request</label>
+              <label class="block font-semibold text-slate-700 mb-1">Status</label>
               <select name="status" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold text-indigo-700">
                 ${buildSelectOptions(MASTER_ENUMS.REQUEST_STATUS, 'Baru')}
               </select>
             </div>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Detail Kebutuhan</label>
-            <textarea name="detail" required rows="3" placeholder="Jelaskan kebutuhan judul, jumlah eksemplar, atau syarat tender..." class="w-full px-3 py-2 rounded-lg border border-slate-300">${prefillPkg ? 'Tindak lanjut paket: ' + escapeHtml(prefillPkg.namaPaket) : ''}</textarea>
+            <label class="block font-semibold text-slate-700 mb-1">Detail Kebutuhan / Ringkasan Proposal Pusat</label>
+            <textarea name="detail" required rows="3" placeholder="Jelaskan kebutuhan judul, jumlah eksemplar, atau ringkasan proposal kunjungan KLPD..." class="w-full px-3 py-2 rounded-lg border border-slate-300">${prefillPkg ? 'Tindak lanjut paket: ' + escapeHtml(prefillPkg.namaPaket) : ''}</textarea>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Deadline</label>
+              <label class="block font-semibold text-slate-700 mb-1">Deadline / Target Visit</label>
               <input name="deadline" type="date" required value="${getTodayISO()}" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
             </div>
             <div class="flex justify-end gap-2">
               <button type="button" id="cancelModalBtn" class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold">Batal</button>
-              <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Simpan Request</button>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Simpan Data</button>
             </div>
           </div>
         </form>
@@ -3020,12 +2967,15 @@
           showToast('Pilih Nama Sales dari daftar.', 'error');
           return;
         }
+        const jenisReq = normalizeJenisRequest(fd.get('jenisRequest'));
+        const prefixCode = jenisReq === 'Program Penugasan Pusat' ? 'PRG-' : 'REQ-';
         const newReq = {
-          id: 'REQ-' + Math.floor(100 + Math.random() * 900),
+          id: prefixCode + Math.floor(100 + Math.random() * 900),
+          jenisRequest: jenisReq,
           salesId: resolvedSales,
           instansi: fd.get('instansi').trim(),
           namaBendera: String(fd.get('namaBendera') || '').trim(),
-          pagu: Number(fd.get('pagu')) || 0,
+          pagu: Number(String(fd.get('pagu') || '').replace(/[^\d]/g, '')) || 0,
           kategori: fd.get('kategori'),
           detail: fd.get('detail').trim(),
           prioritas: fd.get('prioritas'),
@@ -3039,17 +2989,25 @@
         saveState();
         closeModal();
         renderAll();
-        showToast(`Request ${newReq.id} (${newReq.status}) berhasil dicatat.`, 'success');
+        showToast(`${jenisReq} ${newReq.id} (${newReq.status}) berhasil dicatat.`, 'success');
       });
     }
 
     function openEditRequestModal(req) {
-      openModal(`Edit Request Sales — ${req.id}`, `
+      openModal(`Edit Data — ${req.id}`, `
         <form id="formEditRequest" class="space-y-3 text-xs">
           ${buildBenderaDatalistHtml()}
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Tautkan Paket SIRUP (Otomatis Isi Pagu &amp; Suggest Sales)</label>
-            ${buildSirupPickerHtml('sirupId', req.sirupId)}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Jenis Request / Penugasan</label>
+              <select name="jenisRequest" class="w-full px-3 py-2 rounded-lg border border-indigo-300 bg-indigo-50/50 font-bold text-indigo-900">
+                ${buildSelectOptions(MASTER_ENUMS.REQUEST_JENIS, normalizeJenisRequest(req.jenisRequest))}
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Tautkan Paket SIRUP</label>
+              ${buildSirupPickerHtml('sirupId', req.sirupId)}
+            </div>
           </div>
           <div data-sales-suggest-box class="hidden"></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3064,17 +3022,17 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="sm:col-span-2">
-              <label class="block font-semibold text-slate-700 mb-1">Instansi / Dinas / Sekolah Tujuan</label>
+              <label class="block font-semibold text-slate-700 mb-1">Instansi / Dinas / KLPD Tujuan</label>
               <input name="instansi" required value="${escapeHtml(req.instansi)}" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Nilai PAGU (Rp)</label>
-              <input name="pagu" type="number" min="0" step="1" value="${Number(req.pagu) || ''}" placeholder="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums font-semibold text-emerald-700" />
+              <input name="pagu" type="text" inputmode="numeric" value="${Number(req.pagu) || ''}" placeholder="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums font-semibold text-emerald-700" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Kategori Request</label>
+              <label class="block font-semibold text-slate-700 mb-1">Kategori Kebutuhan</label>
               <select name="kategori" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
                 ${buildSelectOptions(MASTER_ENUMS.REQUEST_KATEGORI, req.kategori)}
               </select>
@@ -3086,22 +3044,22 @@
               </select>
             </div>
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Status Request</label>
+              <label class="block font-semibold text-slate-700 mb-1">Status</label>
               <select name="status" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold text-indigo-700">
                 ${buildSelectOptions(MASTER_ENUMS.REQUEST_STATUS, req.status)}
               </select>
             </div>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Detail Kebutuhan</label>
+            <label class="block font-semibold text-slate-700 mb-1">Detail Kebutuhan / Ringkasan Proposal Pusat</label>
             <textarea name="detail" required rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-300">${escapeHtml(req.detail)}</textarea>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Deadline</label>
+            <label class="block font-semibold text-slate-700 mb-1">Deadline / Target Visit</label>
             <input name="deadline" type="date" required value="${escapeHtml(normalizeExcelDate(req.deadline, getTodayISO()))}" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
           </div>
           <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            <button type="button" id="btnDeleteReq" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus Request</button>
+            <button type="button" id="btnDeleteReq" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus Data</button>
             <div class="flex gap-2">
               <button type="button" id="cancelModalBtn" class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold">Batal</button>
               <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Simpan Perubahan</button>
@@ -3117,7 +3075,7 @@
         saveState();
         closeModal();
         renderAll();
-        showToast(`Request ${req.id} dihapus.`, 'info');
+        showToast(`Data ${req.id} dihapus.`, 'info');
       });
       formEditReq.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -3127,9 +3085,10 @@
           showToast('Pilih Nama Sales dari daftar.', 'error');
           return;
         }
+        req.jenisRequest = normalizeJenisRequest(fd.get('jenisRequest'));
         req.salesId = resolvedSales;
         req.namaBendera = String(fd.get('namaBendera') || '').trim();
-        req.pagu = Number(fd.get('pagu')) || 0;
+        req.pagu = Number(String(fd.get('pagu') || '').replace(/[^\d]/g, '')) || 0;
         req.instansi = fd.get('instansi').trim();
         req.kategori = fd.get('kategori');
         req.prioritas = fd.get('prioritas');
@@ -3140,7 +3099,7 @@
         saveState();
         closeModal();
         renderAll();
-        showToast(`Request ${req.id} berhasil diperbarui.`, 'success');
+        showToast(`Data ${req.id} berhasil diperbarui.`, 'success');
       });
     }
 
@@ -3160,7 +3119,7 @@
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Pagu Anggaran (Rp)</label>
-              <input name="pagu" type="text" inputmode="numeric" required placeholder="118.350.201" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums font-semibold text-emerald-700" />
+              <input name="pagu" type="text" inputmode="numeric" required placeholder="118350201" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" />
             </div>
           </div>
           <div>
@@ -3218,9 +3177,10 @@
         e.preventDefault();
         const fd = new FormData(e.target);
         const cleanId = fd.get('id').trim();
-        const parsedPagu = Number(String(fd.get('pagu') || '').replace(/[^\d]/g, '')) || 0;
-        if (parsedPagu <= 0) {
-          showToast('Masukkan nominal Pagu Anggaran yang valid (> 0).', 'error');
+        const rawPaguDigits = String(fd.get('pagu') || '').replace(/[^\d]/g, '');
+        const numericPagu = Number(rawPaguDigits) || 0;
+        if (!numericPagu) {
+          showToast('Masukkan nominal Pagu Anggaran yang valid.', 'error');
           return;
         }
         state.sirup.unshift({
@@ -3229,7 +3189,7 @@
           namaPaket: fd.get('namaPaket').trim(),
           klpd: fd.get('klpd').trim(),
           satker: fd.get('satker').trim(),
-          pagu: parsedPagu,
+          pagu: numericPagu,
           metode: matchEnum(fd.get('metode'), MASTER_ENUMS.SIRUP_METODE, 'E-Purchasing'),
           sumberDana: matchEnum(fd.get('sumberDana'), MASTER_ENUMS.SIRUP_DANA, 'APBD'),
           jadwal: normalizeExcelDate(fd.get('jadwal'), getTodayISO()),
@@ -3295,13 +3255,15 @@
     function openLogVisitModal() {
       const sales = state.sales.find(s => s.id === selectedSalesId);
       if (!sales) return;
-      const activeReqs = state.requests.filter(r => r.salesId === sales.id && r.status !== 'Selesai');
-      const activeProgs = (state.programs || []).filter(p => p.salesId === sales.id && p.status !== 'Follow-Up Selesai');
+      const activeItems = state.requests.filter(r => r.salesId === sales.id && r.status !== 'Selesai');
 
       const refOptions = [
         '<option value="">-- Kunjungan Umum / Ketik Manual Instansi --</option>',
-        ...activeProgs.map(p => `<option value="PRG:${escapeHtml(p.id)}" data-instansi="${escapeHtml(p.satker)}" data-judul="${escapeHtml(p.judul)}">[Program ${escapeHtml(p.id)}] ${escapeHtml(p.klpd)} — ${escapeHtml(p.judul)}</option>`),
-        ...activeReqs.map(r => `<option value="REQ:${escapeHtml(r.id)}" data-instansi="${escapeHtml(r.instansi)}" data-judul="${escapeHtml(r.kategori)}">[Request ${escapeHtml(r.id)}] ${escapeHtml(r.instansi)} — ${escapeHtml(r.kategori)}</option>`)
+        ...activeItems.map(r => {
+          const jenis = normalizeJenisRequest(r.jenisRequest);
+          const tag = jenis === 'Program Penugasan Pusat' ? 'Penugasan Pusat' : 'Request Sales';
+          return `<option value="REQ:${escapeHtml(r.id)}" data-instansi="${escapeHtml(r.instansi)}" data-judul="${escapeHtml(r.kategori)}">[${tag} ${escapeHtml(r.id)}] ${escapeHtml(r.instansi)} — ${escapeHtml(r.kategori)}</option>`;
+        })
       ].join('');
 
       openModal(`Reporting Hasil Kunjungan Sales — ${sales.nama}`, `
@@ -3311,7 +3273,7 @@
             <p class="text-slate-600 mt-0.5">Area: ${escapeHtml(sales.area)} • WhatsApp: +${escapeHtml(sales.wa)}</p>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Tautkan Program Pusat / Request Sales (Opsional)</label>
+            <label class="block font-semibold text-slate-700 mb-1">Tautkan Request Sales / Program Penugasan Pusat (Opsional)</label>
             <select id="visitRefSelect" name="refItem" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${refOptions}</select>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3370,22 +3332,12 @@
         let refId = '-';
         let judulProgram = instansi;
 
-        if (refItem.startsWith('PRG:')) {
-          const pId = refItem.slice(4);
-          sumberJenis = 'Program Pusat';
-          refId = pId;
-          const prog = (state.programs || []).find(p => p.id === pId);
-          if (prog) {
-            judulProgram = prog.judul;
-            prog.hasilKunjungan = `${tanggalVisit} • [${hasil}] ${ringkasan}`;
-            syncProgramStatusChange(prog, 'Follow-Up Selesai');
-          }
-        } else if (refItem.startsWith('REQ:')) {
+        if (refItem.startsWith('REQ:')) {
           const rId = refItem.slice(4);
-          sumberJenis = 'Request Sales';
           refId = rId;
           const req = state.requests.find(r => r.id === rId);
           if (req) {
+            sumberJenis = normalizeJenisRequest(req.jenisRequest);
             judulProgram = req.kategori;
             syncRequestStatusChange(req, 'Selesai');
           }
@@ -3506,7 +3458,6 @@
         sales.waStatus = fd.get('waStatus');
         if (newId !== oldId) {
           state.requests.forEach(r => { if (r.salesId === oldId) r.salesId = newId; });
-          (state.programs || []).forEach(p => { if (p.salesId === oldId) p.salesId = newId; });
           selectedSalesId = newId;
         }
         saveState();
@@ -3690,6 +3641,7 @@
         const sls = state.sales.find(s => s.id === r.salesId);
         return {
           ID_Request: r.id,
+          Jenis_Request: normalizeJenisRequest(r.jenisRequest),
           ID_Sales: r.salesId,
           Nama_Sales: sls ? sls.nama : '',
           Nama_Bendera: r.namaBendera || '',
@@ -3701,25 +3653,6 @@
           Deadline: normalizeExcelDate(r.deadline, ''),
           Status: r.status,
           Kode_RUP: r.sirupId || ''
-        };
-      });
-      const programRows = (state.programs || []).map(p => {
-        const sls = state.sales.find(s => s.id === p.salesId);
-        return {
-          ID_Program: p.id,
-          Judul_Proposal: p.judul,
-          Nama_Bendera: p.namaBendera || '',
-          Nilai_Pagu_Rp: Number(p.pagu) || 0,
-          KLPD: p.klpd,
-          Satker: p.satker,
-          Kode_RUP: p.sirupId || '',
-          ID_Sales: p.salesId,
-          Nama_Sales: sls ? sls.nama : '',
-          Ringkasan_Proposal: p.ringkasanProposal,
-          Target_Visit: normalizeExcelDate(p.targetVisit, ''),
-          Status: p.status,
-          Status_WA_Report: p.waReportStatus,
-          Hasil_Kunjungan: p.hasilKunjungan || ''
         };
       });
       const historyRows = getAllVisitReports().map(r => ({
@@ -3738,10 +3671,9 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sirupRows), 'SIRUP');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(salesRows), 'Sales');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(requestRows), 'Request');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(programRows), 'Program_Pusat');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(historyRows), 'Riwayat_Kunjungan');
       XLSX.writeFile(wb, `Backup_Database_NSM_AI_${getTodayISO()}.xlsx`);
-      showToast('Seluruh database (5 sheet termasuk Riwayat Kunjungan) berhasil disimpan.', 'success');
+      showToast('Seluruh database (SIRUP, Sales, Request Terpadu, Riwayat Kunjungan) berhasil disimpan.', 'success');
     }
 
     function downloadExcelTemplate() {
@@ -3768,16 +3700,9 @@
         },
         {
           Nama_Sheet: 'SIRUP',
-          Nama_Kolom: 'Nama_Paket / KLPD / Satker',
-          Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Nama lengkap paket pengadaan, nama Pemda/Kementerian (KLPD), dan Satuan Kerja/Dinas.',
-          Pilihan_Combo_Baku: 'Teks bebas sesuai data RUP'
-        },
-        {
-          Nama_Sheet: 'SIRUP',
           Nama_Kolom: 'Pagu_Rp',
           Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Nominal pagu anggaran dalam angka murni tanpa titik/koma atau tulisan Rp (contoh: 450000000).',
+          Aturan_Pengisian: 'Nominal pagu anggaran dalam angka murni tanpa titik/koma (contoh: 450000000).',
           Pilihan_Combo_Baku: 'Angka bulat (Rupiah)'
         },
         {
@@ -3798,7 +3723,7 @@
           Nama_Sheet: 'SIRUP',
           Nama_Kolom: 'Jadwal_Pemilihan',
           Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Gunakan format tanggal YYYY-MM-DD (contoh: 2027-02-15) agar terbaca presisi.',
+          Aturan_Pengisian: 'Gunakan format tanggal YYYY-MM-DD (contoh: 2027-02-15).',
           Pilihan_Combo_Baku: 'Format YYYY-MM-DD'
         },
         {
@@ -3809,32 +3734,11 @@
           Pilihan_Combo_Baku: MASTER_ENUMS.SIRUP_STATUS.join(' | ')
         },
         {
-          Nama_Sheet: 'SIRUP',
-          Nama_Kolom: 'Link_SIRUP',
-          Wajib_Isi: 'Opsional',
-          Aturan_Pengisian: 'Boleh dikosongkan (otomatis mengarah ke https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/{Kode_RUP}).',
-          Pilihan_Combo_Baku: 'URL http/https atau kosongkan'
-        },
-        {
           Nama_Sheet: 'Sales',
           Nama_Kolom: 'ID_Sales',
           Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Gunakan awalan kode peran: SP- (Sales Project), SR- (Sales Reguler), MP- (Manager Project), AM- (Area Manager), BM- (Branch Manager), RKN- (Rekanan).',
+          Aturan_Pengisian: 'Awalan kode peran: SP- (Sales Project), SR- (Sales Reguler), MP- (Manager Project), AM- (Area Manager), BM- (Branch Manager), RKN- (Rekanan).',
           Pilihan_Combo_Baku: 'SP-01 | SR-01 | MP-01 | AM-01 | BM-01 | RKN-01'
-        },
-        {
-          Nama_Sheet: 'Sales',
-          Nama_Kolom: 'Nama_Sales / Wilayah_Area',
-          Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Nama lengkap sales/rekanan dan wilayah kerja (Kab/Kota/Provinsi).',
-          Pilihan_Combo_Baku: 'Teks bebas'
-        },
-        {
-          Nama_Sheet: 'Sales',
-          Nama_Kolom: 'No_WhatsApp',
-          Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Nomor HP aktif diawali 628... tanpa spasi/tanda plus (contoh: 6281234567890).',
-          Pilihan_Combo_Baku: 'Format 628xxxxxxxxxx'
         },
         {
           Nama_Sheet: 'Sales',
@@ -3845,94 +3749,45 @@
         },
         {
           Nama_Sheet: 'Request',
-          Nama_Kolom: 'ID_Request / ID_Sales / Nama_Sales',
+          Nama_Kolom: 'ID_Request / Jenis_Request',
           Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'ID_Request unik (contoh: REQ-105). ID_Sales atau Nama_Sales harus cocok dengan sheet Sales.',
+          Aturan_Pengisian: 'ID_Request unik (contoh: REQ-105 atau PRG-203) dan pilih jenis pengajuan.',
+          Pilihan_Combo_Baku: MASTER_ENUMS.REQUEST_JENIS.join(' | ')
+        },
+        {
+          Nama_Sheet: 'Request',
+          Nama_Kolom: 'ID_Sales / Nama_Sales',
+          Wajib_Isi: 'Ya',
+          Aturan_Pengisian: 'ID_Sales atau Nama_Sales harus cocok dengan data pada sheet Sales.',
           Pilihan_Combo_Baku: 'Sesuai daftar ID_Sales / Nama_Sales'
         },
         {
           Nama_Sheet: 'Request',
           Nama_Kolom: 'Nama_Bendera / Nilai_Pagu_Rp',
           Wajib_Isi: 'Opsional',
-          Aturan_Pengisian: 'Nama perusahaan/bendera penawar (contoh: PT Penerbit Intan Pariwara) dan nilai pagu dalam angka (jika Kode_RUP diisi, pagu otomatis mengikuti SIRUP).',
+          Aturan_Pengisian: 'Nama perusahaan/bendera penawar dan nilai pagu dalam angka (jika Kode_RUP diisi, pagu otomatis mengikuti SIRUP).',
           Pilihan_Combo_Baku: 'Nama PT/CV & Angka bulat Rupiah'
         },
         {
           Nama_Sheet: 'Request',
           Nama_Kolom: 'Kategori_Request',
           Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Jenis dukungan yang diminta sales kepada NSM/Pusat.',
+          Aturan_Pengisian: 'Jenis dukungan yang diminta sales maupun penugasan dari pusat.',
           Pilihan_Combo_Baku: MASTER_ENUMS.REQUEST_KATEGORI.join(' | ')
         },
         {
           Nama_Sheet: 'Request',
-          Nama_Kolom: 'Prioritas',
+          Nama_Kolom: 'Prioritas / Status',
           Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Tingkat urgensi pengerjaan request.',
-          Pilihan_Combo_Baku: MASTER_ENUMS.REQUEST_PRIORITAS.join(' | ')
-        },
-        {
-          Nama_Sheet: 'Request',
-          Nama_Kolom: 'Deadline',
-          Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Batas waktu penyelesaian request format YYYY-MM-DD.',
-          Pilihan_Combo_Baku: 'Format YYYY-MM-DD'
-        },
-        {
-          Nama_Sheet: 'Request',
-          Nama_Kolom: 'Status',
-          Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Tahapan proses request (mengubah ke Terkirim ke Sales otomatis memicu follow-up WA).',
-          Pilihan_Combo_Baku: MASTER_ENUMS.REQUEST_STATUS.join(' | ')
-        },
-        {
-          Nama_Sheet: 'Program_Pusat',
-          Nama_Kolom: 'ID_Program / Judul_Proposal / KLPD / Satker',
-          Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'ID_Program unik (contoh: PRG-203), judul proposal pusat, dan target KLPD/Satker.',
-          Pilihan_Combo_Baku: 'Teks bebas'
-        },
-        {
-          Nama_Sheet: 'Program_Pusat',
-          Nama_Kolom: 'Nama_Bendera / Nilai_Pagu_Rp',
-          Wajib_Isi: 'Opsional',
-          Aturan_Pengisian: 'Nama bendera perusahaan yang diajukan pada proposal dan nominal pagu paket dalam angka.',
-          Pilihan_Combo_Baku: 'Nama PT/CV & Angka bulat Rupiah'
-        },
-        {
-          Nama_Sheet: 'Program_Pusat',
-          Nama_Kolom: 'Target_Visit',
-          Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Rencana tanggal kunjungan sales ke KLPD format YYYY-MM-DD.',
-          Pilihan_Combo_Baku: 'Format YYYY-MM-DD'
-        },
-        {
-          Nama_Sheet: 'Program_Pusat',
-          Nama_Kolom: 'Status',
-          Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Status pelaksanaan program proposal pusat.',
-          Pilihan_Combo_Baku: MASTER_ENUMS.PROGRAM_STATUS.join(' | ')
-        },
-        {
-          Nama_Sheet: 'Program_Pusat',
-          Nama_Kolom: 'Status_WA_Report',
-          Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Status pelaporan WA sales atas program pusat.',
-          Pilihan_Combo_Baku: MASTER_ENUMS.WA_STATUS.join(' | ')
+          Aturan_Pengisian: 'Tingkat urgensi dan tahapan proses (mengubah ke Terkirim ke Sales otomatis memicu follow-up WA).',
+          Pilihan_Combo_Baku: `${MASTER_ENUMS.REQUEST_PRIORITAS.join(' | ')} || ${MASTER_ENUMS.REQUEST_STATUS.join(' | ')}`
         },
         {
           Nama_Sheet: 'Riwayat_Kunjungan',
-          Nama_Kolom: 'Sumber_Tugas',
+          Nama_Kolom: 'Sumber_Tugas / Hasil_Kunjungan',
           Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Asal tugas kunjungan yang dilaporkan sales.',
-          Pilihan_Combo_Baku: MASTER_ENUMS.SUMBER_TUGAS.join(' | ')
-        },
-        {
-          Nama_Sheet: 'Riwayat_Kunjungan',
-          Nama_Kolom: 'Hasil_Kunjungan',
-          Wajib_Isi: 'Ya',
-          Aturan_Pengisian: 'Kesimpulan hasil pertemuan/visit di lapangan.',
-          Pilihan_Combo_Baku: MASTER_ENUMS.VISIT_HASIL.join(' | ')
+          Aturan_Pengisian: 'Asal tugas kunjungan dan kesimpulan hasil pertemuan/visit di lapangan.',
+          Pilihan_Combo_Baku: `${MASTER_ENUMS.SUMBER_TUGAS.join(' | ')} || ${MASTER_ENUMS.VISIT_HASIL.join(' | ')}`
         }
       ];
 
@@ -3980,6 +3835,7 @@
       const requestRows = [
         {
           ID_Request: 'REQ-105',
+          Jenis_Request: 'Request Sales',
           ID_Sales: 'SP-01',
           Nama_Sales: 'Budi Santoso',
           Nama_Bendera: 'PT Penerbit Intan Pariwara',
@@ -3991,24 +3847,21 @@
           Deadline: '2026-11-30',
           Status: 'Baru',
           Kode_RUP: '55011223'
-        }
-      ];
-
-      const programRows = [
+        },
         {
-          ID_Program: 'PRG-203',
-          Judul_Proposal: 'Proposal Pengadaan Buku & Perangkat Pembelajaran TKDN',
-          Nama_Bendera: 'PT Penerbit Intan Pariwara',
-          Nilai_Pagu_Rp: 450000000,
-          KLPD: 'Kab. Boyolali',
-          Satker: 'Dinas Pendidikan dan Kebudayaan Kab. Boyolali',
-          Kode_RUP: '55011223',
+          ID_Request: 'PRG-203',
+          Jenis_Request: 'Program Penugasan Pusat',
           ID_Sales: 'SP-01',
           Nama_Sales: 'Budi Santoso',
-          Ringkasan_Proposal: 'Penawaran paket e-Katalog V6 dengan dukungan pelatihan guru & garansi resmi.',
-          Target_Visit: '2026-11-30',
-          Status: 'Siap Visit',
-          Status_WA_Report: 'Belum Di-WA'
+          Nama_Bendera: 'PT Penerbit Intan Pariwara',
+          Nilai_Pagu_Rp: 450000000,
+          Instansi_Tujuan: 'Dinas Pendidikan dan Kebudayaan Kab. Boyolali',
+          Kategori_Request: 'Penawaran Harga / RAB',
+          Detail_Kebutuhan: 'Proposal Pengadaan Buku & Perangkat Pembelajaran TKDN untuk visit KLPD.',
+          Prioritas: 'Tinggi',
+          Deadline: '2026-11-30',
+          Status: 'Diproses NSM',
+          Kode_RUP: '55011223'
         }
       ];
 
@@ -4018,7 +3871,7 @@
           Tanggal_Visit: '2026-11-24',
           ID_Sales: 'SP-01',
           Nama_Sales: 'Budi Santoso',
-          Sumber_Tugas: 'Program Pusat',
+          Sumber_Tugas: 'Program Penugasan Pusat',
           Kode_Referensi: 'PRG-203',
           Judul_Proposal_Request: 'Proposal Pengadaan Buku & Perangkat Pembelajaran TKDN',
           Instansi_KLPD: 'Dinas Pendidikan dan Kebudayaan Kab. Boyolali',
@@ -4044,9 +3897,14 @@
           Keterangan_Alur: 'Peluang Baru -> Sudah Di-assign -> Follow-Up Sales -> Selesai / Closing.'
         },
         {
+          Kategori_Combo: 'Jenis_Request (Sheet Request)',
+          Pilihan_Nilai_Baku: MASTER_ENUMS.REQUEST_JENIS.join(' | '),
+          Keterangan_Alur: 'Membedakan permintaan dari sales lapangan vs penugasan proposal dari pusat.'
+        },
+        {
           Kategori_Combo: 'Kategori_Request (Sheet Request)',
           Pilihan_Nilai_Baku: MASTER_ENUMS.REQUEST_KATEGORI.join(' | '),
-          Keterangan_Alur: 'Jenis dukungan yang diminta tim sales kepada NSM/Pusat.'
+          Keterangan_Alur: 'Jenis dukungan yang diminta tim sales maupun penugasan pusat.'
         },
         {
           Kategori_Combo: 'Status (Sheet Request)',
@@ -4054,12 +3912,7 @@
           Keterangan_Alur: 'Baru -> Diproses NSM -> Terkirim ke Sales (memicu Follow-Up WA) -> Selesai.'
         },
         {
-          Kategori_Combo: 'Status (Sheet Program_Pusat)',
-          Pilihan_Nilai_Baku: MASTER_ENUMS.PROGRAM_STATUS.join(' | '),
-          Keterangan_Alur: 'Draft Pusat -> Siap Visit -> Sudah Visit -> Follow-Up Selesai.'
-        },
-        {
-          Kategori_Combo: 'Status_WA / Status_WA_Report (Sales & Program)',
+          Kategori_Combo: 'Status_WA (Sheet Sales)',
           Pilihan_Nilai_Baku: MASTER_ENUMS.WA_STATUS.join(' | '),
           Keterangan_Alur: 'Standar baku status follow-up WhatsApp di seluruh menu.'
         },
@@ -4074,11 +3927,10 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sirupRows), 'SIRUP');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(salesRows), 'Sales');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(requestRows), 'Request');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(programRows), 'Program_Pusat');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(historyRows), 'Riwayat_Kunjungan');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(guideRows), 'Panduan_Combo_Status');
       XLSX.writeFile(wb, 'Template_Database_NSM_AI.xlsx');
-      showToast('Template Excel (termasuk sheet Cara_Pengisian & Panduan_Combo_Status) berhasil diunduh.', 'success');
+      showToast('Template Excel terpadu (termasuk Jenis_Request & Panduan_Combo_Status) berhasil diunduh.', 'success');
     }
 
     function openExcelHubModal() {
@@ -4087,7 +3939,7 @@
           <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <p class="font-bold text-indigo-900">1. Unduh Template Excel Resmi</p>
-              <p class="text-indigo-700 mt-0.5">Diawali sheet <strong>Cara_Pengisian</strong> (panduan kolom &amp; pilihan combo), diikuti <strong>SIRUP</strong>, <strong>Sales</strong>, <strong>Request</strong>, <strong>Program_Pusat</strong>, <strong>Riwayat_Kunjungan</strong>, dan <strong>Panduan_Combo_Status</strong>.</p>
+              <p class="text-indigo-700 mt-0.5">Berisi <strong>Cara_Pengisian</strong>, <strong>SIRUP</strong>, <strong>Sales</strong>, <strong>Request</strong> (Request Sales &amp; Program Penugasan Pusat), <strong>Riwayat_Kunjungan</strong>, dan <strong>Panduan_Combo_Status</strong>.</p>
             </div>
             <button type="button" id="btnDownloadTemplateXlsx" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition-colors">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -4101,11 +3953,10 @@
               <div>
                 <label class="block font-semibold text-slate-700 mb-1">Target Sheet / Database</label>
                 <select name="target" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
-                  <option value="auto">Otomatis (Semua Sheet: SIRUP, Sales, Request, Program_Pusat, Riwayat_Kunjungan)</option>
+                  <option value="auto">Otomatis (Semua Sheet: SIRUP, Sales, Request, Riwayat_Kunjungan)</option>
                   <option value="sirup">Hanya Sheet Pertama -&gt; SIRUP</option>
                   <option value="sales">Hanya Sheet Pertama -&gt; Database Sales</option>
-                  <option value="request">Hanya Sheet Pertama -&gt; Request Sales</option>
-                  <option value="program">Hanya Sheet Pertama -&gt; Program Pusat</option>
+                  <option value="request">Hanya Sheet Pertama -&gt; Request &amp; Penugasan Pusat</option>
                   <option value="history">Hanya Sheet Pertama -&gt; Riwayat Kunjungan</option>
                 </select>
               </div>
@@ -4216,8 +4067,13 @@
                 const sirupCode = String(r.Kode_RUP || r.sirupId || '').trim();
                 const linkedPkg = sirupCode ? state.sirup.find(x => x.id === sirupCode) : null;
                 const parsedPagu = Number(String(r.Nilai_Pagu_Rp || r.Pagu_Rp || r.pagu || 0).replace(/[^\d]/g, '')) || (linkedPkg ? Number(linkedPkg.pagu) || 0 : 0);
+                const rawReqId = String(r.ID_Request || r.id || '').trim();
+                const inferredJenis = r.Jenis_Request || r.jenisRequest
+                  ? normalizeJenisRequest(r.Jenis_Request || r.jenisRequest)
+                  : (/^PRG-/i.test(rawReqId) ? 'Program Penugasan Pusat' : 'Request Sales');
                 const reqObj = {
-                  id: String(r.ID_Request || r.id || ('REQ-' + Math.floor(100 + Math.random() * 900))).trim(),
+                  id: rawReqId || ((inferredJenis === 'Program Penugasan Pusat' ? 'PRG-' : 'REQ-') + Math.floor(100 + Math.random() * 900)),
+                  jenisRequest: inferredJenis,
                   salesId: sId,
                   namaBendera: String(r.Nama_Bendera || r.namaBendera || '').trim(),
                   pagu: parsedPagu,
@@ -4242,8 +4098,8 @@
               counts.request += mapped.length;
             };
 
-            const processPrograms = (rows) => {
-              if (!Array.isArray(state.programs)) state.programs = [];
+            // Backward compatibility: jika file Excel lama masih memakai sheet Program_Pusat, otomatis masuk ke state.requests
+            const processLegacyProgramsSheet = (rows) => {
               const mapped = rows.map(r => {
                 let rawSalesId = r.ID_Sales || r.salesId || '';
                 let rawSirupId = String(r.Kode_RUP || r.sirupId || '').trim();
@@ -4253,32 +4109,30 @@
                 }
                 const linkedPkg = rawSirupId ? state.sirup.find(x => x.id === rawSirupId) : null;
                 const parsedPagu = Number(String(r.Nilai_Pagu_Rp || r.Pagu_Rp || r.pagu || 0).replace(/[^\d]/g, '')) || (linkedPkg ? Number(linkedPkg.pagu) || 0 : 0);
-                const progObj = {
+                const inst = [String(r.KLPD || r.klpd || '').trim(), String(r.Satker || r.satker || '').trim()].filter(Boolean).join(' — ') || 'Relasi KLPD';
+                const detailTxt = [String(r.Judul_Proposal || r.judul || '').trim(), String(r.Ringkasan_Proposal || r.ringkasanProposal || '').trim()].filter(Boolean).join(' • ');
+                const reqObj = {
                   id: String(r.ID_Program || r.id || ('PRG-' + Math.floor(200 + Math.random() * 800))).trim(),
-                  judul: sanitizeAllDatesInText(r.Judul_Proposal || r.judul || ''),
+                  jenisRequest: 'Program Penugasan Pusat',
+                  salesId: resolveSalesId(rawSalesId, r.Nama_Sales),
                   namaBendera: String(r.Nama_Bendera || r.namaBendera || '').trim(),
                   pagu: parsedPagu,
-                  klpd: String(r.KLPD || r.klpd || 'Pemda').trim(),
-                  satker: String(r.Satker || r.satker || 'Dinas Terkait').trim(),
+                  instansi: inst,
+                  kategori: 'Pendampingan Kunjungan',
+                  detail: sanitizeAllDatesInText(detailTxt || '-'),
+                  prioritas: 'Tinggi',
+                  deadline: normalizeExcelDate(r.Target_Visit ?? r.targetVisit, getTodayISO()),
+                  status: 'Baru',
                   sirupId: rawSirupId,
-                  salesId: resolveSalesId(rawSalesId, r.Nama_Sales),
-                  ringkasanProposal: sanitizeAllDatesInText(r.Ringkasan_Proposal || r.ringkasanProposal || '-'),
-                  targetVisit: normalizeExcelDate(r.Target_Visit ?? r.targetVisit, getTodayISO()),
-                  status: 'Siap Visit',
-                  waReportStatus: normalizeWaStatus(r.Status_WA_Report || r.waReportStatus),
-                  hasilKunjungan: sanitizeAllDatesInText(r.Hasil_Kunjungan || r.hasilKunjungan || '')
+                  createdAt: getTodayISO()
                 };
-                syncProgramStatusChange(progObj, r.Status || r.status || 'Siap Visit');
-                if (r.Status_WA_Report || r.waReportStatus) {
-                  progObj.waReportStatus = normalizeWaStatus(r.Status_WA_Report || r.waReportStatus);
-                }
-                return progObj;
-              }).filter(x => x.judul);
-              if (mode === 'replace' && mapped.length) state.programs = mapped;
-              else mapped.forEach(item => {
-                const idx = state.programs.findIndex(x => x.id === item.id);
-                if (idx >= 0) state.programs[idx] = { ...state.programs[idx], ...item };
-                else state.programs.unshift(item);
+                syncRequestStatusChange(reqObj, mapLegacyProgramStatusToUnified(r.Status || r.status || 'Siap Visit'));
+                return reqObj;
+              }).filter(x => x.instansi);
+              mapped.forEach(item => {
+                const idx = state.requests.findIndex(x => x.id === item.id);
+                if (idx >= 0) state.requests[idx] = { ...state.requests[idx], ...item };
+                else state.requests.unshift(item);
               });
               counts.program += mapped.length;
             };
@@ -4325,7 +4179,7 @@
                 const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: '' });
                 if (low.includes('sirup')) processSirup(rows);
                 else if (low.includes('req')) processRequests(rows);
-                else if (low.includes('program') || low.includes('pusat')) processPrograms(rows);
+                else if (low.includes('program') || low.includes('pusat')) processLegacyProgramsSheet(rows);
                 else if (low.includes('riwayat') || low.includes('kunjungan') || low.includes('history')) processHistory(rows);
               });
             } else {
@@ -4333,7 +4187,6 @@
               if (target === 'sirup') processSirup(firstRows);
               if (target === 'sales') processSales(firstRows);
               if (target === 'request') processRequests(firstRows);
-              if (target === 'program') processPrograms(firstRows);
               if (target === 'history') processHistory(firstRows);
             }
 
@@ -4347,7 +4200,7 @@
             saveState();
             closeModal();
             renderAll();
-            showToast(`Berhasil update Excel: ${counts.sirup} SIRUP, ${counts.sales} Sales, ${counts.request} Request, ${counts.program} Program, ${counts.history} Riwayat Visit.`, 'success');
+            showToast(`Berhasil update Excel: ${counts.sirup} SIRUP, ${counts.sales} Sales, ${counts.request + counts.program} Request/Pusat, ${counts.history} Riwayat Visit.`, 'success');
           } catch (err) {
             showToast('Gagal membaca file Excel. Gunakan format .xlsx/.xls/.csv yang valid.', 'error');
           }
@@ -4356,404 +4209,11 @@
       });
     }
 
-    function renderPrograms() {
-      populateSalesFilterDatalist('progSalesDatalist');
-      const fSalesQuery = document.getElementById('progSearchSales').value;
-      const fStatus = document.getElementById('progFilterStatus').value;
-      const list = (state.programs || []).filter(p => matchesSalesQuery(p.salesId, fSalesQuery) && (!fStatus || p.status === fStatus));
-
-      const grid = document.getElementById('programsGrid');
-      const empty = document.getElementById('programsEmpty');
-      grid.innerHTML = '';
-
-      if (list.length === 0) {
-        empty.classList.remove('hidden');
-        return;
-      }
-      empty.classList.add('hidden');
-
-      const statusColors = {
-        'Draft Pusat': 'bg-slate-100 text-slate-700 border-slate-200',
-        'Siap Visit': 'bg-amber-50 text-amber-700 border-amber-200',
-        'Sudah Visit': 'bg-indigo-50 text-indigo-700 border-indigo-200',
-        'Follow-Up Selesai': 'bg-emerald-50 text-emerald-700 border-emerald-200'
-      };
-      const waColors = {
-        'Belum Di-WA': 'bg-slate-100 text-slate-700 border-slate-200',
-        'Menunggu Balasan': 'bg-amber-50 text-amber-800 border-amber-200',
-        'Sudah Lapor': 'bg-emerald-50 text-emerald-800 border-emerald-200',
-        'Butuh Eskalasi': 'bg-rose-50 text-rose-800 border-rose-200'
-      };
-
-      list.forEach(p => {
-        const sales = state.sales.find(s => s.id === p.salesId);
-        const normWa = normalizeWaStatus(p.waReportStatus);
-        const sirupBadge = p.sirupId
-          ? `<a href="${escapeHtml(getSirupDetailUrl(p.sirupId))}" target="_blank" rel="noopener noreferrer" title="Buka detail paket SIRUP" class="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-mono font-semibold underline decoration-indigo-300">${escapeHtml(p.sirupId)}<i data-lucide="external-link" class="w-2.5 h-2.5"></i></a>`
-          : '';
-        const card = document.createElement('div');
-        card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
-        card.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-2">
-                <span class="text-[11px] font-mono font-semibold text-indigo-600">${escapeHtml(p.id)}</span>
-                ${sirupBadge}
-              </div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <label class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${waColors[normWa] || 'bg-slate-100 text-slate-700'}">
-                  <span>WA:</span>
-                  <select data-prog-wa-status class="bg-transparent font-semibold focus:outline-none cursor-pointer">
-                    ${buildSelectOptions(MASTER_ENUMS.WA_STATUS, normWa)}
-                  </select>
-                </label>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${statusColors[p.status] || 'bg-slate-100 text-slate-600'}">${escapeHtml(p.status)}</span>
-                <button data-edit-prog class="p-1 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors" title="Edit / Hapus Program Pusat">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </div>
-            <h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(p.judul)}</h4>
-            <p class="text-xs font-medium text-indigo-600 mt-0.5">Relasi KLPD: ${escapeHtml(p.klpd)} — ${escapeHtml(p.satker)}</p>
-            ${(p.namaBendera || p.pagu) ? `
-              <div class="mt-1.5 flex items-center gap-1.5 flex-wrap text-[11px]">
-                ${p.namaBendera ? `<span class="px-2 py-0.5 rounded bg-purple-50 text-purple-800 border border-purple-200 font-semibold">Bendera: ${escapeHtml(p.namaBendera)}</span>` : ''}
-                ${p.pagu ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold tabular-nums">Pagu: ${formatRupiahFull(p.pagu)}</span>` : ''}
-              </div>
-            ` : ''}
-            <div class="mt-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700 leading-relaxed">
-              <span class="font-semibold text-slate-900">Isi Proposal Pusat:</span> ${escapeHtml(p.ringkasanProposal)}
-            </div>
-            ${p.hasilKunjungan ? `
-              <div class="mt-2 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-900">
-                <span class="font-semibold">Laporan Hasil Visit (WA):</span> ${escapeHtml(p.hasilKunjungan)}
-              </div>
-            ` : ''}
-          </div>
-          <div class="border-t border-slate-100 pt-3 space-y-2.5">
-            <div class="flex items-center justify-between text-[11px] text-slate-500">
-              <span>Sales Visit: <strong class="text-slate-800">${escapeHtml(sales ? `[${sales.id}] ${sales.nama}` : '-')}</strong></span>
-              <span>Target Visit: <strong class="text-slate-800">${escapeHtml(normalizeExcelDate(p.targetVisit, '-'))}</strong></span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select data-prog-status-sel class="flex-1 min-w-[130px] text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50">
-                ${buildSelectOptions(MASTER_ENUMS.PROGRAM_STATUS, p.status)}
-              </select>
-              <button data-action="wa" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1">
-                <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                <span>WA Proposal &amp; Visit</span>
-              </button>
-              <button data-action="report" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1">
-                <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i>
-                <span>Lapor Hasil</span>
-              </button>
-            </div>
-          </div>
-        `;
-        card.querySelector('[data-edit-prog]').addEventListener('click', () => openEditProgramModal(p));
-        card.querySelector('[data-prog-wa-status]').addEventListener('change', (e) => {
-          p.waReportStatus = normalizeWaStatus(e.target.value);
-          if (sales) sales.waStatus = p.waReportStatus;
-          saveState();
-          renderAll();
-          showToast(`Status WA ${p.id} diubah ke "${p.waReportStatus}" & tersinkron ke Sales.`, 'success');
-        });
-        card.querySelector('[data-prog-status-sel]').addEventListener('change', (e) => {
-          syncProgramStatusChange(p, e.target.value);
-          saveState();
-          renderAll();
-          showToast(`Status ${p.id} diperbarui ke "${p.status}" & tersinkron ke WA/SIRUP.`, 'success');
-        });
-        card.querySelector('[data-action="wa"]').addEventListener('click', () => {
-          const targetSales = state.sales.find(s => s.id === p.salesId);
-          if (!targetSales) {
-            showToast('Sales Visit belum ditautkan pada program ini. Silakan pilih Sales Visit terlebih dahulu.', 'error');
-            openEditProgramModal(p);
-            return;
-          }
-          if (!targetSales.wa) {
-            showToast(`Nomor WhatsApp untuk ${targetSales.nama} belum diisi.`, 'error');
-            return;
-          }
-          const msg = `Halo ${targetSales.nama}, tim Pusat sudah menyiapkan proposal *${p.judul}*${p.namaBendera ? ` (Bendera: *${p.namaBendera}*)` : ''} untuk relasi KLPD *${p.klpd} (${p.satker})*${p.pagu ? ` dengan pagu *${formatRupiahFull(p.pagu)}*` : ''}.\n\nPoin Proposal:\n${p.ringkasanProposal}\n\nTarget visit: *${p.targetVisit}*. Mohon koordinasikan kunjungan dan laporkan hasil follow-up visit via WhatsApp ini ya. Terima kasih!`;
-          p.waReportStatus = 'Menunggu Balasan';
-          if (p.status === 'Draft Pusat') p.status = 'Siap Visit';
-          targetSales.waStatus = 'Menunggu Balasan';
-          targetSales.lastWaSent = new Date().toLocaleString('id-ID', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
-          saveState();
-          renderAll();
-          window.open(`https://wa.me/${targetSales.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-          showToast(`Instruksi proposal dikirim ke WA ${targetSales.nama}.`, 'success');
-        });
-        card.querySelector('[data-action="report"]').addEventListener('click', () => openReportProgramModal(p));
-        grid.appendChild(card);
-      });
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function openEditProgramModal(prog) {
-      openModal(`Edit Program Pusat — ${prog.id}`, `
-        <form id="formEditProgram" class="space-y-3 text-xs">
-          ${buildBenderaDatalistHtml()}
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Tautkan Paket SIRUP (Otomatis Isi Pagu &amp; Suggest Sales)</label>
-            ${buildSirupPickerHtml('sirupId', prog.sirupId)}
-          </div>
-          <div data-sales-suggest-box class="hidden"></div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Judul Proposal / Program Pusat</label>
-            <input name="judul" required value="${escapeHtml(prog.judul)}" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="sm:col-span-2">
-              <label class="block font-semibold text-slate-700 mb-1">Nama Bendera (Penawaran / RAB)</label>
-              <input name="namaBendera" list="benderaDatalist" value="${escapeHtml(prog.namaBendera || '')}" placeholder="Contoh: PT Penerbit Intan Pariwara" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Nilai PAGU (Rp)</label>
-              <input name="pagu" type="number" min="0" step="1" value="${Number(prog.pagu) || ''}" placeholder="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums font-semibold text-emerald-700" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Relasi KLPD (Pemda/Kementerian)</label>
-              <input name="klpd" required value="${escapeHtml(prog.klpd)}" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Satker / Dinas Tujuan</label>
-              <input name="satker" required value="${escapeHtml(prog.satker)}" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Tugaskan Sales Visit</label>
-              ${buildSalesPickerHtml('salesId', prog.salesId, true)}
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Target Tanggal Visit</label>
-              <input name="targetVisit" type="date" required value="${escapeHtml(normalizeExcelDate(prog.targetVisit, getTodayISO()))}" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Status Program</label>
-              <select name="status" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold text-indigo-700">
-                ${buildSelectOptions(MASTER_ENUMS.PROGRAM_STATUS, prog.status)}
-              </select>
-            </div>
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Ringkasan Proposal dari Pusat</label>
-            <textarea name="ringkasanProposal" required rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-300">${escapeHtml(prog.ringkasanProposal)}</textarea>
-          </div>
-          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            <button type="button" id="btnDeleteProg" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus Program</button>
-            <div class="flex gap-2">
-              <button type="button" id="cancelModalBtn" class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold">Batal</button>
-              <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Simpan Perubahan</button>
-            </div>
-          </div>
-        </form>
-      `);
-      const formEditProg = document.getElementById('formEditProgram');
-      bindModalSearchPickers(formEditProg);
-      document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
-      document.getElementById('btnDeleteProg').addEventListener('click', () => {
-        state.programs = (state.programs || []).filter(x => x.id !== prog.id);
-        saveState();
-        closeModal();
-        renderAll();
-        showToast(`Program Pusat ${prog.id} dihapus.`, 'info');
-      });
-      formEditProg.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const resolvedSales = String(fd.get('salesId') || '').trim();
-        if (!resolvedSales) {
-          showToast('Pilih Sales Visit dari daftar.', 'error');
-          return;
-        }
-        prog.judul = fd.get('judul').trim();
-        prog.namaBendera = String(fd.get('namaBendera') || '').trim();
-        prog.pagu = Number(fd.get('pagu')) || 0;
-        prog.klpd = fd.get('klpd').trim();
-        prog.satker = fd.get('satker').trim();
-        prog.salesId = resolvedSales;
-        prog.targetVisit = fd.get('targetVisit');
-        prog.sirupId = String(fd.get('sirupId') || '').trim();
-        prog.ringkasanProposal = fd.get('ringkasanProposal').trim();
-        syncProgramStatusChange(prog, fd.get('status'));
-        saveState();
-        closeModal();
-        renderAll();
-        showToast(`Program Pusat ${prog.id} berhasil diperbarui.`, 'success');
-      });
-    }
-
-    function openAddProgramModal() {
-      openModal('Buat Proposal Program Pusat untuk Visit KLPD', `
-        <form id="formAddProgram" class="space-y-3 text-xs">
-          ${buildBenderaDatalistHtml()}
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Tautkan Paket SIRUP (Opsional — Otomatis Isi Pagu &amp; Suggest Sales)</label>
-            ${buildSirupPickerHtml('sirupId', '')}
-          </div>
-          <div data-sales-suggest-box class="hidden"></div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Judul Proposal / Program Pusat</label>
-            <input name="judul" required placeholder="Contoh: Proposal Pengadaan Katalog V6 & Dukungan TKDN" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="sm:col-span-2">
-              <label class="block font-semibold text-slate-700 mb-1">Nama Bendera (Penawaran / RAB)</label>
-              <input name="namaBendera" list="benderaDatalist" placeholder="Contoh: PT Penerbit Intan Pariwara" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Nilai PAGU (Rp)</label>
-              <input name="pagu" type="number" min="0" step="1" placeholder="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums font-semibold text-emerald-700" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Relasi KLPD (Pemda/Kementerian)</label>
-              <input name="klpd" required placeholder="Contoh: Kab. Boyolali" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Satker / Dinas Tujuan</label>
-              <input name="satker" required placeholder="Contoh: Dinas Pendidikan Kab. Boyolali" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Tugaskan Sales Visit</label>
-              ${buildSalesPickerHtml('salesId', state.sales[0]?.id || '', true)}
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Target Tanggal Visit</label>
-              <input name="targetVisit" type="date" required value="${getTodayISO()}" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Status Awal Program</label>
-              <select name="status" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold text-indigo-700">
-                ${buildSelectOptions(MASTER_ENUMS.PROGRAM_STATUS, 'Siap Visit')}
-              </select>
-            </div>
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Ringkasan Proposal dari Pusat</label>
-            <textarea name="ringkasanProposal" required rows="3" placeholder="Tuliskan penawaran utama, skema diskon, garansi, atau lampiran yang disiapkan pusat untuk dibawa visit..." class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
-          </div>
-          <div class="pt-2 flex justify-end gap-2">
-            <button type="button" id="cancelModalBtn" class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Simpan Proposal Pusat</button>
-          </div>
-        </form>
-      `);
-      const formAddProg = document.getElementById('formAddProgram');
-      bindModalSearchPickers(formAddProg);
-      document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
-      formAddProg.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const resolvedSales = String(fd.get('salesId') || '').trim();
-        if (!resolvedSales) {
-          showToast('Pilih Sales Visit dari daftar.', 'error');
-          return;
-        }
-        const newProg = {
-          id: 'PRG-' + Math.floor(200 + Math.random() * 800),
-          judul: fd.get('judul').trim(),
-          namaBendera: String(fd.get('namaBendera') || '').trim(),
-          pagu: Number(fd.get('pagu')) || 0,
-          klpd: fd.get('klpd').trim(),
-          satker: fd.get('satker').trim(),
-          sirupId: String(fd.get('sirupId') || '').trim(),
-          salesId: resolvedSales,
-          ringkasanProposal: fd.get('ringkasanProposal').trim(),
-          targetVisit: fd.get('targetVisit'),
-          status: 'Siap Visit',
-          waReportStatus: 'Belum Di-WA',
-          hasilKunjungan: ''
-        };
-        syncProgramStatusChange(newProg, fd.get('status') || 'Siap Visit');
-        if (!Array.isArray(state.programs)) state.programs = [];
-        state.programs.unshift(newProg);
-        saveState();
-        closeModal();
-        renderAll();
-        showToast(`Proposal Pusat ${newProg.id} (${newProg.status}) siap untuk visit sales.`, 'success');
-      });
-    }
-
-    function openReportProgramModal(prog) {
-      const sales = state.sales.find(s => s.id === prog.salesId);
-      openModal(`Reporting Hasil Visit KLPD — ${prog.id}`, `
-        <form id="formReportProg" class="space-y-3 text-xs">
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <p class="font-bold text-slate-900">${escapeHtml(prog.judul)}</p>
-            <p class="text-slate-600 mt-0.5">${escapeHtml(prog.klpd)} — ${escapeHtml(prog.satker)} (Sales: ${escapeHtml(sales ? sales.nama : '-')})</p>
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Tanggal Kunjungan Sales</label>
-            <input name="tanggalVisit" type="date" required value="${getTodayISO()}" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Hasil Visit Relasi KLPD</label>
-              <select name="hasil" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
-                ${buildSelectOptions(MASTER_ENUMS.VISIT_HASIL, 'Prospek Panas')}
-              </select>
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Status Program</label>
-              <select name="status" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
-                <option value="Sudah Visit">Sudah Visit</option>
-                <option value="Follow-Up Selesai" selected>Follow-Up Selesai</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Ringkasan Laporan Balasan WA Sales</label>
-            <textarea name="ringkasan" required rows="3" placeholder="Catat respon pejabat KLPD atas proposal pusat dan langkah tindak lanjut berikutnya..." class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
-          </div>
-          <div class="pt-2 flex justify-end gap-2">
-            <button type="button" id="cancelModalBtn" class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Simpan Reporting</button>
-          </div>
-        </form>
-      `);
-      document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
-      document.getElementById('formReportProg').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const tanggalVisit = fd.get('tanggalVisit') || getTodayISO();
-        const hasil = fd.get('hasil');
-        const ringkasan = fd.get('ringkasan').trim();
-        prog.hasilKunjungan = `${tanggalVisit} • [${hasil}] ${ringkasan}`;
-        syncProgramStatusChange(prog, fd.get('status'));
-        if (sales) {
-          sales.history.push({
-            id: 'LAP-' + Math.floor(100 + Math.random() * 900),
-            tanggal: tanggalVisit,
-            sumberJenis: 'Program Pusat',
-            refId: prog.id,
-            judulProgram: prog.judul,
-            instansi: prog.satker,
-            hasil,
-            ringkasan
-          });
-        }
-        saveState();
-        closeModal();
-        renderAll();
-        showToast(`Laporan visit ${prog.id} tersimpan ke Riwayat Database.`, 'success');
-      });
-    }
-
     function renderAll() {
       renderBadges();
       if (activeTab === 'dashboard') renderDashboard();
       if (activeTab === 'sirup') renderSirup();
       if (activeTab === 'requests') renderRequests();
-      if (activeTab === 'program') renderPrograms();
       if (activeTab === 'followup') renderFollowUp();
       if (activeTab === 'salesdb') renderSalesDatabase();
       if (activeTab === 'reports') renderReports();
@@ -4824,13 +4284,10 @@
     document.getElementById('btnAddSirup').addEventListener('click', openAddSirupModal);
     document.getElementById('btnImportSirup').addEventListener('click', openImportSirupModal);
 
+    document.getElementById('reqFilterJenis')?.addEventListener('change', renderRequests);
     document.getElementById('reqSearchSales').addEventListener('input', renderRequests);
     document.getElementById('reqFilterStatus').addEventListener('change', renderRequests);
     document.getElementById('btnAddRequest').addEventListener('click', () => openAddRequestModal());
-
-    document.getElementById('progSearchSales').addEventListener('input', renderPrograms);
-    document.getElementById('progFilterStatus').addEventListener('change', renderPrograms);
-    document.getElementById('btnAddProgram').addEventListener('click', openAddProgramModal);
 
     document.getElementById('waFilterStatus').addEventListener('change', renderFollowUp);
     document.getElementById('waSearchSales').addEventListener('input', renderFollowUp);
@@ -4878,7 +4335,7 @@
     document.getElementById('btnResetDemo').addEventListener('click', () => {
       openModal('Reset Data Demo', `
         <div class="space-y-4 text-xs">
-          <p class="text-slate-600">Apakah Anda yakin ingin mengembalikan seluruh data SIRUP, request sales, dan riwayat WA ke data demo awal?</p>
+          <p class="text-slate-600">Apakah Anda yakin ingin mengembalikan seluruh data SIRUP, request sales, penugasan pusat, dan riwayat WA ke data demo awal?</p>
           <div class="flex justify-end gap-2">
             <button id="cancelResetBtn" class="px-3.5 py-2 rounded-lg border border-slate-300 font-semibold text-slate-700">Batal</button>
             <button id="confirmResetBtn" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold">Ya, Reset Data</button>
