@@ -903,33 +903,63 @@
     }
 
     function buildSalesPickerHtml(inputName, selectedSalesId = '', required = true) {
-      const opts = state.sales.map(s =>
-        `<option value="${escapeHtml(s.id)}" ${s.id === selectedSalesId ? 'selected' : ''}>[${escapeHtml(s.id)}] ${escapeHtml(s.nama)} (${escapeHtml(s.area)})</option>`
-      ).join('');
-      const orphanOpt = (selectedSalesId && !state.sales.some(s => s.id === selectedSalesId))
-        ? `<option value="${escapeHtml(selectedSalesId)}" selected>${escapeHtml(selectedSalesId)}</option>`
-        : '';
+      const selObj = state.sales.find(s => s.id === selectedSalesId);
+      const displayLabel = selObj
+        ? `[${selObj.id}] ${selObj.nama} — ${selObj.area}`
+        : (selectedSalesId || '-- Pilih Nama Sales / Rekanan --');
       return `
-        <select name="${escapeHtml(inputName)}" ${required ? 'required' : ''} class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          ${orphanOpt}${opts}
-        </select>
+        <div class="relative" data-custom-combo="sales">
+          <input type="hidden" name="${escapeHtml(inputName)}" value="${escapeHtml(selectedSalesId)}" ${required ? 'required' : ''} />
+          <button type="button" data-combo-trigger class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-left flex items-center justify-between gap-2 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <span data-combo-label class="truncate font-medium ${selObj ? 'text-slate-900' : 'text-slate-400'}">${escapeHtml(displayLabel)}</span>
+            <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+          </button>
+          <div data-combo-panel class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-300 rounded-xl shadow-2xl z-50 overflow-hidden">
+            <div class="p-2 bg-slate-50 border-b border-slate-200 space-y-1.5">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2"></i>
+                <input type="text" data-combo-search placeholder="Ketik nama sales, ID (BM-18), atau kota/area..." class="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="flex items-center gap-1 flex-wrap" data-combo-role-tabs>
+                <button type="button" data-role="" class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-600 text-white">Semua</button>
+                <button type="button" data-role="SP" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">SP</button>
+                <button type="button" data-role="SR" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">SR</button>
+                <button type="button" data-role="MP" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">MP</button>
+                <button type="button" data-role="AM" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">AM</button>
+                <button type="button" data-role="BM" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">BM</button>
+                <button type="button" data-role="RKN" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">RKN</button>
+              </div>
+            </div>
+            <div data-combo-list class="max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+          </div>
+        </div>
       `;
     }
 
     function buildSirupPickerHtml(inputName, selectedSirupId = '') {
-      const opts = state.sirup.map(p =>
-        `<option value="${escapeHtml(p.id)}" data-pagu="${Number(p.pagu) || 0}" data-klpd="${escapeHtml(p.klpd)}" data-satker="${escapeHtml(p.satker)}" data-paket="${escapeHtml(p.namaPaket)}" ${p.id === selectedSirupId ? 'selected' : ''}>${escapeHtml(p.id)} — ${escapeHtml(p.klpd)} (${escapeHtml(p.namaPaket)})</option>`
-      ).join('');
-      const orphanOpt = (selectedSirupId && !state.sirup.some(p => p.id === selectedSirupId))
-        ? `<option value="${escapeHtml(selectedSirupId)}" data-pagu="0" selected>${escapeHtml(selectedSirupId)}</option>`
-        : '';
-      const initHref = selectedSirupId ? getSirupDetailUrl(selectedSirupId) : '#';
+      const pkgObj = selectedSirupId ? state.sirup.find(p => p.id === selectedSirupId) : null;
+      const displayLabel = pkgObj
+        ? `${pkgObj.id} — ${pkgObj.klpd} (${pkgObj.namaPaket})`
+        : (selectedSirupId || '-- Opsional: Kaitkan ke Paket SIRUP --');
+      const initHref = selectedSirupId ? getSirupDetailUrl(pkgObj || selectedSirupId) : '#';
       return `
         <div class="flex items-center gap-1.5">
-          <select name="${escapeHtml(inputName)}" data-sirup-picker class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="" data-pagu="0">-- Opsional: Kaitkan ke Paket SIRUP --</option>
-            ${orphanOpt}${opts}
-          </select>
+          <div class="relative flex-1 min-w-0" data-custom-combo="sirup">
+            <input type="hidden" name="${escapeHtml(inputName)}" data-sirup-picker value="${escapeHtml(selectedSirupId)}" />
+            <button type="button" data-combo-trigger class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-left flex items-center justify-between gap-2 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <span data-combo-label class="truncate font-medium ${pkgObj ? 'text-slate-900' : 'text-slate-400'}">${escapeHtml(displayLabel)}</span>
+              <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+            </button>
+            <div data-combo-panel class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-300 rounded-xl shadow-2xl z-50 overflow-hidden">
+              <div class="p-2 bg-slate-50 border-b border-slate-200">
+                <div class="relative">
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2"></i>
+                  <input type="text" data-combo-search placeholder="Ketik kode RUP, nama paket, KLPD, atau satker..." class="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+              <div data-combo-list class="max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+          </div>
           <a data-sirup-ext-link href="${escapeHtml(initHref)}" target="_blank" rel="noopener noreferrer" title="Buka Detail Paket di SIRUP.INAPROC.ID" class="${selectedSirupId ? '' : 'hidden'} px-2.5 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold inline-flex items-center gap-1 flex-shrink-0">
             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
           </a>
@@ -1010,7 +1040,11 @@
       containerEl.querySelectorAll('[data-apply-sales]').forEach(btn => {
         btn.addEventListener('click', () => {
           if (salesSelectEl) {
-            salesSelectEl.value = btn.dataset.applySales;
+            if (typeof salesSelectEl.setComboValue === 'function') {
+              salesSelectEl.setComboValue(btn.dataset.applySales);
+            } else {
+              salesSelectEl.value = btn.dataset.applySales;
+            }
             showToast(`Sales penugasan diatur ke ${btn.textContent.replace('★ ', '').trim()}.`, 'info');
           }
         });
@@ -1018,8 +1052,188 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function initCustomCombos(formEl) {
+      if (!formEl) return;
+      const combos = formEl.querySelectorAll('[data-custom-combo]');
+      combos.forEach(combo => {
+        const type = combo.dataset.customCombo;
+        const hiddenInput = combo.querySelector('input[type="hidden"]');
+        const triggerBtn = combo.querySelector('[data-combo-trigger]');
+        const labelEl = combo.querySelector('[data-combo-label]');
+        const panelEl = combo.querySelector('[data-combo-panel]');
+        const searchInput = combo.querySelector('[data-combo-search]');
+        const listEl = combo.querySelector('[data-combo-list]');
+        let activeRole = '';
+
+        const setComboValue = (val, fireChange = false) => {
+          hiddenInput.value = val || '';
+          if (type === 'sales') {
+            const s = state.sales.find(x => x.id === val);
+            if (s) {
+              labelEl.textContent = `[${s.id}] ${s.nama} — ${s.area}`;
+              labelEl.className = 'truncate font-medium text-slate-900';
+            } else {
+              labelEl.textContent = val || '-- Pilih Nama Sales / Rekanan --';
+              labelEl.className = 'truncate font-medium text-slate-400';
+            }
+          } else {
+            const p = state.sirup.find(x => x.id === val);
+            if (p) {
+              labelEl.textContent = `${p.id} — ${p.klpd} (${p.namaPaket})`;
+              labelEl.className = 'truncate font-medium text-slate-900';
+            } else {
+              labelEl.textContent = val || '-- Opsional: Kaitkan ke Paket SIRUP --';
+              labelEl.className = 'truncate font-medium text-slate-400';
+            }
+          }
+          if (fireChange) {
+            hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        };
+
+        hiddenInput.setComboValue = setComboValue;
+
+        const renderList = () => {
+          const q = (searchInput.value || '').trim().toLowerCase();
+          listEl.innerHTML = '';
+
+          if (type === 'sales') {
+            const matches = state.sales.filter(s => {
+              const prefix = String(s.id || '').split('-')[0].toUpperCase();
+              const matchRole = !activeRole || prefix === activeRole;
+              const matchQ = !q || [s.id, s.nama, s.area, getSalesRoleLabel(s.id)].join(' ').toLowerCase().includes(q);
+              return matchRole && matchQ;
+            });
+
+            if (matches.length === 0) {
+              listEl.innerHTML = `<div class="p-3 text-center text-[11px] text-slate-400">Tidak ditemukan sales yang cocok dengan "${escapeHtml(searchInput.value)}".</div>`;
+              return;
+            }
+
+            matches.slice(0, 80).forEach(s => {
+              const isSelected = s.id === hiddenInput.value;
+              const item = document.createElement('button');
+              item.type = 'button';
+              item.className = `w-full text-left px-3 py-2 text-xs transition-colors flex items-start justify-between gap-2 ${isSelected ? 'bg-indigo-50 text-indigo-900' : 'hover:bg-slate-50 text-slate-800'}`;
+              item.innerHTML = `
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(s.id)}</span>
+                    <span class="font-bold text-slate-900">${escapeHtml(s.nama)}</span>
+                    <span class="text-[10px] text-indigo-600 font-medium">(${escapeHtml(getSalesRoleLabel(s.id))})</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(s.area)}</p>
+                </div>
+                ${isSelected ? '<span class="text-[10px] font-bold text-indigo-600 flex-shrink-0">Dipilih</span>' : ''}
+              `;
+              item.addEventListener('click', () => {
+                setComboValue(s.id, true);
+                panelEl.classList.add('hidden');
+              });
+              listEl.appendChild(item);
+            });
+
+            if (matches.length > 80) {
+              const moreNote = document.createElement('div');
+              moreNote.className = 'px-3 py-1.5 text-[10px] text-center text-slate-400 bg-slate-50';
+              moreNote.textContent = `Menampilkan 80 dari ${matches.length} hasil. Ketik lebih spesifik untuk mempersempit.`;
+              listEl.appendChild(moreNote);
+            }
+          } else {
+            const clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className = 'w-full text-left px-3 py-2 text-[11px] text-slate-500 hover:bg-slate-50 italic';
+            clearBtn.textContent = '-- Tanpa Tautan Paket SIRUP --';
+            clearBtn.addEventListener('click', () => {
+              setComboValue('', true);
+              panelEl.classList.add('hidden');
+            });
+            listEl.appendChild(clearBtn);
+
+            const matches = state.sirup.filter(p =>
+              !q || [p.id, p.namaPaket, p.klpd, p.satker, p.metode].join(' ').toLowerCase().includes(q)
+            );
+
+            if (matches.length === 0) {
+              const emptyDiv = document.createElement('div');
+              emptyDiv.className = 'p-3 text-center text-[11px] text-slate-400';
+              emptyDiv.textContent = 'Tidak ditemukan paket SIRUP yang cocok.';
+              listEl.appendChild(emptyDiv);
+              return;
+            }
+
+            matches.slice(0, 60).forEach(p => {
+              const isSelected = p.id === hiddenInput.value;
+              const item = document.createElement('button');
+              item.type = 'button';
+              item.className = `w-full text-left px-3 py-2 text-xs transition-colors ${isSelected ? 'bg-indigo-50 text-indigo-900' : 'hover:bg-slate-50 text-slate-800'}`;
+              item.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-[10px] font-bold text-indigo-600">${escapeHtml(p.id)} • ${escapeHtml(p.klpd)}</span>
+                  <span class="text-[10px] font-bold text-emerald-700 tabular-nums">${formatRupiah(p.pagu)}</span>
+                </div>
+                <p class="font-semibold text-slate-900 truncate mt-0.5">${escapeHtml(p.namaPaket)}</p>
+                <p class="text-[10px] text-slate-500 truncate">${escapeHtml(p.satker)}</p>
+              `;
+              item.addEventListener('click', () => {
+                setComboValue(p.id, true);
+                panelEl.classList.add('hidden');
+              });
+              listEl.appendChild(item);
+            });
+          }
+        };
+
+        const roleTabs = combo.querySelector('[data-combo-role-tabs]');
+        if (roleTabs) {
+          roleTabs.querySelectorAll('button[data-role]').forEach(tabBtn => {
+            tabBtn.addEventListener('click', () => {
+              activeRole = tabBtn.dataset.role;
+              roleTabs.querySelectorAll('button[data-role]').forEach(b => {
+                const isAct = b === tabBtn;
+                b.className = isAct
+                  ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-600 text-white'
+                  : 'px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100';
+              });
+              renderList();
+              searchInput.focus();
+            });
+          });
+        }
+
+        triggerBtn.addEventListener('click', () => {
+          const isHidden = panelEl.classList.contains('hidden');
+          formEl.querySelectorAll('[data-combo-panel]').forEach(p => p.classList.add('hidden'));
+          if (isHidden) {
+            panelEl.classList.remove('hidden');
+            searchInput.value = '';
+            renderList();
+            setTimeout(() => searchInput.focus(), 10);
+          }
+        });
+
+        searchInput.addEventListener('input', renderList);
+        searchInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            panelEl.classList.add('hidden');
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const firstOpt = listEl.querySelector('button');
+            if (firstOpt) firstOpt.click();
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!combo.contains(e.target)) {
+            panelEl.classList.add('hidden');
+          }
+        });
+      });
+    }
+
     function bindModalSearchPickers(formEl, options = {}) {
       if (!formEl) return;
+      initCustomCombos(formEl);
       const sirupSelect = formEl.querySelector('[data-sirup-picker]');
       const extLink = formEl.querySelector('[data-sirup-ext-link]');
       const paguInput = formEl.querySelector('[name="pagu"]');
@@ -1048,7 +1262,11 @@
             if (satkerInput && !satkerInput.value.trim()) satkerInput.value = pkg.satker || '';
             const suggestions = suggestSalesForSirup(pkg);
             if (autoAssignBest && suggestions.length > 0 && salesSelect) {
-              salesSelect.value = suggestions[0].sales.id;
+              if (typeof salesSelect.setComboValue === 'function') {
+                salesSelect.setComboValue(suggestions[0].sales.id, false);
+              } else {
+                salesSelect.value = suggestions[0].sales.id;
+              }
             }
             renderSalesSuggestionBox(suggestBox, pkg, salesSelect);
           } else {
