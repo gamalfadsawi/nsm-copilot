@@ -11,6 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -87,7 +88,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
             <span>Tersimpan otomatis di browser</span>
           </p>
-          <p class="text-[10px] text-slate-400 mt-1.5 font-mono">Build: v3.2 (Unified &amp; Synced)</p>
+          <p class="text-[10px] text-slate-400 mt-1.5 font-mono">Build: v3.5 (Supabase Realtime)</p>
         </div>
         <button id="btnResetDemo" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700 transition-colors">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
@@ -112,6 +113,10 @@
           <button id="btnExportAllXlsx" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors" title="Unduh seluruh database saat ini ke file Excel">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span>Simpan DB (.xlsx)</span>
+          </button>
+          <button id="btnSupabaseHub" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 transition-colors" title="Atur koneksi Database Cloud Real-Time Supabase">
+            <span id="supaHeaderDot" class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>
+            <span>Supabase Cloud</span>
           </button>
           <button id="btnQuickAddReq" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -749,6 +754,11 @@
     const STORAGE_KEY = 'nsm_ai_copilot_v1';
     const WINDOW_NAME_PREFIX = 'NSM_AI_STATE_V1:';
     const SIRUP_DETAIL_BASE_URL = 'https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/';
+    const SUPABASE_CFG_KEY = 'nsm_supabase_realtime_cfg_v1';
+    // Opsional: Isi default URL, Anon Key, & Room ID di sini jika ingin otomatis terhubung di semua device tanpa input manual
+    const DEFAULT_SUPABASE_URL = '';
+    const DEFAULT_SUPABASE_ANON_KEY = '';
+    const DEFAULT_SUPABASE_ROOM_ID = 'nsm-propose-main';
 
     const MASTER_ENUMS = {
       SIRUP_JENIS: ['Barang', 'Pekerjaan Konstruksi', 'Jasa Konsultansi', 'Jasa Lainnya'],
@@ -1743,6 +1753,334 @@
     const MONITORING_PAGE_SIZE = 25;
     let requestsViewMode = 'grid';
 
+    // =========================================================================
+    // SUPABASE REALTIME CLOUD SYNC ENGINE (MULTI-DEVICE LIVE SYNC)
+    // =========================================================================
+    const CLIENT_SESSION_ID = 'dev-' + Math.random().toString(36).slice(2, 10);
+    let supabaseClient = null;
+    let supabaseChannel = null;
+    let supaPushDebounce = null;
+    let isApplyingRemoteUpdate = false;
+    let lastRemoteUpdatedAt = '';
+
+    function getSupabaseConfig() {
+      let saved = {};
+      try {
+        const raw = localStorage.getItem(SUPABASE_CFG_KEY);
+        if (raw) saved = JSON.parse(raw) || {};
+      } catch (e) {}
+      return {
+        url: String(saved.url || DEFAULT_SUPABASE_URL || '').trim(),
+        anonKey: String(saved.anonKey || DEFAULT_SUPABASE_ANON_KEY || '').trim(),
+        roomId: String(saved.roomId || DEFAULT_SUPABASE_ROOM_ID || 'nsm-propose-main').trim() || 'nsm-propose-main'
+      };
+    }
+
+    function setSupabaseConfig(url, anonKey, roomId) {
+      try {
+        localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify({
+          url: String(url || '').trim(),
+          anonKey: String(anonKey || '').trim(),
+          roomId: String(roomId || 'nsm-propose-main').trim() || 'nsm-propose-main'
+        }));
+      } catch (e) {}
+    }
+
+    function updateSyncStatusBadge(status, labelText) {
+      const sideEl = document.getElementById('syncStatusText');
+      const headerDot = document.getElementById('supaHeaderDot');
+      const map = {
+        offline: {
+          sideCls: 'text-[11px] text-slate-400 mt-1 flex items-center gap-1.5',
+          dotCls: 'w-1.5 h-1.5 rounded-full bg-slate-400 inline-block',
+          hdrCls: 'w-2 h-2 rounded-full bg-slate-400 inline-block',
+          text: labelText || 'Mode Lokal (Supabase belum aktif)'
+        },
+        connecting: {
+          sideCls: 'text-[11px] text-amber-400 mt-1 flex items-center gap-1.5',
+          dotCls: 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse inline-block',
+          hdrCls: 'w-2 h-2 rounded-full bg-amber-500 animate-pulse inline-block',
+          text: labelText || 'Menghubungkan Supabase...'
+        },
+        live: {
+          sideCls: 'text-[11px] text-emerald-400 mt-1 flex items-center gap-1.5',
+          dotCls: 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping inline-block',
+          hdrCls: 'w-2 h-2 rounded-full bg-emerald-500 inline-block',
+          text: labelText || 'Supabase Live Realtime Aktif'
+        },
+        syncing: {
+          sideCls: 'text-[11px] text-sky-400 mt-1 flex items-center gap-1.5',
+          dotCls: 'w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse inline-block',
+          hdrCls: 'w-2 h-2 rounded-full bg-sky-500 animate-pulse inline-block',
+          text: labelText || 'Menyinkronkan ke Cloud...'
+        },
+        error: {
+          sideCls: 'text-[11px] text-rose-400 mt-1 flex items-center gap-1.5',
+          dotCls: 'w-1.5 h-1.5 rounded-full bg-rose-400 inline-block',
+          hdrCls: 'w-2 h-2 rounded-full bg-rose-500 inline-block',
+          text: labelText || 'Koneksi Supabase Bermasalah'
+        }
+      };
+      const cfg = map[status] || map.offline;
+      if (sideEl) {
+        sideEl.className = cfg.sideCls;
+        sideEl.innerHTML = `<span class="${cfg.dotCls}"></span><span>${escapeHtml(cfg.text)}</span>`;
+      }
+      if (headerDot) {
+        headerDot.className = cfg.hdrCls;
+      }
+    }
+
+    async function pushStateToSupabase(silent = true) {
+      if (!supabaseClient) return false;
+      const { roomId } = getSupabaseConfig();
+      try {
+        updateSyncStatusBadge('syncing', 'Mengirim pembaruan ke Cloud...');
+        const nowIso = new Date().toISOString();
+        const { error } = await supabaseClient
+          .from('nsm_realtime_state')
+          .upsert({
+            room_id: roomId,
+            payload: state,
+            updated_by: CLIENT_SESSION_ID,
+            updated_at: nowIso
+          }, { onConflict: 'room_id' });
+        if (error) throw error;
+        lastRemoteUpdatedAt = nowIso;
+        updateSyncStatusBadge('live', `Live Sync (${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`);
+        if (!silent) showToast('Database berhasil diunggah ke Supabase Cloud!', 'success');
+        return true;
+      } catch (err) {
+        updateSyncStatusBadge('error', 'Gagal Sync ke Supabase');
+        if (!silent) showToast('Gagal sync Supabase: ' + (err.message || 'Periksa tabel & RLS'), 'error');
+        return false;
+      }
+    }
+
+    async function pullStateFromSupabase(silent = true, createIfMissing = true) {
+      if (!supabaseClient) return false;
+      const { roomId } = getSupabaseConfig();
+      try {
+        updateSyncStatusBadge('syncing', 'Memuat data dari Supabase...');
+        const { data, error } = await supabaseClient
+          .from('nsm_realtime_state')
+          .select('payload, updated_by, updated_at')
+          .eq('room_id', roomId)
+          .maybeSingle();
+        if (error) throw error;
+
+        if (data && data.payload) {
+          const normalized = parseAndNormalizeState(data.payload);
+          if (normalized) {
+            isApplyingRemoteUpdate = true;
+            state = normalized;
+            lastRemoteUpdatedAt = data.updated_at || '';
+            if (state.sales.length && !state.sales.some(s => s.id === selectedSalesId)) {
+              selectedSalesId = state.sales[0].id;
+            }
+            const json = JSON.stringify(state);
+            try { if (hasPersistentStorage) localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+            try { window.name = WINDOW_NAME_PREFIX + json; } catch (e) {}
+            renderAll();
+            isApplyingRemoteUpdate = false;
+            updateSyncStatusBadge('live', `Live Sync (${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`);
+            if (!silent) showToast('Data terbaru berhasil dimuat dari Supabase!', 'success');
+            return true;
+          }
+        } else if (createIfMissing) {
+          await pushStateToSupabase(true);
+          return true;
+        }
+        updateSyncStatusBadge('live', 'Supabase Live Realtime Aktif');
+        return true;
+      } catch (err) {
+        isApplyingRemoteUpdate = false;
+        updateSyncStatusBadge('error', 'Gagal Memuat Supabase');
+        if (!silent) showToast('Gagal tarik data Supabase: ' + (err.message || 'Periksa URL/Key/Tabel'), 'error');
+        return false;
+      }
+    }
+
+    async function initSupabaseRealtime(silent = true) {
+      const cfg = getSupabaseConfig();
+      if (supabaseChannel && supabaseClient) {
+        try { await supabaseClient.removeChannel(supabaseChannel); } catch (e) {}
+        supabaseChannel = null;
+      }
+      if (!cfg.url || !cfg.anonKey) {
+        supabaseClient = null;
+        updateSyncStatusBadge('offline', 'Lokal Browser (Atur Supabase)');
+        return false;
+      }
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        updateSyncStatusBadge('error', 'SDK Supabase gagal dimuat');
+        return false;
+      }
+
+      try {
+        updateSyncStatusBadge('connecting', 'Menghubungkan Supabase...');
+        supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
+          realtime: { params: { eventsPerSecond: 5 } }
+        });
+
+        await pullStateFromSupabase(silent, true);
+
+        supabaseChannel = supabaseClient
+          .channel('nsm-room-' + cfg.roomId)
+          .on(
+            'postgres_changes',
+            {
+              event: '*',
+              schema: 'public',
+              table: 'nsm_realtime_state',
+              filter: `room_id=eq.${cfg.roomId}`
+            },
+            (payload) => {
+              const row = payload.new;
+              if (!row || !row.payload) return;
+              if (row.updated_by === CLIENT_SESSION_ID && row.updated_at === lastRemoteUpdatedAt) return;
+              const normalized = parseAndNormalizeState(row.payload);
+              if (!normalized) return;
+
+              isApplyingRemoteUpdate = true;
+              state = normalized;
+              lastRemoteUpdatedAt = row.updated_at || '';
+              if (state.sales.length && !state.sales.some(s => s.id === selectedSalesId)) {
+                selectedSalesId = state.sales[0].id;
+              }
+              const json = JSON.stringify(state);
+              try { if (hasPersistentStorage) localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+              try { window.name = WINDOW_NAME_PREFIX + json; } catch (e) {}
+              renderAll();
+              isApplyingRemoteUpdate = false;
+              updateSyncStatusBadge('live', `Update Live (${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`);
+              showToast('Data diperbarui otomatis dari perangkat lain (Realtime).', 'info');
+            }
+          )
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') {
+              updateSyncStatusBadge('live', 'Supabase Live Realtime Aktif');
+            } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+              updateSyncStatusBadge('error', 'Realtime Terputus — Cek Replication');
+            }
+          });
+
+        return true;
+      } catch (err) {
+        updateSyncStatusBadge('error', 'Konfigurasi Supabase Invalid');
+        if (!silent) showToast('Gagal inisialisasi Supabase: ' + (err.message || err), 'error');
+        return false;
+      }
+    }
+
+    function openSupabaseConfigModal() {
+      const cfg = getSupabaseConfig();
+      const sqlScript = `-- Jalankan sekali di Supabase -> SQL Editor:
+create table if not exists public.nsm_realtime_state (
+  room_id text primary key,
+  payload jsonb not null,
+  updated_by text,
+  updated_at timestamptz default now()
+);
+
+alter table public.nsm_realtime_state enable row level security;
+
+create policy "Allow public realtime access"
+on public.nsm_realtime_state
+for all
+using (true)
+with check (true);
+
+-- Aktifkan Realtime untuk tabel ini:
+alter publication supabase_realtime add table public.nsm_realtime_state;`;
+
+      openModal('Database Cloud Real-Time via Supabase', `
+        <div class="space-y-4 text-xs">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-emerald-900 space-y-1">
+            <p class="font-bold flex items-center gap-1.5">
+              <i data-lucide="radio" class="w-4 h-4 text-emerald-600"></i>
+              <span>Sinkronisasi Real-Time Lintas Perangkat (HP, Laptop, Tablet)</span>
+            </p>
+            <p class="text-[11px] text-emerald-800 leading-relaxed">
+              Setiap perubahan data (SIRUP, Request Sales, Penugasan Pusat, Status WA, Laporan Kunjungan) langsung tersinkron otomatis ke semua perangkat yang memakai <strong>Project URL</strong>, <strong>Anon Key</strong>, dan <strong>Room ID</strong> yang sama—tanpa upload ulang ke GitHub.
+            </p>
+          </div>
+
+          <form id="formSupabaseConfig" class="space-y-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Supabase Project URL</label>
+              <input name="supaUrl" type="url" required value="${escapeHtml(cfg.url)}" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-[11px]" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Supabase Anon Public Key</label>
+              <input name="supaKey" type="password" required value="${escapeHtml(cfg.anonKey)}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-[11px]" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Room / Workspace ID (Samakan di semua device)</label>
+              <input name="supaRoom" type="text" required value="${escapeHtml(cfg.roomId)}" placeholder="nsm-propose-main" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono font-semibold text-indigo-700" />
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="btnSupaPullNow" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Tarik dari Cloud</button>
+                <button type="button" id="btnSupaPushNow" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold">Kirim ke Cloud</button>
+                <button type="button" id="btnSupaDisconnect" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Putuskan</button>
+              </div>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Simpan &amp; Hubungkan</button>
+            </div>
+          </form>
+
+          <div class="border-t border-slate-200 pt-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800">Setup Tabel SQL Supabase (Sekali Saja)</span>
+              <button type="button" id="btnCopySupaSql" class="text-indigo-600 hover:underline font-semibold">Salin SQL</button>
+            </div>
+            <pre class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-[10px] overflow-x-auto leading-relaxed font-mono">${escapeHtml(sqlScript)}</pre>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('btnCopySupaSql').addEventListener('click', () => {
+        copyTextFallback(sqlScript).then(() => showToast('Script SQL Supabase disalin ke clipboard.', 'success'));
+      });
+
+      document.getElementById('formSupabaseConfig').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        setSupabaseConfig(fd.get('supaUrl'), fd.get('supaKey'), fd.get('supaRoom'));
+        closeModal();
+        await initSupabaseRealtime(false);
+      });
+
+      document.getElementById('btnSupaPullNow').addEventListener('click', async () => {
+        const form = document.getElementById('formSupabaseConfig');
+        const fd = new FormData(form);
+        setSupabaseConfig(fd.get('supaUrl'), fd.get('supaKey'), fd.get('supaRoom'));
+        if (!supabaseClient) await initSupabaseRealtime(true);
+        await pullStateFromSupabase(false, false);
+      });
+
+      document.getElementById('btnSupaPushNow').addEventListener('click', async () => {
+        const form = document.getElementById('formSupabaseConfig');
+        const fd = new FormData(form);
+        setSupabaseConfig(fd.get('supaUrl'), fd.get('supaKey'), fd.get('supaRoom'));
+        if (!supabaseClient) await initSupabaseRealtime(true);
+        await pushStateToSupabase(false);
+      });
+
+      document.getElementById('btnSupaDisconnect').addEventListener('click', async () => {
+        if (supabaseChannel && supabaseClient) {
+          try { await supabaseClient.removeChannel(supabaseChannel); } catch (e) {}
+        }
+        supabaseChannel = null;
+        supabaseClient = null;
+        setSupabaseConfig('', '', 'nsm-propose-main');
+        updateSyncStatusBadge('offline', 'Lokal Browser (Supabase diputus)');
+        closeModal();
+        showToast('Koneksi Supabase diputus. Kembali ke penyimpanan lokal browser.', 'info');
+      });
+    }
+
     function saveState() {
       const json = JSON.stringify(state);
       try {
@@ -1751,6 +2089,13 @@
       try {
         window.name = WINDOW_NAME_PREFIX + json;
       } catch (e) {}
+
+      if (supabaseClient && !isApplyingRemoteUpdate) {
+        clearTimeout(supaPushDebounce);
+        supaPushDebounce = setTimeout(() => {
+          pushStateToSupabase(true);
+        }, 650);
+      }
     }
 
     function formatRupiah(num) {
@@ -4362,6 +4707,7 @@
 
     document.getElementById('btnExcelHub').addEventListener('click', openExcelHubModal);
     document.getElementById('btnExportAllXlsx').addEventListener('click', exportAllDatabaseXlsx);
+    document.getElementById('btnSupabaseHub').addEventListener('click', openSupabaseConfigModal);
     document.getElementById('btnQuickAddReq').addEventListener('click', () => openAddRequestModal());
     document.getElementById('btnQuickWA').addEventListener('click', () => switchTab('followup'));
     document.getElementById('btnRefreshBrief').addEventListener('click', () => {
@@ -4489,6 +4835,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       renderAll();
+      initSupabaseRealtime(true);
     });
   </script>
 </body>
