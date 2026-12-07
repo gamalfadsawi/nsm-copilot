@@ -383,8 +383,7 @@
                 </select>
                 <div class="relative">
                   <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
-                  <input id="reqSearchSales" list="reqSalesDatalist" type="text" placeholder="Cari instansi, bendera, detail, RUP, sales, PM..." class="pl-8 pr-4 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 w-56 sm:w-64" />
-                  <datalist id="reqSalesDatalist"></datalist>
+                  <input id="reqSearchSales" type="text" placeholder="Cari instansi, bendera, detail, RUP, sales, PM..." class="pl-8 pr-4 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 w-56 sm:w-64" />
                 </div>
                 <select id="reqFilterStatus" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
                   <option value="">Semua Status</option>
@@ -2346,7 +2345,6 @@ alter publication supabase_realtime add table public.nsm_realtime_state;`;
     }
 
     function renderRequests() {
-      populateSalesFilterDatalist('reqSalesDatalist');
       const fJenis = document.getElementById('reqFilterJenis')?.value || '';
       const fSalesQuery = document.getElementById('reqSearchSales').value;
       const fStatus = document.getElementById('reqFilterStatus').value;
