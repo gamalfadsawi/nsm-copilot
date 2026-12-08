@@ -1687,25 +1687,50 @@
       const cfg = getSupabaseConfig();
       if (!isSupabaseConfigured()) return false;
       try {
-        const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?id=eq.${encodeURIComponent(cfg.rowId)}&select=*`;
-        const res = await fetch(endpoint, {
+        let data = null;
+
+        // 1. Coba jalur RPC SECURITY DEFINER terlebih dahulu (kebal HTTP 403 / 42501)
+        const rpcRes = await fetch(`${cfg.url}/rest/v1/rpc/nsm_sync_pull`, {
+          method: 'POST',
           headers: {
             'apikey': cfg.anonKey,
             'Authorization': `Bearer ${cfg.anonKey}`,
+            'Content-Type': 'application/json',
             'Accept': 'application/json'
-          }
+          },
+          body: JSON.stringify({ p_id: cfg.rowId })
         });
-        if (!res.ok) {
-          const errBody = await res.text().catch(() => '');
-          throw new Error(`HTTP ${res.status}${errBody ? ': ' + errBody.slice(0, 160) : ''}`);
+
+        if (rpcRes.ok) {
+          const rpcData = await rpcRes.json();
+          if (rpcData && typeof rpcData === 'object' && rpcData.payload) {
+            data = rpcData;
+          } else {
+            data = null;
+          }
+        } else {
+          // 2. Fallback ke jalur tabel REST standar
+          const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?id=eq.${encodeURIComponent(cfg.rowId)}&select=*`;
+          const res = await fetch(endpoint, {
+            headers: {
+              'apikey': cfg.anonKey,
+              'Authorization': `Bearer ${cfg.anonKey}`,
+              'Accept': 'application/json'
+            }
+          });
+          if (!res.ok) {
+            const errBody = await res.text().catch(() => '');
+            throw new Error(`HTTP ${res.status}${errBody ? ': ' + errBody.slice(0, 160) : ''}`);
+          }
+          const rows = await res.json();
+          data = Array.isArray(rows) ? rows[0] : null;
         }
-        const rows = await res.json();
-        const data = Array.isArray(rows) ? rows[0] : null;
+
         if (data && data.payload) {
           const remoteStamp = data.updated_at || data.updatedAt || '';
           if (lastRemoteUpdatedAt && remoteStamp && remoteStamp === lastRemoteUpdatedAt && silent) {
             sbConnected = true;
-            sbLastDiagnostic = `Terhubung ke tabel "${cfg.table}" (Row: "${cfg.rowId}"). Sinkronisasi normal.`;
+            sbLastDiagnostic = `Terhubung ke Supabase Cloud (Tabel: "${cfg.table}", Row: "${cfg.rowId}"). Sinkronisasi aktif.`;
             updateSyncStatusUI('live', 'Supabase Cloud Live');
             return true;
           }
@@ -1734,7 +1759,7 @@
         if (msg.includes('401') || msg.includes('Invalid API key')) {
           sbLastDiagnostic = 'Anon Key / API Key Supabase ditolak (HTTP 401). Salin key "anon public" dari Project Settings -> API.';
         } else if (msg.includes('403') || msg.includes('42501')) {
-          sbLastDiagnostic = `Izin tabel "${cfg.table}" ditolak (HTTP 403). Jalankan SQL GRANT & DISABLE RLS di SQL Editor Supabase.`;
+          sbLastDiagnostic = 'Izin tabel ditolak (HTTP 403). Jalankan SQL Setup RPC Anti-403 di SQL Editor Supabase.';
         } else if (msg.includes('404') || msg.includes('42P01') || msg.includes('Could not find the table')) {
           sbLastDiagnostic = `Tabel "${cfg.table}" belum ditemukan di Supabase. Jalankan SQL Setup di bawah ini 1x.`;
         } else if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
@@ -1754,25 +1779,46 @@
       try {
         updateSyncStatusUI('syncing', 'Menyimpan ke Cloud...');
         const nowIso = new Date().toISOString();
-        const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?on_conflict=id`;
-        const res = await fetch(endpoint, {
+        const payloadObj = buildSafeCloudPayload();
+
+        // 1. Coba jalur RPC SECURITY DEFINER terlebih dahulu (kebal HTTP 403 / 42501)
+        const rpcRes = await fetch(`${cfg.url}/rest/v1/rpc/nsm_sync_push`, {
           method: 'POST',
           headers: {
             'apikey': cfg.anonKey,
             'Authorization': `Bearer ${cfg.anonKey}`,
             'Content-Type': 'application/json',
-            'Prefer': 'resolution=merge-duplicates,return=minimal'
+            'Accept': 'application/json'
           },
-          body: JSON.stringify([{
-            id: cfg.rowId,
-            payload: buildSafeCloudPayload(),
-            updated_at: nowIso
-          }])
+          body: JSON.stringify({
+            p_id: cfg.rowId,
+            p_payload: payloadObj
+          })
         });
-        if (!res.ok) {
-          const errBody = await res.text().catch(() => '');
-          throw new Error(`HTTP ${res.status}${errBody ? ': ' + errBody.slice(0, 160) : ''}`);
+
+        if (!rpcRes.ok) {
+          // 2. Fallback ke jalur tabel REST standar
+          const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?on_conflict=id`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'apikey': cfg.anonKey,
+              'Authorization': `Bearer ${cfg.anonKey}`,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify([{
+              id: cfg.rowId,
+              payload: payloadObj,
+              updated_at: nowIso
+            }])
+          });
+          if (!res.ok) {
+            const errBody = await res.text().catch(() => '');
+            throw new Error(`HTTP ${res.status}${errBody ? ': ' + errBody.slice(0, 160) : ''}`);
+          }
         }
+
         lastRemoteUpdatedAt = nowIso;
         sbConnected = true;
         sbLastDiagnostic = `Tersimpan ke Supabase Cloud (${new Date().toLocaleTimeString('id-ID')}).`;
@@ -1785,7 +1831,7 @@
         if (msg.includes('401') || msg.includes('Invalid API key')) {
           sbLastDiagnostic = 'Anon Key / API Key Supabase ditolak (HTTP 401). Periksa Anon Public Key di Project Settings -> API.';
         } else if (msg.includes('403') || msg.includes('42501')) {
-          sbLastDiagnostic = `Izin tulis tabel "${cfg.table}" ditolak (HTTP 403). Jalankan SQL GRANT & DISABLE RLS di SQL Editor Supabase.`;
+          sbLastDiagnostic = 'Izin tulis ditolak (HTTP 403). Jalankan SQL Setup RPC Anti-403 di SQL Editor Supabase.';
         } else if (msg.includes('404') || msg.includes('42P01') || msg.includes('Could not find the table')) {
           sbLastDiagnostic = `Tabel "${cfg.table}" belum ada di Supabase. Jalankan SQL Setup di bawah ini 1x.`;
         } else if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
@@ -1970,6 +2016,26 @@
 alter table public.${tblName} disable row level security;
 grant usage on schema public to anon, authenticated;
 grant all privileges on table public.${tblName} to anon, authenticated;
+
+create or replace function public.nsm_sync_pull(p_id text default 'main')
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_row jsonb;
+begin
+  select to_jsonb(t) into v_row from public.${tblName} t where t.id = p_id limit 1;
+  return coalesce(v_row, '{}'::jsonb);
+end; $$;
+
+create or replace function public.nsm_sync_push(p_id text, p_payload jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.${tblName} (id, payload, updated_at)
+  values (p_id, p_payload, now())
+  on conflict (id) do update set payload = excluded.payload, updated_at = now();
+  return jsonb_build_object('ok', true, 'updated_at', now());
+end; $$;
+
+grant execute on function public.nsm_sync_pull(text) to anon, authenticated;
+grant execute on function public.nsm_sync_push(text, jsonb) to anon, authenticated;
 notify pgrst, 'reload schema';`;
 
       openModal('Konfigurasi Supabase Cloud Real-Time Sync', `
@@ -2012,7 +2078,7 @@ notify pgrst, 'reload schema';`;
 
           <div class="border-t border-slate-200 pt-3 space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-slate-800">SQL Setup &amp; Grant Izin (Jalankan 1x di SQL Editor Supabase)</span>
+              <span class="font-bold text-slate-800">SQL Setup RPC Anti-403 (Jalankan 1x di SQL Editor Supabase)</span>
               <button type="button" id="btnCopySbSql" class="text-indigo-600 hover:underline font-semibold">Salin SQL</button>
             </div>
             <pre class="bg-slate-900 text-slate-100 p-2.5 rounded-xl text-[10px] overflow-x-auto leading-relaxed">${escapeHtml(sqlSetup)}</pre>
