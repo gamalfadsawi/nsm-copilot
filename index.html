@@ -1609,6 +1609,7 @@
     let isApplyingRemoteState = false;
     let lastRemoteUpdatedAt = null;
     let sbConnected = false;
+    let sbLastDiagnostic = 'Menunggu pengujian koneksi...';
 
     function getSupabaseConfig() {
       let saved = null;
@@ -1650,15 +1651,19 @@
       if (label) label.textContent = text;
       if (topDot) topDot.className = `w-2 h-2 rounded-full ${cls}`;
       if (topLabel) {
-        topLabel.textContent = mode === 'live' ? 'Supabase Live' : mode === 'syncing' ? 'Menyinkron...' : mode === 'error' ? 'Supabase Error' : 'Supabase Cloud';
+        topLabel.textContent = mode === 'live' ? 'Supabase Live' : mode === 'syncing' ? 'Menyinkron...' : mode === 'error' ? 'Supabase Offline (Lokal Aman)' : 'Supabase Cloud';
       }
+    }
+
+    function buildSafeCloudPayload() {
+      return JSON.parse(JSON.stringify(state));
     }
 
     async function pullFromSupabase(silent = true) {
       const cfg = getSupabaseConfig();
       if (!isSupabaseConfigured()) return false;
       try {
-        const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?id=eq.${encodeURIComponent(cfg.rowId)}&select=payload,updated_at`;
+        const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?id=eq.${encodeURIComponent(cfg.rowId)}&select=*`;
         const res = await fetch(endpoint, {
           headers: {
             'apikey': cfg.anonKey,
@@ -1666,12 +1671,17 @@
             'Accept': 'application/json'
           }
         });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!res.ok) {
+          const errBody = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}${errBody ? ': ' + errBody.slice(0, 120) : ''}`);
+        }
         const rows = await res.json();
         const data = Array.isArray(rows) ? rows[0] : null;
         if (data && data.payload) {
-          if (lastRemoteUpdatedAt && data.updated_at === lastRemoteUpdatedAt && silent) {
+          const remoteStamp = data.updated_at || data.updatedAt || '';
+          if (lastRemoteUpdatedAt && remoteStamp && remoteStamp === lastRemoteUpdatedAt && silent) {
             sbConnected = true;
+            sbLastDiagnostic = `Terhubung ke tabel "${cfg.table}" (Row: "${cfg.rowId}"). Sinkronisasi normal.`;
             updateSyncStatusUI('live', 'Supabase Cloud Live');
             return true;
           }
@@ -1679,26 +1689,35 @@
           if (normalized) {
             isApplyingRemoteState = true;
             state = normalized;
-            lastRemoteUpdatedAt = data.updated_at || new Date().toISOString();
+            lastRemoteUpdatedAt = remoteStamp || new Date().toISOString();
             const json = JSON.stringify(state);
             try { if (hasPersistentStorage) localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
             renderAll();
             isApplyingRemoteState = false;
             sbConnected = true;
+            sbLastDiagnostic = `Berhasil memuat data dari Supabase (${new Date().toLocaleTimeString('id-ID')}).`;
             updateSyncStatusUI('live', 'Supabase Cloud Live');
             if (!silent) showToast('Database berhasil dimuat dari Supabase Cloud.', 'success');
             return true;
           }
-        } else if (data === undefined) {
-          await pushToSupabase(true);
-          sbConnected = true;
-          updateSyncStatusUI('live', 'Supabase Cloud Live');
-          return true;
+        } else if (data === undefined || !data.payload) {
+          const pushed = await pushToSupabase(silent);
+          return pushed;
         }
       } catch (err) {
-        console.warn('Supabase pull warning:', err);
-        if (!silent) showToast('Gagal terhubung ke Supabase. Pastikan tabel nsm_realtime_state sudah dibuat.', 'error');
-        updateSyncStatusUI('error', 'Supabase Offline');
+        sbConnected = false;
+        const msg = String(err && err.message ? err.message : err);
+        if (msg.includes('401') || msg.includes('Invalid API key')) {
+          sbLastDiagnostic = 'Anon Key / API Key Supabase ditolak (HTTP 401). Periksa Anon Public Key di Project Settings -> API.';
+        } else if (msg.includes('404') || msg.includes('42P01') || msg.includes('Could not find the table')) {
+          sbLastDiagnostic = `Tabel "${cfg.table}" belum ditemukan di Supabase. Jalankan SQL Setup di bawah ini 1x.`;
+        } else if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
+          sbLastDiagnostic = 'Koneksi ke server Supabase terblokir jaringan/sandbox (data tetap tersimpan aman di browser lokal).';
+        } else {
+          sbLastDiagnostic = `Detail respon server: ${msg}`;
+        }
+        if (!silent) showToast(sbLastDiagnostic, 'error');
+        updateSyncStatusUI('error', 'Mode Lokal (Cloud Belum Aktif)');
       }
       return false;
     }
@@ -1720,20 +1739,34 @@
           },
           body: JSON.stringify([{
             id: cfg.rowId,
-            payload: state,
+            payload: buildSafeCloudPayload(),
             updated_at: nowIso
           }])
         });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!res.ok) {
+          const errBody = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}${errBody ? ': ' + errBody.slice(0, 120) : ''}`);
+        }
         lastRemoteUpdatedAt = nowIso;
         sbConnected = true;
+        sbLastDiagnostic = `Tersimpan ke Supabase Cloud (${new Date().toLocaleTimeString('id-ID')}).`;
         updateSyncStatusUI('live', 'Supabase Cloud Live');
         if (!silent) showToast('Database berhasil disimpan ke Supabase Cloud.', 'success');
         return true;
       } catch (err) {
-        console.warn('Supabase push warning:', err);
-        updateSyncStatusUI('error', 'Gagal Sync Cloud');
-        if (!silent) showToast('Gagal menyimpan ke Supabase Cloud.', 'error');
+        sbConnected = false;
+        const msg = String(err && err.message ? err.message : err);
+        if (msg.includes('401') || msg.includes('Invalid API key')) {
+          sbLastDiagnostic = 'Anon Key / API Key Supabase ditolak (HTTP 401). Periksa Anon Public Key di Project Settings -> API.';
+        } else if (msg.includes('404') || msg.includes('42P01') || msg.includes('Could not find the table')) {
+          sbLastDiagnostic = `Tabel "${cfg.table}" belum ada di Supabase. Jalankan SQL Setup di bawah ini 1x.`;
+        } else if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
+          sbLastDiagnostic = 'Koneksi ke server Supabase terblokir jaringan/sandbox (data tetap tersimpan aman di browser lokal).';
+        } else {
+          sbLastDiagnostic = `Detail respon server: ${msg}`;
+        }
+        updateSyncStatusUI('error', 'Mode Lokal (Cloud Belum Aktif)');
+        if (!silent) showToast(sbLastDiagnostic, 'error');
         return false;
       }
     }
@@ -1771,12 +1804,13 @@ create policy "Public realtime access" on public.nsm_realtime_state
 
       openModal('Konfigurasi Supabase Cloud Real-Time Sync', `
         <div class="space-y-4 text-xs">
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between gap-2">
-            <div>
-              <p class="font-bold text-emerald-900">Status Koneksi: ${sbConnected ? 'Terhubung (Live Sync)' : 'Mode Lokal / Menunggu Tabel'}</p>
-              <p class="text-[11px] text-emerald-700 mt-0.5">Perubahan data otomatis tersimpan &amp; tersinkron antar-perangkat setiap beberapa detik.</p>
+          <div class="${sbConnected ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'} border rounded-xl p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-bold ${sbConnected ? 'text-emerald-900' : 'text-amber-950'}">Status Koneksi: ${sbConnected ? 'Terhubung (Live Sync)' : 'Belum Terhubung ke Server Supabase'}</p>
+              <span class="w-3 h-3 rounded-full ${sbConnected ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
             </div>
-            <span class="w-3 h-3 rounded-full ${sbConnected ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
+            <p id="sbDiagnosticBox" class="text-[11px] ${sbConnected ? 'text-emerald-800' : 'text-amber-900'} leading-relaxed">${escapeHtml(sbLastDiagnostic)}</p>
+            <p class="text-[10px] text-slate-600">Catatan: Skema tabel <code>nsm_realtime_state</code> menggunakan kolom JSONB tunggal (<code>payload</code>), sehingga penambahan menu Database PM, Request PM, &amp; Master Combo tidak memerlukan perubahan kolom SQL di Supabase.</p>
           </div>
 
           <form id="formSupabaseCfg" class="space-y-3">
@@ -5128,7 +5162,7 @@ create policy "Public realtime access" on public.nsm_realtime_state
         document.getElementById('cancelResetBtn').addEventListener('click', closeModal);
         document.getElementById('confirmResetBtn').addEventListener('click', () => {
           state = parseAndNormalizeState(DEFAULT_DATA);
-          selectedSalesId = state.sales[0]?.id || null;
+          selectedSalesId = state.sales[0]?.id || null;https://github.com/gamalfadsawi/nsm-copilot/blob/main/index.html
           monitoringPage = 1;
           saveState();
           closeModal();
