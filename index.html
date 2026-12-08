@@ -126,6 +126,10 @@
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span>Simpan DB (.xlsx)</span>
           </button>
+          <button type="button" id="btnGitHubSync" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors">
+            <i data-lucide="github" class="w-3.5 h-3.5"></i>
+            <span>GitHub Sync</span>
+          </button>
           <button type="button" id="btnSupabaseSync" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition-colors">
             <span id="btnSupabaseDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
             <span id="btnSupabaseLabel">Supabase Cloud</span>
@@ -948,7 +952,8 @@
     var pmViewMode = 'grid';
 
     const STORAGE_KEY = 'nsm_ai_copilot_v1';
-    const SUPABASE_CFG_KEY = 'nsm_supabase_cfg_v1';
+    const SUPABASE_CFG_KEY = 'nsm_supabase_cfg_v2';
+    const GITHUB_CFG_KEY = 'nsm_github_cfg_v1';
     const SIRUP_DETAIL_BASE_URL = 'https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/';
 
     const SALES_ROLE_MAP = {
@@ -1597,19 +1602,20 @@
     selectedSalesId = (state && state.sales && state.sales[0]) ? state.sales[0].id : null;
 
     // =========================================================================
-    // SUPABASE REALTIME SYNC (NATIVE REST + AUTO POLLING, ZERO CDN CRASH)
+    // SUPABASE & GITHUB REALTIME SYNC (NATIVE REST + AUTO POLLING)
     // =========================================================================
-    const DEFAULT_SUPABASE_URL = 'https://kckkkyyegxhtngnuzjtg.supabase.co';
-    const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtja2treXllZ3hodG5nbnV6anRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0NDMwODcsImV4cCI6MjA5MTAxOTA4N30.Xkh-5_n_7p79P1h54Z335H2j0bH489vK8z621210123';
-    const DEFAULT_SUPABASE_TABLE = 'nsm_realtime_state';
+    const DEFAULT_SUPABASE_URL = 'https://aouxthgouulmqnzmvmke.supabase.co';
+    const DEFAULT_SUPABASE_ANON_KEY = '';
+    const DEFAULT_SUPABASE_TABLE = 'nsm_propose_db';
     const DEFAULT_SUPABASE_ROW_ID = 'main';
+    const DEFAULT_GITHUB_REPO = 'https://github.com/gamalfadsawi/nsm-copilot';
 
     let sbPollTimer = null;
     let sbPushTimer = null;
     let isApplyingRemoteState = false;
     let lastRemoteUpdatedAt = null;
     let sbConnected = false;
-    let sbLastDiagnostic = 'Menunggu pengujian koneksi...';
+    let sbLastDiagnostic = 'Masukkan Supabase Anon Public Key (eyJ...) dari proyek aouxthgouulmqnzmvmke lalu klik Simpan & Hubungkan.';
 
     function getSupabaseConfig() {
       let saved = null;
@@ -1627,6 +1633,24 @@
     function setSupabaseConfig(cfg) {
       try {
         localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    function getGitHubConfig() {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(GITHUB_CFG_KEY) || 'null');
+      } catch (e) {}
+      return {
+        repoUrl: ((saved && saved.repoUrl) || DEFAULT_GITHUB_REPO).trim(),
+        gistId: ((saved && saved.gistId) || '').trim(),
+        token: ((saved && saved.token) || '').trim()
+      };
+    }
+
+    function setGitHubConfig(cfg) {
+      try {
+        localStorage.setItem(GITHUB_CFG_KEY, JSON.stringify(cfg));
       } catch (e) {}
     }
 
@@ -1651,7 +1675,395 @@
       if (label) label.textContent = text;
       if (topDot) topDot.className = `w-2 h-2 rounded-full ${cls}`;
       if (topLabel) {
-        topLabel.textContent = mode === 'live' ? 'Supabase Live' : mode === 'syncing' ? 'Menyinkron...' : mode === 'error' ? 'Supabase Offline (Lokal Aman)' : 'Supabase Cloud';
+        topLabel.textContent = mode === 'live' ? 'Supabase Live' : mode === 'syncing' ? 'Menyinkron...' : mode === 'error' ? 'Supabase Perlu Setup' : 'Supabase Cloud';
+      }
+    }
+
+    function buildSafeCloudPayload() {
+      return JSON.parse(JSON.stringify(state));
+    }
+
+    async function pullFromSupabase(silent = true) {
+      const cfg = getSupabaseConfig();
+      if (!isSupabaseConfigured()) return false;
+      try {
+        const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?id=eq.${encodeURIComponent(cfg.rowId)}&select=*`;
+        const res = await fetch(endpoint, {
+          headers: {
+            'apikey': cfg.anonKey,
+            'Authorization': `Bearer ${cfg.anonKey}`,
+            'Accept': 'application/json'
+          }
+        });
+        if (!res.ok) {
+          const errBody = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}${errBody ? ': ' + errBody.slice(0, 160) : ''}`);
+        }
+        const rows = await res.json();
+        const data = Array.isArray(rows) ? rows[0] : null;
+        if (data && data.payload) {
+          const remoteStamp = data.updated_at || data.updatedAt || '';
+          if (lastRemoteUpdatedAt && remoteStamp && remoteStamp === lastRemoteUpdatedAt && silent) {
+            sbConnected = true;
+            sbLastDiagnostic = `Terhubung ke tabel "${cfg.table}" (Row: "${cfg.rowId}"). Sinkronisasi normal.`;
+            updateSyncStatusUI('live', 'Supabase Cloud Live');
+            return true;
+          }
+          const normalized = parseAndNormalizeState(data.payload);
+          if (normalized) {
+            isApplyingRemoteState = true;
+            state = normalized;
+            lastRemoteUpdatedAt = remoteStamp || new Date().toISOString();
+            const json = JSON.stringify(state);
+            try { if (hasPersistentStorage) localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+            renderAll();
+            isApplyingRemoteState = false;
+            sbConnected = true;
+            sbLastDiagnostic = `Berhasil memuat data dari Supabase (${new Date().toLocaleTimeString('id-ID')}).`;
+            updateSyncStatusUI('live', 'Supabase Cloud Live');
+            if (!silent) showToast('Database berhasil dimuat dari Supabase Cloud.', 'success');
+            return true;
+          }
+        } else {
+          const pushed = await pushToSupabase(silent);
+          return pushed;
+        }
+      } catch (err) {
+        sbConnected = false;
+        const msg = String(err && err.message ? err.message : err);
+        if (msg.includes('401') || msg.includes('Invalid API key')) {
+          sbLastDiagnostic = 'Anon Key / API Key Supabase ditolak (HTTP 401). Salin key "anon public" dari Project Settings -> API.';
+        } else if (msg.includes('403') || msg.includes('42501')) {
+          sbLastDiagnostic = `Izin tabel "${cfg.table}" ditolak (HTTP 403). Jalankan SQL GRANT & DISABLE RLS di SQL Editor Supabase.`;
+        } else if (msg.includes('404') || msg.includes('42P01') || msg.includes('Could not find the table')) {
+          sbLastDiagnostic = `Tabel "${cfg.table}" belum ditemukan di Supabase. Jalankan SQL Setup di bawah ini 1x.`;
+        } else if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
+          sbLastDiagnostic = 'Koneksi ke server Supabase terblokir jaringan/sandbox (data tetap tersimpan aman di browser lokal).';
+        } else {
+          sbLastDiagnostic = `Detail respon server: ${msg}`;
+        }
+        if (!silent) showToast(sbLastDiagnostic, 'error');
+        updateSyncStatusUI('error', 'Mode Lokal (Cek Supabase)');
+      }
+      return false;
+    }
+
+    async function pushToSupabase(silent = true) {
+      const cfg = getSupabaseConfig();
+      if (!isSupabaseConfigured()) return false;
+      try {
+        updateSyncStatusUI('syncing', 'Menyimpan ke Cloud...');
+        const nowIso = new Date().toISOString();
+        const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?on_conflict=id`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'apikey': cfg.anonKey,
+            'Authorization': `Bearer ${cfg.anonKey}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify([{
+            id: cfg.rowId,
+            payload: buildSafeCloudPayload(),
+            updated_at: nowIso
+          }])
+        });
+        if (!res.ok) {
+          const errBody = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}${errBody ? ': ' + errBody.slice(0, 160) : ''}`);
+        }
+        lastRemoteUpdatedAt = nowIso;
+        sbConnected = true;
+        sbLastDiagnostic = `Tersimpan ke Supabase Cloud (${new Date().toLocaleTimeString('id-ID')}).`;
+        updateSyncStatusUI('live', 'Supabase Cloud Live');
+        if (!silent) showToast('Database berhasil disimpan ke Supabase Cloud.', 'success');
+        return true;
+      } catch (err) {
+        sbConnected = false;
+        const msg = String(err && err.message ? err.message : err);
+        if (msg.includes('401') || msg.includes('Invalid API key')) {
+          sbLastDiagnostic = 'Anon Key / API Key Supabase ditolak (HTTP 401). Periksa Anon Public Key di Project Settings -> API.';
+        } else if (msg.includes('403') || msg.includes('42501')) {
+          sbLastDiagnostic = `Izin tulis tabel "${cfg.table}" ditolak (HTTP 403). Jalankan SQL GRANT & DISABLE RLS di SQL Editor Supabase.`;
+        } else if (msg.includes('404') || msg.includes('42P01') || msg.includes('Could not find the table')) {
+          sbLastDiagnostic = `Tabel "${cfg.table}" belum ada di Supabase. Jalankan SQL Setup di bawah ini 1x.`;
+        } else if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
+          sbLastDiagnostic = 'Koneksi ke server Supabase terblokir jaringan/sandbox (data tetap tersimpan aman di browser lokal).';
+        } else {
+          sbLastDiagnostic = `Detail respon server: ${msg}`;
+        }
+        updateSyncStatusUI('error', 'Mode Lokal (Cek Supabase)');
+        if (!silent) showToast(sbLastDiagnostic, 'error');
+        return false;
+      }
+    }
+
+    async function pushToGitHubGist(silent = true) {
+      const gh = getGitHubConfig();
+      if (!gh.token) {
+        if (!silent) showToast('Masukkan GitHub Personal Access Token (scope: gist) terlebih dahulu.', 'error');
+        return false;
+      }
+      try {
+        const payload = {
+          description: 'NSM Propose Database Backup (gamalfadsawi/nsm-copilot)',
+          public: false,
+          files: {
+            'nsm-propose-database.json': { content: JSON.stringify(buildSafeCloudPayload(), null, 2) }
+          }
+        };
+        const endpoint = gh.gistId
+          ? `https://api.github.com/gists/${encodeURIComponent(gh.gistId)}`
+          : 'https://api.github.com/gists';
+        const method = gh.gistId ? 'PATCH' : 'POST';
+        const res = await fetch(endpoint, {
+          method,
+          headers: {
+            'Authorization': `Bearer ${gh.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.id) {
+          setGitHubConfig({ ...gh, gistId: data.id });
+          const gistInp = document.getElementById('ghGistIdInput');
+          if (gistInp) gistInp.value = data.id;
+        }
+        if (!silent) showToast(`Database tersimpan ke GitHub Gist (${data.id}).`, 'success');
+        return true;
+      } catch (e) {
+        if (!silent) showToast('Gagal menyimpan ke GitHub Gist. Pastikan token memiliki izin "gist".', 'error');
+        return false;
+      }
+    }
+
+    async function pullFromGitHubGist(silent = true) {
+      const gh = getGitHubConfig();
+      if (!gh.gistId) {
+        if (!silent) showToast('Masukkan Gist ID untuk memuat database dari GitHub.', 'error');
+        return false;
+      }
+      try {
+        const headers = { 'Accept': 'application/vnd.github+json' };
+        if (gh.token) headers['Authorization'] = `Bearer ${gh.token}`;
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gh.gistId)}`, { headers });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const fileObj = data.files && (data.files['nsm-propose-database.json'] || Object.values(data.files)[0]);
+        if (fileObj && fileObj.content) {
+          const normalized = parseAndNormalizeState(fileObj.content);
+          if (normalized) {
+            isApplyingRemoteState = true;
+            state = normalized;
+            try { if (hasPersistentStorage) localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            renderAll();
+            isApplyingRemoteState = false;
+            if (!silent) showToast('Database berhasil dimuat dari GitHub Gist.', 'success');
+            return true;
+          }
+        }
+      } catch (e) {
+        if (!silent) showToast('Gagal memuat database dari GitHub Gist.', 'error');
+      }
+      return false;
+    }
+
+    function openGitHubModal() {
+      const gh = getGitHubConfig();
+      openModal('Koneksi GitHub Repository & Cloud Backup', `
+        <div class="space-y-4 text-xs">
+          <div class="bg-slate-900 text-slate-100 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm">Repositori: gamalfadsawi/nsm-copilot</span>
+              <a href="${escapeHtml(gh.repoUrl)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">Buka Repo GitHub &rarr;</a>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Aplikasi ini siap di-host di <strong>GitHub Pages</strong> pada repositori <code>gamalfadsawi/nsm-copilot</code> dan terhubung langsung ke <strong>Supabase Cloud</strong> agar seluruh tim sales &amp; PM mengakses database yang sama secara real-time.
+            </p>
+          </div>
+
+          <form id="formGitHubCfg" class="space-y-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">URL Repositori GitHub</label>
+              <input id="ghRepoInput" name="repoUrl" value="${escapeHtml(gh.repoUrl)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-[11px]" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">GitHub Personal Token (scope: <code>gist</code>)</label>
+                <input id="ghTokenInput" name="token" type="password" value="${escapeHtml(gh.token)}" placeholder="ghp_xxxxxxxxxxxx" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-[11px]" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Gist ID Backup JSON (Opsional)</label>
+                <input id="ghGistIdInput" name="gistId" value="${escapeHtml(gh.gistId)}" placeholder="Otomatis terisi saat Push" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-[11px]" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <div class="flex gap-2">
+                <button type="button" id="btnGhPullNow" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Muat dari Gist</button>
+                <button type="button" id="btnGhPushNow" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Backup ke Gist</button>
+              </div>
+              <button type="submit" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold">Simpan Pengaturan</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('formGitHubCfg').addEventListener('submit', (e) => {
+        e.preventDefault();
+        setGitHubConfig({
+          repoUrl: document.getElementById('ghRepoInput').value.trim(),
+          token: document.getElementById('ghTokenInput').value.trim(),
+          gistId: document.getElementById('ghGistIdInput').value.trim()
+        });
+        closeModal();
+        showToast('Pengaturan GitHub berhasil disimpan.', 'success');
+      });
+      document.getElementById('btnGhPushNow').addEventListener('click', async () => {
+        setGitHubConfig({
+          repoUrl: document.getElementById('ghRepoInput').value.trim(),
+          token: document.getElementById('ghTokenInput').value.trim(),
+          gistId: document.getElementById('ghGistIdInput').value.trim()
+        });
+        await pushToGitHubGist(false);
+      });
+      document.getElementById('btnGhPullNow').addEventListener('click', async () => {
+        setGitHubConfig({
+          repoUrl: document.getElementById('ghRepoInput').value.trim(),
+          token: document.getElementById('ghTokenInput').value.trim(),
+          gistId: document.getElementById('ghGistIdInput').value.trim()
+        });
+        await pullFromGitHubGist(false);
+      });
+    }
+
+    function initSupabaseRealtime(silent = true) {
+      if (sbPollTimer) {
+        clearInterval(sbPollTimer);
+        sbPollTimer = null;
+      }
+      if (!isSupabaseConfigured()) {
+        sbConnected = false;
+        updateSyncStatusUI('local', 'Mode Lokal (Browser)');
+        return;
+      }
+      updateSyncStatusUI('syncing', 'Menghubungkan Supabase...');
+      pullFromSupabase(silent);
+      sbPollTimer = setInterval(() => {
+        if (!isApplyingRemoteState) {
+          pullFromSupabase(true);
+        }
+      }, 8000);
+    }
+
+    function openSupabaseModal() {
+      const cfg = getSupabaseConfig();
+      const tblName = cfg.table || 'nsm_propose_db';
+      const sqlSetup = `create table if not exists public.${tblName} (
+  id text primary key,
+  payload jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.${tblName} disable row level security;
+grant usage on schema public to anon, authenticated;
+grant all privileges on table public.${tblName} to anon, authenticated;
+notify pgrst, 'reload schema';`;
+
+      openModal('Konfigurasi Supabase Cloud Real-Time Sync', `
+        <div class="space-y-4 text-xs">
+          <div class="${sbConnected ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'} border rounded-xl p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-bold ${sbConnected ? 'text-emerald-900' : 'text-amber-950'}">Status Koneksi: ${sbConnected ? 'Terhubung (Live Sync)' : 'Belum Terhubung ke Server Supabase'}</p>
+              <span class="w-3 h-3 rounded-full ${sbConnected ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+            </div>
+            <p id="sbDiagnosticBox" class="text-[11px] ${sbConnected ? 'text-emerald-800' : 'text-amber-900'} leading-relaxed">${escapeHtml(sbLastDiagnostic)}</p>
+          </div>
+
+          <form id="formSupabaseCfg" class="space-y-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Supabase Project URL</label>
+              <input id="sbUrlInput" name="url" required value="${escapeHtml(cfg.url)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-[11px]" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Supabase Anon Public Key (eyJ...)</label>
+              <input id="sbKeyInput" name="anonKey" required value="${escapeHtml(cfg.anonKey)}" placeholder="Tempel key anon public dari Project Settings -> API" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-[11px]" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Nama Tabel</label>
+                <input id="sbTableInput" name="table" required value="${escapeHtml(cfg.table)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-[11px]" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Row ID Database</label>
+                <input id="sbRowIdInput" name="rowId" required value="${escapeHtml(cfg.rowId)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-[11px]" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex gap-2">
+                <button type="button" id="btnSbPullNow" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Muat dari Cloud</button>
+                <button type="button" id="btnSbPushNow" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold">Push ke Cloud</button>
+              </div>
+              <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Simpan &amp; Hubungkan</button>
+            </div>
+          </form>
+
+          <div class="border-t border-slate-200 pt-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800">SQL Setup &amp; Grant Izin (Jalankan 1x di SQL Editor Supabase)</span>
+              <button type="button" id="btnCopySbSql" class="text-indigo-600 hover:underline font-semibold">Salin SQL</button>
+            </div>
+            <pre class="bg-slate-900 text-slate-100 p-2.5 rounded-xl text-[10px] overflow-x-auto leading-relaxed">${escapeHtml(sqlSetup)}</pre>
+          </div>
+        </div>
+      `);
+
+      function readFormAndSaveSbConfig() {
+        const nextCfg = {
+          url: document.getElementById('sbUrlInput').value.trim().replace(/\/+$/, ''),
+          anonKey: document.getElementById('sbKeyInput').value.trim(),
+          table: document.getElementById('sbTableInput').value.trim(),
+          rowId: document.getElementById('sbRowIdInput').value.trim()
+        };
+        setSupabaseConfig(nextCfg);
+        return nextCfg;
+      }
+
+      document.getElementById('btnCopySbSql').addEventListener('click', () => {
+        copyTextFallback(sqlSetup).then(() => showToast('Script SQL Supabase disalin.', 'success'));
+      });
+      document.getElementById('btnSbPullNow').addEventListener('click', async () => {
+        readFormAndSaveSbConfig();
+        await pullFromSupabase(false);
+      });
+      document.getElementById('btnSbPushNow').addEventListener('click', async () => {
+        readFormAndSaveSbConfig();
+        await pushToSupabase(false);
+      });
+      document.getElementById('formSupabaseCfg').addEventListener('submit', (e) => {
+        e.preventDefault();
+        readFormAndSaveSbConfig();
+        closeModal();
+        initSupabaseRealtime(false);
+      });
+    }
+
+    function saveState() {
+      const json = JSON.stringify(state);
+      try {
+        if (hasPersistentStorage) localStorage.setItem(STORAGE_KEY, json);
+      } catch (e) {}
+
+      if (!isApplyingRemoteState && isSupabaseConfigured()) {
+        clearTimeout(sbPushTimer);
+        sbPushTimer = setTimeout(() => {
+          pushToSupabase(true);
+        }, 700);
+      }
+      if (!isApplyingRemoteState && getGitHubConfig().token && getGitHubConfig().gistId) {
+        pushToGitHubGist(true);
       }
     }
 
@@ -1708,7 +2120,9 @@
         sbConnected = false;
         const msg = String(err && err.message ? err.message : err);
         if (msg.includes('401') || msg.includes('Invalid API key')) {
-          sbLastDiagnostic = 'Anon Key / API Key Supabase ditolak (HTTP 401). Periksa Anon Public Key di Project Settings -> API.';
+          sbLastDiagnostic = 'Anon Key / API Key Supabase ditolak (HTTP 401). Klik Copy pada baris "anon public" di Supabase lalu tempel di kolom Anon Public Key.';
+        } else if (msg.includes('23502') || msg.includes('room_id')) {
+          sbLastDiagnostic = 'Kolom lama "room_id" di tabel Supabase masih wajib diisi (NOT NULL). Jalankan perintah: alter table public.nsm_realtime_state alter column room_id drop not null; di SQL Editor Supabase.';
         } else if (msg.includes('404') || msg.includes('42P01') || msg.includes('Could not find the table')) {
           sbLastDiagnostic = `Tabel "${cfg.table}" belum ditemukan di Supabase. Jalankan SQL Setup di bawah ini 1x.`;
         } else if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
@@ -1757,7 +2171,9 @@
         sbConnected = false;
         const msg = String(err && err.message ? err.message : err);
         if (msg.includes('401') || msg.includes('Invalid API key')) {
-          sbLastDiagnostic = 'Anon Key / API Key Supabase ditolak (HTTP 401). Periksa Anon Public Key di Project Settings -> API.';
+          sbLastDiagnostic = 'Anon Key / API Key Supabase ditolak (HTTP 401). Klik Copy pada baris "anon public" di Supabase lalu tempel di kolom Anon Public Key.';
+        } else if (msg.includes('23502') || msg.includes('room_id')) {
+          sbLastDiagnostic = 'Kolom lama "room_id" di tabel Supabase masih wajib diisi (NOT NULL). Jalankan perintah: alter table public.nsm_realtime_state alter column room_id drop not null; di SQL Editor Supabase.';
         } else if (msg.includes('404') || msg.includes('42P01') || msg.includes('Could not find the table')) {
           sbLastDiagnostic = `Tabel "${cfg.table}" belum ada di Supabase. Jalankan SQL Setup di bawah ini 1x.`;
         } else if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
@@ -4952,6 +5368,7 @@ create policy "Public realtime access" on public.nsm_realtime_state
 
       document.getElementById('btnExcelHub').addEventListener('click', openExcelHubModal);
       document.getElementById('btnExportAllXlsx').addEventListener('click', exportAllDatabaseXlsx);
+      document.getElementById('btnGitHubSync').addEventListener('click', openGitHubModal);
       document.getElementById('btnSupabaseSync').addEventListener('click', openSupabaseModal);
       document.getElementById('btnQuickAddReq').addEventListener('click', () => openAddRequestModal(null, 'Request Sales'));
       document.getElementById('btnQuickWA').addEventListener('click', () => switchTab('followup'));
@@ -5162,7 +5579,7 @@ create policy "Public realtime access" on public.nsm_realtime_state
         document.getElementById('cancelResetBtn').addEventListener('click', closeModal);
         document.getElementById('confirmResetBtn').addEventListener('click', () => {
           state = parseAndNormalizeState(DEFAULT_DATA);
-          selectedSalesId = state.sales[0]?.id || null;https://github.com/gamalfadsawi/nsm-copilot/blob/main/index.html
+          selectedSalesId = state.sales[0]?.id || null;
           monitoringPage = 1;
           saveState();
           closeModal();
@@ -5178,6 +5595,7 @@ create policy "Public realtime access" on public.nsm_realtime_state
         bindEvents();
         renderAll();
         initSupabaseRealtime(true);
+        if (getGitHubConfig().gistId) pullFromGitHubGist(true);
       } catch (err) {
         console.error('Init error:', err);
       }
