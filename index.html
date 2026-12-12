@@ -815,20 +815,6 @@
                 <h4 class="text-sm font-bold text-slate-900">2. Daftar Principal / Penerbit / Merek</h4>
                 <p class="text-[11px] text-slate-500">Muncul di combo box <strong>Principal (Database PM)</strong> dan <strong>Combo Box Principal (Request PM)</strong>.</p>
               </div>
-              <form id="formAddMasterPmCat" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <input name="code" required maxlength="8" placeholder="Kode (mis. IPE)" class="sm:col-span-3 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 uppercase font-mono" />
-                <input name="label" required placeholder="Kepanjangan Kategori PM..." class="sm:col-span-4 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
-                <input name="defaultPrincipal" placeholder="Principal Default..." class="sm:col-span-3 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
-                <button type="submit" class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">+ Tambah</button>
-              </form>
-              <div id="masterPmCatList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden max-h-64 overflow-y-auto"></div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
-              <div>
-                <h4 class="text-sm font-bold text-slate-900">2. Daftar Principal / Penerbit / Merek</h4>
-                <p class="text-[11px] text-slate-500">Muncul di combo box <strong>Principal Default (Database PM)</strong> dan <strong>Combo Box Principal (Request PM)</strong>.</p>
-              </div>
               <form id="formAddMasterPrincipal" class="flex gap-2">
                 <input name="name" required placeholder="Ketik nama Principal baru..." class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-300" />
                 <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">+ Tambah</button>
@@ -2905,18 +2891,27 @@ notify pgrst, 'reload schema';`;
               </div>
               <p class="text-xs text-slate-600 mt-2 leading-relaxed">${escapeHtml(r.detail)}</p>
             </div>
-            <div class="border-t border-slate-100 pt-3 space-y-2.5">
+            <div class="border-t border-slate-100 pt-3 space-y-2">
               <div class="flex items-center justify-between text-[11px] text-slate-500">
                 <span>Sales: <strong class="text-slate-800">${escapeHtml(sales ? `[${sales.id}] ${sales.nama}` : '-')}</strong></span>
                 <span>Tgl Request: <strong class="${r.prioritas === 'Tinggi' ? 'text-rose-600' : 'text-slate-700'}">${escapeHtml(normalizeExcelDate(r.deadline, '-'))}</strong></span>
               </div>
               <div class="flex items-center gap-1.5">
                 <select class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50">${statusOptionsHtml(r.status)}</select>
-                ${isPmRequestItem(r) ? `<button type="button" data-action="pm" class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold" title="Kelola di Menu Request PM">PM</button>` : ''}
                 <button type="button" data-action="edit" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold" title="Edit Data">Edit</button>
                 <button type="button" data-action="wa" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1" title="Follow-up Sales via WA">
                   <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                   <span>WA</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                <button type="button" data-action="visit-log" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors" title="Catat Hasil Kunjungan Sales">
+                  <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i>
+                  <span>Catat Hasil Kunjungan</span>
+                </button>
+                <button type="button" data-action="pm-report" class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors" title="Update & Laporan PM">
+                  <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+                  <span>Update Laporan PM</span>
                 </button>
               </div>
             </div>
@@ -2927,8 +2922,11 @@ notify pgrst, 'reload schema';`;
             renderAll();
             showToast(`Status ${r.id} diubah menjadi "${r.status}".`, 'success');
           });
-          const pmBtn = card.querySelector('[data-action="pm"]');
-          if (pmBtn) pmBtn.addEventListener('click', () => switchTab('pmreq'));
+          card.querySelector('[data-action="visit-log"]').addEventListener('click', () => {
+            if (r.salesId) selectedSalesId = r.salesId;
+            openLogVisitModal(r);
+          });
+          card.querySelector('[data-action="pm-report"]').addEventListener('click', () => openManagePmModal(r));
           card.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
           card.querySelector('[data-action="wa"]').addEventListener('click', () => {
             if (r.salesId) selectedSalesId = r.salesId;
@@ -2973,12 +2971,15 @@ notify pgrst, 'reload schema';`;
             </td>
             <td class="py-3 px-3 text-right whitespace-nowrap">
               <div class="inline-flex items-center justify-end gap-1">
-                ${isPmRequestItem(r) ? `<button type="button" data-action="pm" class="px-2 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-semibold" title="Kelola Request PM">PM</button>` : ''}
+                <button type="button" data-action="visit-log" class="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white" title="Catat Hasil Kunjungan">
+                  <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-action="pm-report" class="px-2 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-semibold" title="Update Laporan PM">PM</button>
                 <button type="button" data-action="wa" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold inline-flex items-center gap-1" title="Follow-Up WA">
                   <i data-lucide="message-circle" class="w-3 h-3"></i>
                   <span>WA</span>
                 </button>
-                <button type="button" data-action="edit" class="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700" title="Edit Data">
+                <button type="button" data-action="edit" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="Edit Data">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -2990,8 +2991,11 @@ notify pgrst, 'reload schema';`;
             renderAll();
             showToast(`Status ${r.id} diubah menjadi "${r.status}".`, 'success');
           });
-          const pmBtn = tr.querySelector('[data-action="pm"]');
-          if (pmBtn) pmBtn.addEventListener('click', () => switchTab('pmreq'));
+          tr.querySelector('[data-action="visit-log"]').addEventListener('click', () => {
+            if (r.salesId) selectedSalesId = r.salesId;
+            openLogVisitModal(r);
+          });
+          tr.querySelector('[data-action="pm-report"]').addEventListener('click', () => openManagePmModal(r));
           tr.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
           tr.querySelector('[data-action="wa"]').addEventListener('click', () => {
             if (r.salesId) selectedSalesId = r.salesId;
@@ -3984,16 +3988,20 @@ notify pgrst, 'reload schema';`;
         : '<p class="text-xs text-slate-400 italic">Belum ada riwayat kunjungan tercatat.</p>';
     }
 
-    function openLogVisitModal() {
-      const sales = state.sales.find(s => s.id === selectedSalesId) || getActiveSubmitSales()[0];
+    function openLogVisitModal(prefillReq = null) {
+      const targetSalesId = (prefillReq && prefillReq.salesId) ? prefillReq.salesId : selectedSalesId;
+      const sales = state.sales.find(s => s.id === targetSalesId) || getActiveSubmitSales()[0] || state.sales[0];
       if (!sales) {
-        showToast('Belum ada sales aktif submit yang dipilih.', 'error');
+        showToast('Belum ada data sales yang dipilih.', 'error');
         return;
       }
       const activeItems = state.requests.filter(r => r.salesId === sales.id && r.status !== 'Selesai');
+      const allItems = (prefillReq && !activeItems.some(x => x.id === prefillReq.id))
+        ? [prefillReq, ...activeItems]
+        : activeItems;
       const refOptions = [
         '<option value="">-- Kunjungan Umum / Ketik Manual Instansi --</option>',
-        ...activeItems.map(r => `<option value="${escapeHtml(r.id)}" data-instansi="${escapeHtml(r.instansi)}" data-jenis="${escapeHtml(r.jenis)}" data-judul="${escapeHtml(r.kategori)}">[${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}] ${escapeHtml(r.instansi)} — ${escapeHtml(r.kategori)}</option>`)
+        ...allItems.map(r => `<option value="${escapeHtml(r.id)}" data-instansi="${escapeHtml(r.instansi)}" data-jenis="${escapeHtml(r.jenis)}" data-judul="${escapeHtml(r.kategori)}" ${prefillReq && prefillReq.id === r.id ? 'selected' : ''}>[${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}] ${escapeHtml(r.instansi)} — ${escapeHtml(r.kategori)}</option>`)
       ].join('');
       const visitResultOpts = (getComboCfg().visitResults || DEFAULT_COMBO_CONFIG.visitResults)
         .map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
@@ -4011,7 +4019,7 @@ notify pgrst, 'reload schema';`;
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Instansi / Relasi KLPD yang Dikunjungi</label>
-              <input id="visitInstansiInput" name="instansi" required placeholder="Contoh: Dinas Pendidikan Kab. Klaten" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              <input id="visitInstansiInput" name="instansi" required value="${prefillReq ? escapeHtml(prefillReq.instansi) : ''}" placeholder="Contoh: Dinas Pendidikan Kab. Klaten" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Tanggal Kunjungan Sales</label>
