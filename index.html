@@ -751,7 +751,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="relative sm:col-span-2">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                <input id="pmDbSearch" type="text" placeholder="Cari ID PM (PM-IPE-01...), Kategori PM, Nama PM, Principal, atau No WA HP..." class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                <input id="pmDbSearch" type="text" placeholder="Cari ID PM (PM-IPE-01...), Kategori PM, Nama PM, atau No WA HP..." class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500" />
               </div>
               <select id="pmDbFilterCat" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
                 <option value="">Semua Kategori PM</option>
@@ -771,7 +771,6 @@
                     <th class="py-3 px-4">ID PM</th>
                     <th class="py-3 px-4">Kategori PM</th>
                     <th class="py-3 px-4">Nama PM</th>
-                    <th class="py-3 px-4">Principal Default</th>
                     <th class="py-3 px-4">No. WA HP</th>
                     <th class="py-3 px-4">Beban Request PM</th>
                     <th class="py-3 px-4 text-right">Aksi</th>
@@ -813,7 +812,7 @@
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
               <div>
                 <h4 class="text-sm font-bold text-slate-900">2. Daftar Principal / Penerbit / Merek</h4>
-                <p class="text-[11px] text-slate-500">Muncul di combo box <strong>Principal (Database PM)</strong> dan <strong>Combo Box Principal (Request PM)</strong>.</p>
+                <p class="text-[11px] text-slate-500">Muncul di <strong>Combo Box Principal</strong> pada form <strong>Request PM</strong>.</p>
               </div>
               <form id="formAddMasterPrincipal" class="flex gap-2">
                 <input name="name" required placeholder="Ketik nama Principal baru..." class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-300" />
@@ -966,12 +965,12 @@
 
     const DEFAULT_COMBO_CONFIG = {
       pmCategories: [
-        { code: 'IPE', label: 'Intan Pariwara Edukasi', defaultPrincipal: 'Penerbit Intan Pariwara' },
-        { code: 'PPL', label: 'Produk Pembelajaran & Literasi', defaultPrincipal: 'Penerbit Erlangga' },
-        { code: 'ATS', label: 'Alat Tulis & Sarana', defaultPrincipal: 'Epson Indonesia' },
-        { code: 'SKE', label: 'Sarana Komputer & Elektronika', defaultPrincipal: 'Acer Indonesia' },
-        { code: 'SMK', label: 'Sarana Menengah Kejuruan', defaultPrincipal: 'Asus Indonesia' },
-        { code: 'MJC', label: 'Media Jaringan & Cetak', defaultPrincipal: 'HP Indonesia' }
+        { code: 'IPE', label: 'Intan Pariwara Edukasi' },
+        { code: 'PPL', label: 'Produk Pembelajaran & Literasi' },
+        { code: 'ATS', label: 'Alat Tulis & Sarana' },
+        { code: 'SKE', label: 'Sarana Komputer & Elektronika' },
+        { code: 'SMK', label: 'Sarana Menengah Kejuruan' },
+        { code: 'MJC', label: 'Media Jaringan & Cetak' }
       ],
       principals: [
         'Penerbit Intan Pariwara',
@@ -1000,12 +999,12 @@
     };
 
     const DEFAULT_PM_LIST = [
-      { id: 'PM-IPE-01', kategoriPm: 'IPE', nama: 'Rizky Pratama', principal: 'Penerbit Intan Pariwara', wa: '6281211112201' },
-      { id: 'PM-PPL-01', nama: 'Nadia Safitri', kategoriPm: 'PPL', principal: 'Penerbit Erlangga', wa: '6281211112202' },
-      { id: 'PM-ATS-01', nama: 'Dimas Saputra', kategoriPm: 'ATS', principal: 'Epson Indonesia', wa: '6281211112203' },
-      { id: 'PM-SKE-01', nama: 'Fajar Nugroho', kategoriPm: 'SKE', principal: 'Acer Indonesia', wa: '6281211112204' },
-      { id: 'PM-SMK-01', nama: 'Intan Permata', kategoriPm: 'SMK', principal: 'Asus Indonesia', wa: '6281211112205' },
-      { id: 'PM-MJC-01', nama: 'Bagus Setiawan', kategoriPm: 'MJC', principal: 'HP Indonesia', wa: '6281211112206' }
+      { id: 'PM-IPE-01', kategoriPm: 'IPE', nama: 'Rizky Pratama', wa: '6281211112201' },
+      { id: 'PM-PPL-01', nama: 'Nadia Safitri', kategoriPm: 'PPL', wa: '6281211112202' },
+      { id: 'PM-ATS-01', nama: 'Dimas Saputra', kategoriPm: 'ATS', wa: '6281211112203' },
+      { id: 'PM-SKE-01', nama: 'Fajar Nugroho', kategoriPm: 'SKE', wa: '6281211112204' },
+      { id: 'PM-SMK-01', nama: 'Intan Permata', kategoriPm: 'SMK', wa: '6281211112205' },
+      { id: 'PM-MJC-01', nama: 'Bagus Setiawan', kategoriPm: 'MJC', wa: '6281211112206' }
     ];
 
     function getComboCfg() {
@@ -1020,8 +1019,7 @@
       (getComboCfg().pmCategories || []).forEach(c => {
         if (c && c.code) {
           map[c.code.toUpperCase()] = {
-            label: c.label || c.code.toUpperCase(),
-            defaultPrincipal: c.defaultPrincipal || ''
+            label: c.label || c.code.toUpperCase()
           };
         }
       });
@@ -1032,19 +1030,8 @@
       return (getComboCfg().pmCategories || []).map(c => c.code.toUpperCase());
     }
 
-    function getDefaultPrincipalByCat(catCode) {
-      const found = (getComboCfg().pmCategories || []).find(c => String(c.code).toUpperCase() === String(catCode || '').toUpperCase());
-      return found ? (found.defaultPrincipal || '') : '';
-    }
-
     function getPrincipalsList() {
-      const base = [...(getComboCfg().principals || [])];
-      if (state && Array.isArray(state.pmList)) {
-        state.pmList.forEach(p => {
-          if (p.principal && !base.includes(p.principal)) base.push(p.principal);
-        });
-      }
-      return base;
+      return [...(getComboCfg().principals || [])];
     }
 
     function getRequestCategoryConfigs() {
@@ -1230,19 +1217,6 @@
     function getItemPmPengampuDisplay(item) {
       const list = getItemPmPengampuList(item);
       return list.length ? list.join(', ') : '';
-    }
-
-    function computeAutoPrincipalsFromPmList(pmNames) {
-      const names = normalizePmPengampuArray(pmNames);
-      const principals = [];
-      names.forEach(name => {
-        const pmObj = findPmByNameOrLabel(name);
-        const princ = pmObj ? (pmObj.principal || getDefaultPrincipalByCat(pmObj.kategoriPm)) : '';
-        if (princ && !principals.some(p => p.toLowerCase() === princ.toLowerCase())) {
-          principals.push(princ);
-        }
-      });
-      return principals;
     }
 
     function generateNextSalesId(roleCode = 'SP') {
@@ -1464,8 +1438,7 @@
           pmCategories: Array.isArray(rawCfg.pmCategories) && rawCfg.pmCategories.length
             ? rawCfg.pmCategories.map(c => ({
                 code: String(c.code || '').trim().toUpperCase(),
-                label: String(c.label || c.code || '').trim(),
-                defaultPrincipal: String(c.defaultPrincipal || '').trim()
+                label: String(c.label || c.code || '').trim()
               })).filter(c => c.code)
             : JSON.parse(JSON.stringify(DEFAULT_COMBO_CONFIG.pmCategories)),
           principals: Array.isArray(rawCfg.principals) && rawCfg.principals.length
@@ -1486,12 +1459,10 @@
         const rawPmList = Array.isArray(parsed.pmList) && parsed.pmList.length ? parsed.pmList : DEFAULT_PM_LIST;
         parsed.pmList = rawPmList.map((p, idx) => {
           const catCode = String(p.kategoriPm || 'IPE').trim().toUpperCase();
-          const defPrinc = parsed.comboConfig.pmCategories.find(c => c.code === catCode)?.defaultPrincipal || '';
           return {
             id: String(p.id || `PM-${catCode}-${String(idx + 1).padStart(2, '0')}`).trim().toUpperCase(),
             kategoriPm: catCode,
             nama: String(p.nama || '').trim(),
-            principal: String(p.principal || defPrinc).trim(),
             wa: normalizePhone(p.wa)
           };
         }).filter(p => p.nama);
@@ -1547,14 +1518,7 @@
           const kategori = normalizeKategoriKebutuhan(r.kategori);
           const status = normalizeUnifiedStatus(r.status, kategori, jenis);
           const pmPengampuList = normalizePmPengampuArray(r.pmPengampuList, r.pmPengampu);
-          let pmPrincipal = String(r.pmPrincipal || '').trim();
-          if (!pmPrincipal && pmPengampuList.length) {
-            const autoPrincs = pmPengampuList.map(name => {
-              const found = parsed.pmList.find(p => `[${p.id}] ${p.nama}`.toLowerCase() === name.toLowerCase() || p.nama.toLowerCase() === name.toLowerCase());
-              return found ? found.principal : '';
-            }).filter(Boolean);
-            pmPrincipal = [...new Set(autoPrincs)].join(', ');
-          }
+          const pmPrincipal = String(r.pmPrincipal || '').trim();
           return {
             id: String(r.id || '').trim() || ('REQ-' + Math.floor(100 + Math.random() * 900)),
             jenis,
@@ -2212,7 +2176,7 @@ notify pgrst, 'reload schema';`;
         pmreq: ['Request PM (Penawaran/RAB & Link Produk)', 'Kelola tindak lanjut Request PM, pilih multi-PM pengampu, auto-fill Principal, tanggal WA ke PM, serta laporan hasil PM.'],
         followup: ['Follow-Up WA Mingguan Sales', 'Otomatis menarik daftar sales yang memiliki submit Request Sales atau Program Penugasan Pusat.'],
         salesdb: ['Database Tim Sales (SP, SR, MP, AM, BM, RKN)', 'Kelola master data sales dengan Auto-Generate ID Sales terintegrasi ke seluruh form & Excel.'],
-        pmdb: ['Database PM (Product Manager)', 'Kelola master data PM dengan Auto-Generate ID PM (IPE, PPL, ATS, SKE, SMK, MJC) & Principal Default.'],
+        pmdb: ['Database PM (Product Manager)', 'Kelola master data PM dengan Auto-Generate ID PM berdasarkan kategori PM & nomor WhatsApp.'],
         mastercombo: ['Master Data & Pengaturan Combo Box', 'Kelola seluruh pilihan dropdown (Kategori PM, Principal, Kategori Kebutuhan, SIRUP & Hasil Visit) langsung dari UI.'],
         reports: ['Laporan Hasil Kunjungan & Riwayat Database', 'Arsip terstruktur seluruh laporan kunjungan atas Program Penugasan Pusat dan Request Sales.']
       };
@@ -3011,7 +2975,7 @@ notify pgrst, 'reload schema';`;
       const pmListSelected = getItemPmPengampuList(item);
       const pmTargetObj = specificPmObj || (pmListSelected.length ? findPmByNameOrLabel(pmListSelected[0]) : null);
       const pmTargetName = pmTargetObj ? `${pmTargetObj.nama} (${pmTargetObj.id})` : (pmListSelected.join(', ') || 'Tim PM');
-      const principalTxt = item.pmPrincipal || (pmTargetObj ? pmTargetObj.principal : '') || '-';
+      const principalTxt = item.pmPrincipal || '-';
       const produkTxt = item.pmKeteranganProduk || item.detail || '-';
       const msg = `Halo *${pmTargetName}*, ada *Request PM* baru dari tim sales:\n\n• Kode: *${item.id}*\n• Kategori: *${item.kategori}*\n• Instansi / KLPD: *${item.instansi}*\n• Bendera: *${item.bendera || '-'}*\n• Estimasi Pagu: *${formatRupiahFull(item.pagu)}*\n• Sales Pengaju: *${sales ? `[${sales.id}] ${sales.nama}` : '-'}*\n• Principal: *${principalTxt}*\n• Keterangan Request Produk: ${produkTxt}\n• Tanggal Request: *${normalizeExcelDate(item.deadline, '-')}*\n\nMohon bantuannya untuk tindak lanjut penawaran/RAB atau link produk e-Katalog. Terima kasih!`;
 
@@ -3042,11 +3006,11 @@ notify pgrst, 'reload schema';`;
       const pmDbList = getPmList();
       const selectedPmSet = new Set(getItemPmPengampuList(item).map(x => x.toLowerCase()));
       const selectedPmItems = getItemPmPengampuList(item);
-      const initialPrincipals = item.pmPrincipal || computeAutoPrincipalsFromPmList(selectedPmItems).join(', ');
-      const principalOpts = ['<option value="">-- Pilih / Otomatis dari PM Pengampu --</option>']
+      const initialPrincipals = item.pmPrincipal || '';
+      const principalOpts = ['<option value="">-- Pilih Principal --</option>']
         .concat(getPrincipalsList().map(p => `<option value="${escapeHtml(p)}" ${initialPrincipals === p ? 'selected' : ''}>${escapeHtml(p)}</option>`))
         .concat(initialPrincipals && !getPrincipalsList().includes(initialPrincipals)
-          ? [`<option value="${escapeHtml(initialPrincipals)}" selected>${escapeHtml(initialPrincipals)} (Multi-Principal PM)</option>`]
+          ? [`<option value="${escapeHtml(initialPrincipals)}" selected>${escapeHtml(initialPrincipals)}</option>`]
           : [])
         .join('');
 
@@ -3054,12 +3018,12 @@ notify pgrst, 'reload schema';`;
         const lbl = formatPmLabel(p);
         const isChecked = selectedPmSet.has(lbl.toLowerCase()) || selectedPmSet.has(p.nama.toLowerCase()) || selectedPmSet.has(p.id.toLowerCase());
         return `
-          <label class="pm-chk-row flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border ${isChecked ? 'bg-purple-50 border-purple-300' : 'bg-white border-slate-200 hover:bg-slate-50'} cursor-pointer transition-colors" data-search="${escapeHtml((p.id + ' ' + p.kategoriPm + ' ' + p.nama + ' ' + p.principal).toLowerCase())}">
+          <label class="pm-chk-row flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border ${isChecked ? 'bg-purple-50 border-purple-300' : 'bg-white border-slate-200 hover:bg-slate-50'} cursor-pointer transition-colors" data-search="${escapeHtml((p.id + ' ' + p.kategoriPm + ' ' + p.nama).toLowerCase())}">
             <div class="flex items-center gap-2 min-w-0">
-              <input type="checkbox" name="pmPengampuMulti" value="${escapeHtml(lbl)}" data-principal="${escapeHtml(p.principal || getDefaultPrincipalByCat(p.kategoriPm))}" ${isChecked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500" />
+              <input type="checkbox" name="pmPengampuMulti" value="${escapeHtml(lbl)}" ${isChecked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500" />
               <div class="min-w-0">
                 <p class="text-xs font-bold text-slate-900 truncate"><span class="font-mono text-purple-700">${escapeHtml(p.id)}</span> • ${escapeHtml(p.nama)}</p>
-                <p class="text-[10px] text-slate-500 truncate">Principal: <strong class="text-slate-700">${escapeHtml(p.principal || getDefaultPrincipalByCat(p.kategoriPm) || '-')}</strong> • WA: +${escapeHtml(p.wa || '-')}</p>
+                <p class="text-[10px] text-slate-500 truncate">Kategori: <strong class="text-slate-700">${escapeHtml(p.kategoriPm)}</strong> • WA: +${escapeHtml(p.wa || '-')}</p>
               </div>
             </div>
             <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 shrink-0">${escapeHtml(p.kategoriPm)}</span>
@@ -3090,9 +3054,7 @@ notify pgrst, 'reload schema';`;
           </div>
 
           <div>
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <label class="block font-semibold text-slate-700">Combo Box Principal <span class="text-[10px] font-normal text-emerald-700">(Auto-terisi sesuai Database PM)</span></label>
-            </div>
+            <label class="block font-semibold text-slate-700 mb-1">Combo Box Principal</label>
             <select id="pmPrincipalSelect" name="pmPrincipal" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${principalOpts}</select>
           </div>
 
@@ -3132,10 +3094,9 @@ notify pgrst, 'reload schema';`;
       const formEl = document.getElementById('formManagePm');
       const tagsBox = document.getElementById('pmSelectedTagsBox');
       const countBadge = document.getElementById('pmSelectedCountBadge');
-      const princSelect = document.getElementById('pmPrincipalSelect');
       const searchBox = document.getElementById('pmMultiSearchBox');
 
-      function refreshPmSelectionAndAutoPrincipal(autoUpdatePrincipal = true) {
+      function refreshPmSelectionTags() {
         const checkedBoxes = Array.from(formEl.querySelectorAll('input[name="pmPengampuMulti"]:checked'));
         const selectedLabels = checkedBoxes.map(cb => cb.value);
 
@@ -3166,38 +3127,15 @@ notify pgrst, 'reload schema';`;
               const box = Array.from(formEl.querySelectorAll('input[name="pmPengampuMulti"]')).find(c => c.value === targetVal);
               if (box) {
                 box.checked = false;
-                refreshPmSelectionAndAutoPrincipal(true);
+                refreshPmSelectionTags();
               }
             });
           });
         }
-
-        if (autoUpdatePrincipal) {
-          const autoPrincs = [];
-          checkedBoxes.forEach(cb => {
-            const pVal = (cb.dataset.principal || '').trim();
-            if (pVal && !autoPrincs.some(x => x.toLowerCase() === pVal.toLowerCase())) {
-              autoPrincs.push(pVal);
-            }
-          });
-          if (autoPrincs.length > 0) {
-            const combined = autoPrincs.join(', ');
-            let opt = Array.from(princSelect.options).find(o => o.value.toLowerCase() === combined.toLowerCase());
-            if (!opt) {
-              opt = document.createElement('option');
-              opt.value = combined;
-              opt.textContent = autoPrincs.length > 1 ? `${combined} (Auto dari ${autoPrincs.length} PM)` : combined;
-              princSelect.appendChild(opt);
-            }
-            princSelect.value = opt.value;
-          } else {
-            princSelect.value = '';
-          }
-        }
       }
 
       formEl.querySelectorAll('input[name="pmPengampuMulti"]').forEach(cb => {
-        cb.addEventListener('change', () => refreshPmSelectionAndAutoPrincipal(true));
+        cb.addEventListener('change', refreshPmSelectionTags);
       });
 
       searchBox.addEventListener('input', () => {
@@ -3208,7 +3146,7 @@ notify pgrst, 'reload schema';`;
         });
       });
 
-      refreshPmSelectionAndAutoPrincipal(false);
+      refreshPmSelectionTags();
 
       document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
       formEl.addEventListener('submit', (e) => {
@@ -3342,7 +3280,7 @@ notify pgrst, 'reload schema';`;
                   <div class="flex flex-wrap gap-1 mt-0.5">${pmBadgesHtml}</div>
                 </div>
                 <div>
-                  <span class="text-[10px] uppercase text-slate-400 font-semibold block">Principal (Auto Database PM):</span>
+                  <span class="text-[10px] uppercase text-slate-400 font-semibold block">Principal:</span>
                   <span class="font-bold text-indigo-700">${escapeHtml(r.pmPrincipal || 'Belum dipilih')}</span>
                 </div>
                 <div class="sm:col-span-2 border-t border-slate-200/80 pt-1.5">
@@ -4314,9 +4252,6 @@ notify pgrst, 'reload schema';`;
       const initialId = generateNextPmId(firstCat);
       const catOpts = (getComboCfg().pmCategories || [])
         .map(c => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(c.label)}</option>`).join('');
-      const princOpts = ['<option value="">-- Pilih Principal --</option>']
-        .concat(getPrincipalsList().map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`))
-        .join('');
 
       openModal('Input Database PM Baru (Auto-Generate ID PM)', `
         <form id="formAddPmDb" class="space-y-3 text-xs">
@@ -4335,10 +4270,6 @@ notify pgrst, 'reload schema';`;
             <input name="nama" required placeholder="Contoh: Ahmad Fauzi" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Principal</label>
-            <select id="addPmPrincipalSelect" name="principal" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${princOpts}</select>
-          </div>
-          <div>
             <label class="block font-semibold text-slate-700 mb-1">No. WA HP (Format 08... atau 628...)</label>
             <input name="wa" required placeholder="081234567890" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
           </div>
@@ -4349,8 +4280,7 @@ notify pgrst, 'reload schema';`;
         </form>
       `);
       document.getElementById('addPmCatSelect').addEventListener('change', (e) => {
-        const cat = e.target.value;
-        document.getElementById('addPmIdInput').value = generateNextPmId(cat);
+        document.getElementById('addPmIdInput').value = generateNextPmId(e.target.value);
       });
       document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
       document.getElementById('formAddPmDb').addEventListener('submit', (e) => {
@@ -4362,7 +4292,6 @@ notify pgrst, 'reload schema';`;
           id: newId,
           kategoriPm,
           nama: fd.get('nama').trim(),
-          principal: (fd.get('principal') || '').trim(),
           wa: normalizePhone(fd.get('wa'))
         };
         if (!Array.isArray(state.pmList)) state.pmList = [];
@@ -4379,9 +4308,6 @@ notify pgrst, 'reload schema';`;
       if (!pm) return;
       const catOpts = (getComboCfg().pmCategories || [])
         .map(c => `<option value="${escapeHtml(c.code)}" ${pm.kategoriPm === c.code ? 'selected' : ''}>${escapeHtml(c.code)} — ${escapeHtml(c.label)}</option>`).join('');
-      const princOpts = ['<option value="">-- Pilih Principal Default --</option>']
-        .concat(getPrincipalsList().map(p => `<option value="${escapeHtml(p)}" ${pm.principal === p ? 'selected' : ''}>${escapeHtml(p)}</option>`))
-        .join('');
 
       openModal(`Edit Database PM — [${pm.id}] ${pm.nama}`, `
         <form id="formEditPmDb" class="space-y-3 text-xs">
@@ -4398,10 +4324,6 @@ notify pgrst, 'reload schema';`;
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Nama PM</label>
             <input name="nama" required value="${escapeHtml(pm.nama)}" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Principal Default (Auto-isi di Request PM)</label>
-            <select name="principal" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${princOpts}</select>
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">No. WA HP (628...)</label>
@@ -4433,7 +4355,6 @@ notify pgrst, 'reload schema';`;
         const fd = new FormData(e.target);
         pm.kategoriPm = (fd.get('kategoriPm') || pm.kategoriPm).toUpperCase();
         pm.nama = fd.get('nama').trim();
-        pm.principal = (fd.get('principal') || '').trim();
         pm.wa = normalizePhone(fd.get('wa'));
         saveState();
         closeModal();
@@ -4482,7 +4403,7 @@ notify pgrst, 'reload schema';`;
       const filtered = pmList.filter(p => {
         const matchCat = !catFilter || p.kategoriPm === catFilter;
         const catInfo = catMap[p.kategoriPm] || { label: p.kategoriPm };
-        const matchQ = !q || `${p.id} ${p.kategoriPm} ${catInfo.label} ${p.nama} ${p.principal || ''} ${p.wa}`.toLowerCase().includes(q);
+        const matchQ = !q || `${p.id} ${p.kategoriPm} ${catInfo.label} ${p.nama} ${p.wa}`.toLowerCase().includes(q);
         return matchCat && matchQ;
       });
 
@@ -4491,7 +4412,7 @@ notify pgrst, 'reload schema';`;
       tbody.innerHTML = '';
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-8 px-4 text-center text-xs text-slate-500">Tidak ada data PM yang sesuai pencarian.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 px-4 text-center text-xs text-slate-500">Tidak ada data PM yang sesuai pencarian.</td></tr>';
         return;
       }
 
@@ -4510,7 +4431,6 @@ notify pgrst, 'reload schema';`;
             <span class="text-[11px] text-slate-500 ml-1">${escapeHtml(catInfo.label)}</span>
           </td>
           <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(p.nama)}</td>
-          <td class="py-3 px-4 whitespace-nowrap font-semibold text-indigo-700">${escapeHtml(p.principal || '-')}</td>
           <td class="py-3 px-4 font-mono text-slate-700 whitespace-nowrap">+${escapeHtml(p.wa || '-')}</td>
           <td class="py-3 px-4 whitespace-nowrap">
             <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${reqCount > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-500'}">${reqCount} Request PM</span>
@@ -4959,7 +4879,6 @@ notify pgrst, 'reload schema';`;
         ID_PM: p.id,
         Kategori_PM: p.kategoriPm,
         Nama_PM: p.nama,
-        Principal_Default: p.principal || '',
         No_WA_HP: p.wa
       }));
       const requestRows = state.requests.map(r => {
@@ -5033,8 +4952,8 @@ notify pgrst, 'reload schema';`;
       ]), 'Database_Sales');
 
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([
-        { ID_PM: 'PM-IPE-01', Kategori_PM: 'IPE', Nama_PM: 'Rizky Pratama', Principal_Default: 'Penerbit Intan Pariwara', No_WA_HP: '6281211112201' },
-        { ID_PM: 'PM-PPL-01', Kategori_PM: 'PPL', Nama_PM: 'Nadia Safitri', Principal_Default: 'Penerbit Erlangga', No_WA_HP: '6281211112202' }
+        { ID_PM: 'PM-IPE-01', Kategori_PM: 'IPE', Nama_PM: 'Rizky Pratama', No_WA_HP: '6281211112201' },
+        { ID_PM: 'PM-PPL-01', Kategori_PM: 'PPL', Nama_PM: 'Nadia Safitri', No_WA_HP: '6281211112202' }
       ]), 'Database_PM');
 
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{
@@ -5198,12 +5117,10 @@ notify pgrst, 'reload schema';`;
               const mapped = rows.map(r => {
                 const catCode = String(r.Kategori_PM || r.kategoriPm || 'IPE').trim().toUpperCase();
                 const rawId = String(r.ID_PM || r.id || '').trim().toUpperCase();
-                const defPrinc = getDefaultPrincipalByCat(catCode);
                 return {
                   id: rawId || generateNextPmId(catCode),
                   kategoriPm: catCode,
                   nama: String(r.Nama_PM || r.nama || '').trim(),
-                  principal: String(r.Principal_Default || r.principal || defPrinc).trim(),
                   wa: normalizePhone(r.No_WA_HP || r.No_WhatsApp || r.wa)
                 };
               }).filter(x => x.nama);
@@ -5222,7 +5139,6 @@ notify pgrst, 'reload schema';`;
                 const kategori = normalizeKategoriKebutuhan(r.Kategori_Kebutuhan || r.Kategori_Request || r.kategori);
                 const sId = resolveSalesId(r.ID_Sales || r.salesId, r.Nama_Sales);
                 const pmListArr = normalizePmPengampuArray(r.PM_Pengampu || r.pmPengampu);
-                const autoPrinc = computeAutoPrincipalsFromPmList(pmListArr).join(', ');
                 return {
                   id: String(r.ID_Data || r.ID_Request || r.id || ('REQ-' + Math.floor(100 + Math.random() * 900))).trim(),
                   jenis,
@@ -5239,7 +5155,7 @@ notify pgrst, 'reload schema';`;
                   createdAt: getTodayISO(),
                   pmPengampuList: pmListArr,
                   pmPengampu: pmListArr.join(', '),
-                  pmPrincipal: String(r.Principal_PM || r.pmPrincipal || autoPrinc).trim(),
+                  pmPrincipal: String(r.Principal_PM || r.pmPrincipal || '').trim(),
                   pmKeteranganProduk: String(r.Keterangan_Request_Produk || r.pmKeteranganProduk || r.Detail_Kebutuhan || '').trim(),
                   pmWaDate: normalizeExcelDate(r.Tanggal_WA_PM || r.pmWaDate, ''),
                   pmCatatanHasil: String(r.Laporan_Hasil_PM || r.pmCatatanHasil || '').trim(),
@@ -5420,7 +5336,7 @@ notify pgrst, 'reload schema';`;
         if (existing) {
           existing.label = label;
         } else {
-          cfg.pmCategories.push({ code, label, defaultPrincipal: '' });
+          cfg.pmCategories.push({ code, label });
         }
         e.target.reset();
         saveState();
