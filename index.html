@@ -470,7 +470,7 @@
                 </button>
                 <button type="button" id="btnManageMasterPm" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-purple-50 border border-purple-200 text-purple-700 hover:bg-purple-100 transition-colors">
                   <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                  <span>Kelola Principal &amp; Combo</span>
+                  <span>Kelola Master &amp; Combo</span>
                 </button>
                 <div class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5">
                   <button type="button" id="btnPmViewGrid" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-purple-700 shadow-xs inline-flex items-center gap-1">
@@ -504,16 +504,13 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="relative">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                <input id="pmSearchInput" type="text" placeholder="Cari kode, instansi, sales, produk..." class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                <input id="pmSearchInput" type="text" placeholder="Cari kode, instansi, sales, PM, produk..." class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500" />
               </div>
               <select id="pmFilterOfficer" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
                 <option value="">Semua PM Pengampu</option>
-              </select>
-              <select id="pmFilterPrincipal" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
-                <option value="">Semua Principal</option>
               </select>
               <select id="pmFilterStatus" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
                 <option value="">Semua Status PM</option>
@@ -534,7 +531,7 @@
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                     <th class="py-3 px-4">Kode &amp; Instansi</th>
                     <th class="py-3 px-4">Sales &amp; Tgl Request</th>
-                    <th class="py-3 px-4">PM Pengampu &amp; Principal</th>
+                    <th class="py-3 px-4">PM Pengampu</th>
                     <th class="py-3 px-4">Keterangan Request Produk</th>
                     <th class="py-3 px-4">Tgl WA ke PM</th>
                     <th class="py-3 px-4">Status &amp; Laporan PM</th>
@@ -737,7 +734,7 @@
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" id="btnGoMasterFromPmDb" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
                   <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                  <span>Atur Kategori &amp; Principal</span>
+                  <span>Atur Kategori PM</span>
                 </button>
                 <button type="button" id="btnAddPmFromDb" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-purple-600 hover:bg-purple-700 text-white transition-colors">
                   <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
@@ -787,7 +784,7 @@
           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-sm font-bold text-slate-900">Pengaturan Master Data &amp; Combo Box Aplikasi</h3>
-              <p class="text-xs text-slate-500">Tambah, ubah, atau hapus opsi dropdown pada form <strong>Database PM</strong>, <strong>Request PM</strong>, <strong>Request &amp; Penugasan</strong>, <strong>Peluang SIRUP</strong>, dan <strong>Laporan Visit</strong> tanpa mengedit HTML. Semua perubahan otomatis tersinkron ke seluruh sistem &amp; cloud.</p>
+              <p class="text-xs text-slate-500">Tambah, ubah, atau hapus opsi dropdown pada form <strong>Database PM</strong>, <strong>Request &amp; Penugasan</strong>, <strong>Peluang SIRUP</strong>, dan <strong>Laporan Visit</strong> tanpa mengedit HTML. Semua perubahan otomatis tersinkron ke seluruh sistem &amp; cloud.</p>
             </div>
             <button type="button" id="btnResetComboDefaults" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
@@ -795,7 +792,7 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
               <div>
                 <h4 class="text-sm font-bold text-slate-900">1. Kategori PM &amp; Kepanjangannya</h4>
@@ -803,55 +800,43 @@
               </div>
               <form id="formAddMasterPmCat" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
                 <input name="code" required maxlength="8" placeholder="Kode (mis. IPE)" class="sm:col-span-4 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 uppercase font-mono" />
-                <input name="label" required placeholder="Kepanjangan Kategori PM..." class="sm:col-span-6 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
-                <button type="submit" class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">+ Tambah</button>
+                <input name="label" required placeholder="Kepanjangan Kategori PM..." class="sm:col-span-5 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
+                <button type="submit" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">+ Tambah</button>
               </form>
               <div id="masterPmCatList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden max-h-64 overflow-y-auto"></div>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
               <div>
-                <h4 class="text-sm font-bold text-slate-900">2. Daftar Principal / Penerbit / Merek</h4>
-                <p class="text-[11px] text-slate-500">Muncul di <strong>Combo Box Principal</strong> pada form <strong>Request PM</strong>.</p>
-              </div>
-              <form id="formAddMasterPrincipal" class="flex gap-2">
-                <input name="name" required placeholder="Ketik nama Principal baru..." class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-300" />
-                <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">+ Tambah</button>
-              </form>
-              <div id="masterPrincipalList" class="flex flex-wrap gap-2 p-3 border border-slate-200 rounded-xl bg-slate-50/70 max-h-64 overflow-y-auto"></div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
-              <div>
-                <h4 class="text-sm font-bold text-slate-900">3. Kategori Kebutuhan &amp; Auto-Status Request</h4>
+                <h4 class="text-sm font-bold text-slate-900">2. Kategori Kebutuhan &amp; Auto-Status Request</h4>
                 <p class="text-[11px] text-slate-500">Menentukan opsi combo <strong>Kategori Kebutuhan</strong> serta status otomatis saat dipilih di form Request.</p>
               </div>
               <form id="formAddMasterReqCat" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <input name="name" required placeholder="Nama Kategori Kebutuhan..." class="sm:col-span-6 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
-                <select name="autoStatus" class="sm:col-span-4 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
+                <input name="name" required placeholder="Nama Kategori Kebutuhan..." class="sm:col-span-5 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
+                <select name="autoStatus" class="sm:col-span-4 px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
                   <option value="Request PM">Auto: Request PM</option>
                   <option value="Request NSM">Auto: Request NSM</option>
                   <option value="Penugasan Sales">Auto: Penugasan Sales</option>
                 </select>
-                <button type="submit" class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">+ Tambah</button>
+                <button type="submit" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">+ Tambah</button>
               </form>
               <div id="masterReqCatList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden max-h-64 overflow-y-auto"></div>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
               <div>
-                <h4 class="text-sm font-bold text-slate-900">4. Combo SIRUP &amp; Hasil Kunjungan Sales</h4>
+                <h4 class="text-sm font-bold text-slate-900">3. Combo SIRUP &amp; Hasil Kunjungan Sales</h4>
                 <p class="text-[11px] text-slate-500">Kelola opsi dropdown untuk <strong>Metode Pemilihan</strong>, <strong>Sumber Dana</strong>, <strong>Jenis Pengadaan</strong>, dan <strong>Hasil Visit</strong>.</p>
               </div>
               <form id="formAddMasterSimpleOption" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <select name="group" class="sm:col-span-5 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
+                <select name="group" class="sm:col-span-5 px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
                   <option value="sirupMethods">Metode Pemilihan SIRUP</option>
                   <option value="sirupFunds">Sumber Dana SIRUP</option>
                   <option value="sirupTypes">Jenis Pengadaan SIRUP</option>
                   <option value="visitResults">Hasil Kunjungan Sales</option>
                 </select>
-                <input name="value" required placeholder="Nama opsi baru..." class="sm:col-span-5 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
-                <button type="submit" class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">+ Tambah</button>
+                <input name="value" required placeholder="Nama opsi baru..." class="sm:col-span-4 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
+                <button type="submit" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">+ Tambah</button>
               </form>
               <div id="masterSimpleOptionsContainer" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
             </div>
@@ -972,19 +957,6 @@
         { code: 'SMK', label: 'Sarana Menengah Kejuruan' },
         { code: 'MJC', label: 'Media Jaringan & Cetak' }
       ],
-      principals: [
-        'Penerbit Intan Pariwara',
-        'Penerbit Erlangga',
-        'Yudhistira Ghalia Indonesia',
-        'Quadra Inti Solusi',
-        'Masmedia Buana Pustaka',
-        'Epson Indonesia',
-        'Acer Indonesia',
-        'Asus Indonesia',
-        'Lenovo Indonesia',
-        'HP Indonesia',
-        'Zyrexindo Mandiri Buana'
-      ],
       requestCategories: [
         { name: 'Penawaran/RAB', autoStatus: 'Request PM' },
         { name: 'Link Produk', autoStatus: 'Request PM' },
@@ -1028,10 +1000,6 @@
 
     function getPmCategoryCodes() {
       return (getComboCfg().pmCategories || []).map(c => c.code.toUpperCase());
-    }
-
-    function getPrincipalsList() {
-      return [...(getComboCfg().principals || [])];
     }
 
     function getRequestCategoryConfigs() {
@@ -1359,12 +1327,11 @@
           createdAt: '2026-11-18',
           pmPengampu: '[PM-IPE-01] Rizky Pratama',
           pmPengampuList: ['[PM-IPE-01] Rizky Pratama'],
-          pmPrincipal: 'Penerbit Intan Pariwara',
           pmKeteranganProduk: 'Paket Buku Kurikulum Merdeka SD/SMP Katalog V6',
           pmWaDate: '2026-11-24',
           pmCatatanHasil: 'Menunggu finalisasi harga dari PM.',
           pmHistory: [
-            { tanggal: '2026-11-24', status: 'Request PM', pm: '[PM-IPE-01] Rizky Pratama', principal: 'Penerbit Intan Pariwara', catatan: 'Diteruskan ke PM via WA.' }
+            { tanggal: '2026-11-24', status: 'Request PM', pm: '[PM-IPE-01] Rizky Pratama', catatan: 'Diteruskan ke PM via WA.' }
           ]
         },
         {
@@ -1383,12 +1350,11 @@
           createdAt: '2026-11-20',
           pmPengampu: '[PM-PPL-01] Nadia Safitri',
           pmPengampuList: ['[PM-PPL-01] Nadia Safitri'],
-          pmPrincipal: 'Penerbit Erlangga',
           pmKeteranganProduk: '15 Judul Buku Literasi Numerasi SD',
           pmWaDate: '2026-11-21',
           pmCatatanHasil: 'Link 12 judul sudah aktif, 3 judul proses kurasi.',
           pmHistory: [
-            { tanggal: '2026-11-21', status: 'Diproses PM', pm: '[PM-PPL-01] Nadia Safitri', principal: 'Penerbit Erlangga', catatan: 'Link 12 judul sudah aktif, 3 judul proses kurasi.' }
+            { tanggal: '2026-11-21', status: 'Diproses PM', pm: '[PM-PPL-01] Nadia Safitri', catatan: 'Link 12 judul sudah aktif, 3 judul proses kurasi.' }
           ]
         },
         {
@@ -1407,7 +1373,6 @@
           createdAt: '2026-11-21',
           pmPengampu: '',
           pmPengampuList: [],
-          pmPrincipal: '',
           pmKeteranganProduk: '',
           pmWaDate: '',
           pmCatatanHasil: '',
@@ -1441,9 +1406,6 @@
                 label: String(c.label || c.code || '').trim()
               })).filter(c => c.code)
             : JSON.parse(JSON.stringify(DEFAULT_COMBO_CONFIG.pmCategories)),
-          principals: Array.isArray(rawCfg.principals) && rawCfg.principals.length
-            ? rawCfg.principals.map(x => String(x || '').trim()).filter(Boolean)
-            : [...DEFAULT_COMBO_CONFIG.principals],
           requestCategories: Array.isArray(rawCfg.requestCategories) && rawCfg.requestCategories.length
             ? rawCfg.requestCategories.map(c => ({
                 name: String(c.name || '').trim(),
@@ -1518,7 +1480,6 @@
           const kategori = normalizeKategoriKebutuhan(r.kategori);
           const status = normalizeUnifiedStatus(r.status, kategori, jenis);
           const pmPengampuList = normalizePmPengampuArray(r.pmPengampuList, r.pmPengampu);
-          const pmPrincipal = String(r.pmPrincipal || '').trim();
           return {
             id: String(r.id || '').trim() || ('REQ-' + Math.floor(100 + Math.random() * 900)),
             jenis,
@@ -1535,7 +1496,6 @@
             createdAt: normalizeExcelDate(r.createdAt, getTodayISO()),
             pmPengampuList,
             pmPengampu: pmPengampuList.join(', '),
-            pmPrincipal,
             pmKeteranganProduk: String(r.pmKeteranganProduk || r.detail || '').trim(),
             pmWaDate: normalizeExcelDate(r.pmWaDate, ''),
             pmCatatanHasil: String(r.pmCatatanHasil || '').trim(),
@@ -2173,11 +2133,11 @@ notify pgrst, 'reload schema';`;
         dashboard: ['Monitoring NSM Propose', 'Pantau peluang SIRUP, Request Sales, Request PM, Program Penugasan Pusat & Follow-Up WA.'],
         sirup: ['Peluang Seluruh Pengadaan (SIRUP.INAPROC.ID)', 'Analisa paket RUP instansi pemerintah & buka detail paket resmi di sirup.inaproc.id.'],
         requests: ['Request Sales & Program Penugasan Pusat', 'Catat & kelola kebutuhan sales maupun penugasan visit pusat dalam tampilan Grid & Table List.'],
-        pmreq: ['Request PM (Penawaran/RAB & Link Produk)', 'Kelola tindak lanjut Request PM, pilih multi-PM pengampu, auto-fill Principal, tanggal WA ke PM, serta laporan hasil PM.'],
+        pmreq: ['Request PM (Penawaran/RAB & Link Produk)', 'Kelola tindak lanjut Request PM, pilih multi-PM pengampu, tanggal WA ke PM, serta laporan hasil PM.'],
         followup: ['Follow-Up WA Mingguan Sales', 'Otomatis menarik daftar sales yang memiliki submit Request Sales atau Program Penugasan Pusat.'],
         salesdb: ['Database Tim Sales (SP, SR, MP, AM, BM, RKN)', 'Kelola master data sales dengan Auto-Generate ID Sales terintegrasi ke seluruh form & Excel.'],
         pmdb: ['Database PM (Product Manager)', 'Kelola master data PM dengan Auto-Generate ID PM berdasarkan kategori PM & nomor WhatsApp.'],
-        mastercombo: ['Master Data & Pengaturan Combo Box', 'Kelola seluruh pilihan dropdown (Kategori PM, Principal, Kategori Kebutuhan, SIRUP & Hasil Visit) langsung dari UI.'],
+        mastercombo: ['Master Data & Pengaturan Combo Box', 'Kelola seluruh pilihan dropdown (Kategori PM, Kategori Kebutuhan, SIRUP & Hasil Visit) langsung dari UI.'],
         reports: ['Laporan Hasil Kunjungan & Riwayat Database', 'Arsip terstruktur seluruh laporan kunjungan atas Program Penugasan Pusat dan Request Sales.']
       };
       const tInfo = titles[tab] || titles.dashboard;
@@ -2403,7 +2363,7 @@ notify pgrst, 'reload schema';`;
         {
           tag: 'Antrean Request PM',
           title: `${pmPendingCount} Request Penawaran/RAB & Link Produk`,
-          desc: 'Pantau pengampu PM, Principal, tanggal WA ke PM, serta laporan hasil berhasil/gagal.',
+          desc: 'Pantau pengampu PM, tanggal WA ke PM, serta laporan hasil berhasil/gagal.',
           actionLabel: 'Buka Request PM',
           onClick: () => switchTab('pmreq')
         },
@@ -2787,7 +2747,7 @@ notify pgrst, 'reload schema';`;
           const searchableText = [
             r.id, r.jenis, r.instansi, r.bendera, r.kategori, r.detail, r.prioritas, r.status,
             r.deadline, r.sirupId, sirupObj ? `${sirupObj.namaPaket} ${sirupObj.klpd} ${sirupObj.satker}` : '',
-            getItemPmPengampuDisplay(r), r.pmPrincipal, r.pmKeteranganProduk, r.pmCatatanHasil,
+            getItemPmPengampuDisplay(r), r.pmKeteranganProduk, r.pmCatatanHasil,
             sls ? `${sls.id} ${sls.nama} ${sls.area} ${sls.jabatan}` : ''
           ].join(' ').toLowerCase();
           const terms = qSearch.split(/\s+/).filter(Boolean);
@@ -2917,7 +2877,7 @@ notify pgrst, 'reload schema';`;
               <p class="font-bold text-slate-900 leading-snug">${escapeHtml(r.kategori)}</p>
               <p class="text-indigo-600 font-medium leading-snug mt-0.5">${escapeHtml(r.instansi)}</p>
               <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2 leading-snug">${escapeHtml(r.detail)}</p>
-              ${isPmRequestItem(r) ? `<p class="text-[10px] text-purple-700 font-semibold mt-0.5 leading-snug">PM: ${escapeHtml(getItemPmPengampuDisplay(r) || 'Belum dipilih')} ${r.pmPrincipal ? '• ' + escapeHtml(r.pmPrincipal) : ''}</p>` : ''}
+              ${isPmRequestItem(r) ? `<p class="text-[10px] text-purple-700 font-semibold mt-0.5 leading-snug">PM: ${escapeHtml(getItemPmPengampuDisplay(r) || 'Belum dipilih')}</p>` : ''}
             </td>
             <td class="py-3 px-3 break-words">
               <p class="font-semibold text-purple-700 leading-snug">${escapeHtml(r.bendera || '-')}</p>
@@ -2975,9 +2935,8 @@ notify pgrst, 'reload schema';`;
       const pmListSelected = getItemPmPengampuList(item);
       const pmTargetObj = specificPmObj || (pmListSelected.length ? findPmByNameOrLabel(pmListSelected[0]) : null);
       const pmTargetName = pmTargetObj ? `${pmTargetObj.nama} (${pmTargetObj.id})` : (pmListSelected.join(', ') || 'Tim PM');
-      const principalTxt = item.pmPrincipal || '-';
       const produkTxt = item.pmKeteranganProduk || item.detail || '-';
-      const msg = `Halo *${pmTargetName}*, ada *Request PM* baru dari tim sales:\n\n• Kode: *${item.id}*\n• Kategori: *${item.kategori}*\n• Instansi / KLPD: *${item.instansi}*\n• Bendera: *${item.bendera || '-'}*\n• Estimasi Pagu: *${formatRupiahFull(item.pagu)}*\n• Sales Pengaju: *${sales ? `[${sales.id}] ${sales.nama}` : '-'}*\n• Principal: *${principalTxt}*\n• Keterangan Request Produk: ${produkTxt}\n• Tanggal Request: *${normalizeExcelDate(item.deadline, '-')}*\n\nMohon bantuannya untuk tindak lanjut penawaran/RAB atau link produk e-Katalog. Terima kasih!`;
+      const msg = `Halo *${pmTargetName}*, ada *Request PM* baru dari tim sales:\n\n• Kode: *${item.id}*\n• Kategori: *${item.kategori}*\n• Instansi / KLPD: *${item.instansi}*\n• Bendera: *${item.bendera || '-'}*\n• Estimasi Pagu: *${formatRupiahFull(item.pagu)}*\n• Sales Pengaju: *${sales ? `[${sales.id}] ${sales.nama}` : '-'}*\n• Keterangan Request Produk: ${produkTxt}\n• Tanggal Request: *${normalizeExcelDate(item.deadline, '-')}*\n\nMohon bantuannya untuk tindak lanjut penawaran/RAB atau link produk e-Katalog. Terima kasih!`;
 
       item.pmWaDate = getTodayISO();
       if (item.status === 'Request PM') item.status = 'Diproses PM';
@@ -2986,7 +2945,6 @@ notify pgrst, 'reload schema';`;
         tanggal: item.pmWaDate,
         status: item.status,
         pm: pmTargetObj ? formatPmLabel(pmTargetObj) : (pmListSelected.join(', ') || '-'),
-        principal: principalTxt,
         catatan: `Kirim WA koordinasi ke ${pmTargetName}`
       });
       saveState();
@@ -3006,13 +2964,6 @@ notify pgrst, 'reload schema';`;
       const pmDbList = getPmList();
       const selectedPmSet = new Set(getItemPmPengampuList(item).map(x => x.toLowerCase()));
       const selectedPmItems = getItemPmPengampuList(item);
-      const initialPrincipals = item.pmPrincipal || '';
-      const principalOpts = ['<option value="">-- Pilih Principal --</option>']
-        .concat(getPrincipalsList().map(p => `<option value="${escapeHtml(p)}" ${initialPrincipals === p ? 'selected' : ''}>${escapeHtml(p)}</option>`))
-        .concat(initialPrincipals && !getPrincipalsList().includes(initialPrincipals)
-          ? [`<option value="${escapeHtml(initialPrincipals)}" selected>${escapeHtml(initialPrincipals)}</option>`]
-          : [])
-        .join('');
 
       const pmCheckboxListHtml = pmDbList.map(p => {
         const lbl = formatPmLabel(p);
@@ -3051,11 +3002,6 @@ notify pgrst, 'reload schema';`;
             <div id="pmMultiCheckboxList" class="max-h-40 overflow-y-auto space-y-1.5 p-1.5 rounded-xl border border-slate-200 bg-slate-50/70">
               ${pmCheckboxListHtml || '<p class="text-[11px] text-slate-400 p-2">Belum ada data di Database PM.</p>'}
             </div>
-          </div>
-
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Combo Box Principal</label>
-            <select id="pmPrincipalSelect" name="pmPrincipal" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${principalOpts}</select>
           </div>
 
           <div>
@@ -3155,7 +3101,6 @@ notify pgrst, 'reload schema';`;
         const chosenPms = fd.getAll('pmPengampuMulti').map(v => String(v).trim()).filter(Boolean);
         item.pmPengampuList = chosenPms;
         item.pmPengampu = chosenPms.join(', ');
-        item.pmPrincipal = (fd.get('pmPrincipal') || '').trim();
         item.pmKeteranganProduk = fd.get('pmKeteranganProduk').trim();
         item.pmWaDate = fd.get('pmWaDate') || '';
         item.status = fd.get('status');
@@ -3166,7 +3111,6 @@ notify pgrst, 'reload schema';`;
           tanggal: getTodayISO(),
           status: item.status,
           pm: item.pmPengampu || '-',
-          principal: item.pmPrincipal || '-',
           catatan: item.pmCatatanHasil || `Update status menjadi ${item.status}`
         });
 
@@ -3200,25 +3144,18 @@ notify pgrst, 'reload schema';`;
         + extraPmNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
       offSel.value = curOff;
 
-      const prSel = document.getElementById('pmFilterPrincipal');
-      const curPr = prSel.value;
-      prSel.innerHTML = '<option value="">Semua Principal</option>' + getPrincipalsList().map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
-      prSel.value = curPr;
-
       const q = (document.getElementById('pmSearchInput').value || '').trim().toLowerCase();
       const fOff = offSel.value;
-      const fPr = prSel.value;
       const fSt = document.getElementById('pmFilterStatus').value;
 
       const filtered = allPmItems.filter(r => {
         const sales = state.sales.find(s => s.id === r.salesId);
         const itemPms = getItemPmPengampuList(r);
         const matchOff = !fOff || itemPms.some(p => p.toLowerCase() === fOff.toLowerCase());
-        const matchPr = !fPr || String(r.pmPrincipal || '').toLowerCase().includes(fPr.toLowerCase());
         const matchSt = !fSt || r.status === fSt;
-        const hay = [r.id, r.instansi, r.bendera, r.kategori, r.detail, itemPms.join(' '), r.pmPrincipal, r.pmKeteranganProduk, r.pmCatatanHasil, sales ? `${sales.id} ${sales.nama}` : ''].join(' ').toLowerCase();
+        const hay = [r.id, r.instansi, r.bendera, r.kategori, r.detail, itemPms.join(' '), r.pmKeteranganProduk, r.pmCatatanHasil, sales ? `${sales.id} ${sales.nama}` : ''].join(' ').toLowerCase();
         const matchQ = !q || q.split(/\s+/).every(t => hay.includes(t));
-        return matchOff && matchPr && matchSt && matchQ;
+        return matchOff && matchSt && matchQ;
       });
 
       const grid = document.getElementById('pmGrid');
@@ -3274,16 +3211,12 @@ notify pgrst, 'reload schema';`;
               <h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.instansi)}</h4>
               <p class="text-[11px] text-slate-500 mt-0.5">Sales: <strong class="text-slate-800">${escapeHtml(sales ? `[${sales.id}] ${sales.nama}` : '-')}</strong> • Tgl Request: <strong>${escapeHtml(normalizeExcelDate(r.deadline, '-'))}</strong></p>
 
-              <div class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+              <div class="mt-2.5 space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
                 <div>
                   <span class="text-[10px] uppercase text-slate-400 font-semibold block">PM Pengampu (${itemPms.length}):</span>
                   <div class="flex flex-wrap gap-1 mt-0.5">${pmBadgesHtml}</div>
                 </div>
-                <div>
-                  <span class="text-[10px] uppercase text-slate-400 font-semibold block">Principal:</span>
-                  <span class="font-bold text-indigo-700">${escapeHtml(r.pmPrincipal || 'Belum dipilih')}</span>
-                </div>
-                <div class="sm:col-span-2 border-t border-slate-200/80 pt-1.5">
+                <div class="border-t border-slate-200/80 pt-1.5">
                   <span class="text-[10px] uppercase text-slate-400 font-semibold block">Keterangan Request Produk:</span>
                   <span class="text-slate-700">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</span>
                 </div>
@@ -3343,7 +3276,6 @@ notify pgrst, 'reload schema';`;
             </td>
             <td class="py-3 px-4">
               <p class="font-bold text-slate-900">${escapeHtml(itemPms.join(', ') || 'Belum dipilih')}</p>
-              <p class="text-[11px] text-indigo-700 font-semibold mt-0.5">${escapeHtml(r.pmPrincipal || '-')}</p>
             </td>
             <td class="py-3 px-4 max-w-xs">
               <p class="text-slate-700 line-clamp-2">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</p>
@@ -3507,7 +3439,6 @@ notify pgrst, 'reload schema';`;
           createdAt: getTodayISO(),
           pmPengampu: '',
           pmPengampuList: [],
-          pmPrincipal: '',
           pmKeteranganProduk: fd.get('detail').trim(),
           pmWaDate: '',
           pmCatatanHasil: '',
@@ -4588,21 +4519,7 @@ notify pgrst, 'reload schema';`;
 
       const princListEl = document.getElementById('masterPrincipalList');
       if (princListEl) {
-        princListEl.innerHTML = (cfg.principals || []).map((p, idx) => `
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-800 shadow-2xs">
-            <span>${escapeHtml(p)}</span>
-            <button type="button" data-del-princ="${idx}" class="text-slate-400 hover:text-rose-600 font-bold">&times;</button>
-          </span>
-        `).join('') || '<span class="text-xs text-slate-400">Belum ada Principal terdaftar.</span>';
-
-        princListEl.querySelectorAll('[data-del-princ]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            cfg.principals.splice(Number(btn.dataset.delPrinc), 1);
-            saveState();
-            renderAll();
-            showToast('Principal dihapus.', 'info');
-          });
-        });
+        princListEl.innerHTML = '';
       }
 
       const reqCatListEl = document.getElementById('masterReqCatList');
@@ -4898,7 +4815,6 @@ notify pgrst, 'reload schema';`;
           Status: r.status,
           Kode_RUP: r.sirupId || '',
           PM_Pengampu: getItemPmPengampuDisplay(r),
-          Principal_PM: r.pmPrincipal || '',
           Keterangan_Request_Produk: r.pmKeteranganProduk || '',
           Tanggal_WA_PM: normalizeExcelDate(r.pmWaDate, ''),
           Laporan_Hasil_PM: r.pmCatatanHasil || ''
@@ -4971,7 +4887,6 @@ notify pgrst, 'reload schema';`;
         Status: 'Request PM',
         Kode_RUP: 'RUP-55011223',
         PM_Pengampu: '[PM-IPE-01] Rizky Pratama',
-        Principal_PM: 'Penerbit Intan Pariwara',
         Keterangan_Request_Produk: 'Paket Buku SD/SMP Kurikulum Merdeka',
         Tanggal_WA_PM: '2026-11-25',
         Laporan_Hasil_PM: ''
@@ -5155,7 +5070,6 @@ notify pgrst, 'reload schema';`;
                   createdAt: getTodayISO(),
                   pmPengampuList: pmListArr,
                   pmPengampu: pmListArr.join(', '),
-                  pmPrincipal: String(r.Principal_PM || r.pmPrincipal || '').trim(),
                   pmKeteranganProduk: String(r.Keterangan_Request_Produk || r.pmKeteranganProduk || r.Detail_Kebutuhan || '').trim(),
                   pmWaDate: normalizeExcelDate(r.Tanggal_WA_PM || r.pmWaDate, ''),
                   pmCatatanHasil: String(r.Laporan_Hasil_PM || r.pmCatatanHasil || '').trim(),
@@ -5304,7 +5218,7 @@ notify pgrst, 'reload schema';`;
         if (window.lucide) lucide.createIcons();
       });
 
-      ['pmFilterOfficer', 'pmFilterPrincipal', 'pmFilterStatus'].forEach(id => {
+      ['pmFilterOfficer', 'pmFilterStatus'].forEach(id => {
         document.getElementById(id).addEventListener('change', renderPmRequests);
       });
       document.getElementById('pmSearchInput').addEventListener('input', renderPmRequests);
@@ -5342,21 +5256,6 @@ notify pgrst, 'reload schema';`;
         saveState();
         renderAll();
         showToast(`Kategori PM "${code}" tersimpan & tersinkron.`, 'success');
-      });
-
-      document.getElementById('formAddMasterPrincipal').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const name = String(fd.get('name') || '').trim();
-        if (!name) return;
-        const cfg = getComboCfg();
-        if (!cfg.principals.some(p => p.toLowerCase() === name.toLowerCase())) {
-          cfg.principals.push(name);
-        }
-        e.target.reset();
-        saveState();
-        renderAll();
-        showToast(`Principal "${name}" ditambahkan ke combo.`, 'success');
       });
 
       document.getElementById('formAddMasterReqCat').addEventListener('submit', (e) => {
