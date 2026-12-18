@@ -1480,6 +1480,15 @@
           const kategori = normalizeKategoriKebutuhan(r.kategori);
           const status = normalizeUnifiedStatus(r.status, kategori, jenis);
           const pmPengampuList = normalizePmPengampuArray(r.pmPengampuList, r.pmPengampu);
+          const createdAt = normalizeExcelDate(r.createdAt, getTodayISO());
+          const rawStatusHistory = Array.isArray(r.statusHistory) ? r.statusHistory : [];
+          const normalizedStatusHistory = rawStatusHistory.length
+            ? rawStatusHistory.map(sh => ({
+                tanggal: normalizeExcelDate(sh.tanggal, createdAt),
+                label: String(sh.label || 'Update Status Kebutuhan').trim(),
+                status: String(sh.status || status).trim()
+              }))
+            : [{ tanggal: createdAt, label: 'Update Status Kebutuhan', status }];
           return {
             id: String(r.id || '').trim() || ('REQ-' + Math.floor(100 + Math.random() * 900)),
             jenis,
@@ -1493,7 +1502,8 @@
             deadline: normalizeExcelDate(r.deadline, getTodayISO()),
             status,
             sirupId: String(r.sirupId || '').trim(),
-            createdAt: normalizeExcelDate(r.createdAt, getTodayISO()),
+            createdAt,
+            statusHistory: normalizedStatusHistory,
             pmPengampuList,
             pmPengampu: pmPengampuList.join(', '),
             pmKeteranganProduk: String(r.pmKeteranganProduk || r.detail || '').trim(),
@@ -2722,6 +2732,16 @@ notify pgrst, 'reload schema';`;
       return map[status] || 'bg-slate-100 text-slate-600 border-slate-200';
     }
 
+    function recordRequestStatusHistory(reqItem, newStatus, label = 'Update Status Kebutuhan') {
+      if (!reqItem) return;
+      if (!Array.isArray(reqItem.statusHistory)) reqItem.statusHistory = [];
+      const tgl = getTodayISO();
+      const last = reqItem.statusHistory[reqItem.statusHistory.length - 1];
+      if (!last || last.status !== newStatus || last.tanggal !== tgl) {
+        reqItem.statusHistory.push({ tanggal: tgl, label, status: newStatus });
+      }
+    }
+
     function renderRequests() {
       const legendEl = document.getElementById('reqAutoStatusLegend');
       if (legendEl) {
@@ -2842,6 +2862,7 @@ notify pgrst, 'reload schema';`;
           `;
           card.querySelector('select').addEventListener('change', (e) => {
             r.status = e.target.value;
+            recordRequestStatusHistory(r, r.status);
             saveState();
             renderAll();
             showToast(`Status ${r.id} diubah menjadi "${r.status}".`, 'success');
@@ -2911,6 +2932,7 @@ notify pgrst, 'reload schema';`;
           `;
           tr.querySelector('select').addEventListener('change', (e) => {
             r.status = e.target.value;
+            recordRequestStatusHistory(r, r.status);
             saveState();
             renderAll();
             showToast(`Status ${r.id} diubah menjadi "${r.status}".`, 'success');
@@ -3104,6 +3126,7 @@ notify pgrst, 'reload schema';`;
         item.pmKeteranganProduk = fd.get('pmKeteranganProduk').trim();
         item.pmWaDate = fd.get('pmWaDate') || '';
         item.status = fd.get('status');
+        recordRequestStatusHistory(item, item.status, 'Update Status Kebutuhan');
         item.pmCatatanHasil = fd.get('pmCatatanHasil').trim();
 
         if (!Array.isArray(item.pmHistory)) item.pmHistory = [];
@@ -3423,6 +3446,7 @@ notify pgrst, 'reload schema';`;
         const jenis = normalizeJenisRequest(fd.get('jenis'));
         const kategori = normalizeKategoriKebutuhan(fd.get('kategori'));
         const prefix = jenis === 'Program Penugasan Pusat' ? 'PRG-' : 'REQ-';
+        const initialStatus = fd.get('status') || getAutoStatusByKategori(kategori, jenis);
         const newReq = {
           id: prefix + Math.floor(100 + Math.random() * 900),
           jenis,
@@ -3434,9 +3458,10 @@ notify pgrst, 'reload schema';`;
           detail: fd.get('detail').trim(),
           prioritas: fd.get('prioritas'),
           deadline: fd.get('deadline'),
-          status: fd.get('status') || getAutoStatusByKategori(kategori, jenis),
+          status: initialStatus,
           sirupId: fd.get('sirupId'),
           createdAt: getTodayISO(),
+          statusHistory: [{ tanggal: getTodayISO(), label: 'Update Status Kebutuhan', status: initialStatus }],
           pmPengampu: '',
           pmPengampuList: [],
           pmKeteranganProduk: fd.get('detail').trim(),
@@ -3556,7 +3581,11 @@ notify pgrst, 'reload schema';`;
         reqItem.instansi = fd.get('instansi').trim();
         reqItem.kategori = normalizeKategoriKebutuhan(fd.get('kategori'));
         reqItem.prioritas = fd.get('prioritas');
-        reqItem.status = fd.get('status');
+        const nextStatus = fd.get('status');
+        if (nextStatus !== reqItem.status) {
+          reqItem.status = nextStatus;
+          recordRequestStatusHistory(reqItem, nextStatus);
+        }
         reqItem.deadline = fd.get('deadline');
         reqItem.detail = fd.get('detail').trim();
         if (!reqItem.pmKeteranganProduk) reqItem.pmKeteranganProduk = reqItem.detail;
@@ -4670,6 +4699,53 @@ notify pgrst, 'reload schema';`;
       };
 
       filtered.forEach(rep => {
+        const linkedReq = (rep.refId && rep.refId !== '-')
+          ? state.requests.find(r => r.id === rep.refId)
+          : null;
+
+        // Susun kronologi runtut: Permintaan -> Update Status -> Riwayat Hasil Kunjungan
+        const timelineLines = [];
+        if (linkedReq) {
+          timelineLines.push(`
+            <div class="text-slate-700">
+              <span class="font-semibold text-slate-900">Kategori Kebutuhan:</span> ${escapeHtml(linkedReq.kategori)}
+              <span class="text-slate-500">(${escapeHtml(linkedReq.createdAt || linkedReq.deadline || '-')})</span>
+            </div>
+          `);
+          const stHist = Array.isArray(linkedReq.statusHistory) && linkedReq.statusHistory.length
+            ? linkedReq.statusHistory
+            : [{ tanggal: linkedReq.createdAt || '-', label: 'Update Status Kebutuhan', status: linkedReq.status }];
+          stHist.forEach(sh => {
+            timelineLines.push(`
+              <div class="text-slate-700">
+                <span class="font-semibold text-slate-900">${escapeHtml(sh.label || 'Update Status Kebutuhan')}:</span> ${escapeHtml(sh.status)}
+                <span class="text-slate-500">(${escapeHtml(sh.tanggal || '-')})</span>
+              </div>
+            `);
+          });
+        } else {
+          timelineLines.push(`
+            <div class="text-slate-700">
+              <span class="font-semibold text-slate-900">Kategori Kebutuhan:</span> ${escapeHtml(rep.judulProgram)}
+              <span class="text-slate-500">(${escapeHtml(rep.tanggal || '-')})</span>
+            </div>
+          `);
+        }
+
+        const relatedVisits = getAllVisitReports()
+          .filter(v => (rep.refId && rep.refId !== '-' ? v.refId === rep.refId : v.id === rep.id))
+          .sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+
+        relatedVisits.forEach(v => {
+          const isCurrent = v.id === rep.id;
+          timelineLines.push(`
+            <div class="${isCurrent ? 'font-medium text-slate-900 bg-indigo-50/70 px-2 py-1 rounded-md border border-indigo-100' : 'text-slate-700'}">
+              <span class="font-semibold text-indigo-800">Ringkasan Hasil Kunjungan &amp; Tindak Lanjut:</span> ${escapeHtml(v.hasil)}${v.ringkasan && v.ringkasan !== '-' ? ' — ' + escapeHtml(v.ringkasan) : ''}
+              <span class="text-slate-500">(${escapeHtml(v.tanggal || '-')})</span>
+            </div>
+          `);
+        });
+
         const row = document.createElement('div');
         row.className = 'p-4 sm:p-5 hover:bg-slate-50/70 transition-colors space-y-2.5';
         row.innerHTML = `
@@ -4688,8 +4764,8 @@ notify pgrst, 'reload schema';`;
               <p class="text-[11px] text-indigo-600 font-medium mt-0.5">${escapeHtml(rep.judulProgram)}</p>
               <p class="text-[11px] text-slate-500 mt-1">Sales: <strong class="text-slate-800">[${escapeHtml(rep.salesId)}] ${escapeHtml(rep.salesNama)}</strong> (${escapeHtml(rep.salesArea)})</p>
             </div>
-            <div class="md:col-span-8 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
-              <span class="font-semibold text-slate-900">Ringkasan Hasil Kunjungan &amp; Tindak Lanjut:</span> ${escapeHtml(rep.ringkasan)}
+            <div class="md:col-span-8 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5 leading-relaxed">
+              ${timelineLines.join('')}
             </div>
           </div>
         `;
