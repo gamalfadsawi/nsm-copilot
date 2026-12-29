@@ -265,26 +265,34 @@
 
         <!-- VIEW 3: REQUEST & PENUGASAN (REQUEST NSM) -->
         <section id="view-requests" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">Request &amp; Penugasan (Request NSM)</h3>
                 <p class="text-xs text-slate-500">Menampilkan data aktif selain <strong>Request PM</strong>, <strong>Selesai</strong>, dan <strong>Batal</strong>.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <select id="reqFilterJenis" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white font-semibold">
-                  <option value="">Semua Jenis</option>
-                  <option value="Request Sales">Request Sales</option>
-                  <option value="Program Penugasan Pusat">Program Penugasan Pusat</option>
-                </select>
-                <input id="reqSearchInput" type="text" placeholder="Cari instansi, bendera, sales..." class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white w-56" />
-                <select id="reqFilterStatus" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white"><option value="">Semua Status Aktif NSM</option></select>
                 <div class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5">
                   <button type="button" id="btnReqViewGrid" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-xs">Grid</button>
                   <button type="button" id="btnReqViewTable" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600">Table</button>
                 </div>
                 <button type="button" id="btnAddRequest" class="px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white">+ Tambah Request</button>
               </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3"><p class="text-[11px] font-medium text-indigo-700">Total Request NSM</p><p id="kpiNsmTotal" class="text-xl font-bold text-indigo-950 mt-0.5 tabular-nums">0</p></div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3"><p class="text-[11px] font-medium text-amber-700">Menunggu / Diproses</p><p id="kpiNsmProgress" class="text-xl font-bold text-amber-950 mt-0.5 tabular-nums">0</p></div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><p class="text-[11px] font-medium text-emerald-700">Selesai</p><p id="kpiNsmSuccess" class="text-xl font-bold text-emerald-950 mt-0.5 tabular-nums">0</p></div>
+              <div class="bg-rose-50 border border-rose-200 rounded-xl p-3"><p class="text-[11px] font-medium text-rose-700">Batal</p><p id="kpiNsmFailed" class="text-xl font-bold text-rose-950 mt-0.5 tabular-nums">0</p></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="reqSearchInput" type="text" placeholder="Cari instansi, bendera, sales..." class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
+              <select id="reqFilterJenis" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white font-semibold">
+                <option value="">Semua Jenis</option>
+                <option value="Request Sales">Request Sales</option>
+                <option value="Program Penugasan Pusat">Program Penugasan Pusat</option>
+              </select>
+              <select id="reqFilterStatus" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white"><option value="">Semua Status Aktif NSM</option></select>
             </div>
             <div id="reqAutoStatusLegend" class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></div>
           </div>
@@ -673,10 +681,22 @@
     }
 
     function loadState() {
-      try { const saved = parseAndNormalizeState(localStorage.getItem(STORAGE_KEY)); if (saved) return saved; } catch (e) {}
+      try {
+        if (typeof localStorage !== 'undefined') {
+          const saved = parseAndNormalizeState(localStorage.getItem(STORAGE_KEY));
+          if (saved) return saved;
+        }
+      } catch (e) {}
       return parseAndNormalizeState(DEFAULT_DATA);
     }
-    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function saveState() {
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+      } catch (e) {}
+    }
 
     state = loadState();
     selectedSalesId = state.sales[0]?.id || null;
@@ -863,6 +883,13 @@
     }
 
     function renderRequests() {
+      const allNsm = state.requests.filter(r => !isPmRequestItem(r));
+      const setKpi = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setKpi('kpiNsmTotal', allNsm.length);
+      setKpi('kpiNsmProgress', allNsm.filter(r => !['selesai', 'batal'].includes(String(r.status || '').toLowerCase())).length);
+      setKpi('kpiNsmSuccess', allNsm.filter(r => String(r.status || '').toLowerCase() === 'selesai').length);
+      setKpi('kpiNsmFailed', allNsm.filter(r => String(r.status || '').toLowerCase() === 'batal').length);
+
       const sel = document.getElementById('reqFilterStatus');
       if (sel) { const cur = sel.value; sel.innerHTML = '<option value="">Semua Status Aktif NSM</option>' + getRequestStatuses().map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join(''); sel.value = cur; }
       const leg = document.getElementById('reqAutoStatusLegend');
@@ -871,9 +898,9 @@
       const fJenis = document.getElementById('reqFilterJenis')?.value || '';
       const q = (document.getElementById('reqSearchInput')?.value || '').trim().toLowerCase();
       const fStatus = document.getElementById('reqFilterStatus')?.value || '';
-      const filtered = state.requests.filter(r => {
+      const filtered = allNsm.filter(r => {
         const stLow = String(r.status || '').toLowerCase();
-        if (!fStatus && (stLow === 'selesai' || stLow === 'batal' || isPmRequestItem(r))) return false;
+        if (!fStatus && (stLow === 'selesai' || stLow === 'batal')) return false;
         const sls = state.sales.find(s => s.id === r.salesId);
         const hay = [r.id, r.jenis, r.instansi, r.bendera, r.kategori, r.detail, sls ? `${sls.id} ${sls.nama}` : ''].join(' ').toLowerCase();
         return (!fJenis || r.jenis === fJenis) && (!fStatus || r.status === fStatus) && (!q || q.split(/\s+/).every(t => hay.includes(t)));
@@ -892,9 +919,10 @@
           const s = state.sales.find(x => x.id === r.salesId);
           const card = document.createElement('div');
           card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
-          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.detail)}</p></div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex gap-1.5"><button type="button" data-action="wa" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">WA</button><button type="button" data-action="edit" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Update NSM</button></div></div>`;
+          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.detail)}</p></div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1 flex-shrink-0"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Follow-Up WA"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" title="Edit Request"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-action="update" class="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white" title="Update NSM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
           card.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
           card.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
+          card.querySelector('[data-action="update"]').addEventListener('click', () => openEditRequestModal(r));
           grid.appendChild(card);
         });
       } else {
@@ -903,8 +931,9 @@
           const s = state.sales.find(x => x.id === r.salesId);
           const tr = document.createElement('tr');
           tr.className = 'hover:bg-slate-50/80 align-top';
-          tr.innerHTML = `<td class="py-3 px-3 font-mono text-[11px] font-bold">${escapeHtml(r.id)}<p class="font-sans text-[10px] text-slate-500">${escapeHtml(r.jenis)}</p></td><td class="py-3 px-3"><p class="font-bold">${escapeHtml(r.kategori)}</p><p class="text-indigo-600">${escapeHtml(r.instansi)}</p></td><td class="py-3 px-3"><p>${escapeHtml(r.bendera || '-')}</p><p class="font-bold text-emerald-700">${formatRupiahFull(r.pagu)}</p></td><td class="py-3 px-3">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</td><td class="py-3 px-3">${escapeHtml(normalizeExcelDate(r.deadline, '-'))}</td><td class="py-3 px-3"><span class="text-[11px] px-2 py-0.5 rounded-full border font-semibold ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td><td class="py-3 px-3 text-right whitespace-nowrap"><button type="button" data-action="edit" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold">Update NSM</button></td>`;
+          tr.innerHTML = `<td class="py-3 px-3 font-mono text-[11px] font-bold">${escapeHtml(r.id)}<p class="font-sans text-[10px] text-slate-500">${escapeHtml(r.jenis)}</p></td><td class="py-3 px-3"><p class="font-bold">${escapeHtml(r.kategori)}</p><p class="text-indigo-600">${escapeHtml(r.instansi)}</p></td><td class="py-3 px-3"><p>${escapeHtml(r.bendera || '-')}</p><p class="font-bold text-emerald-700">${formatRupiahFull(r.pagu)}</p></td><td class="py-3 px-3">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</td><td class="py-3 px-3">${escapeHtml(normalizeExcelDate(r.deadline, '-'))}</td><td class="py-3 px-3"><span class="text-[11px] px-2 py-0.5 rounded-full border font-semibold ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td><td class="py-3 px-3 text-right whitespace-nowrap"><div class="inline-flex items-center gap-1"><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" title="Edit Request"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-action="update" class="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white" title="Update NSM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></td>`;
           tr.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
+          tr.querySelector('[data-action="update"]').addEventListener('click', () => openEditRequestModal(r));
           tbody.appendChild(tr);
         });
       }
@@ -944,7 +973,9 @@
           const s = state.sales.find(x => x.id === r.salesId);
           const card = document.createElement('div');
           card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
-          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-purple-700 font-bold">${escapeHtml(r.id)} • ${escapeHtml(r.kategori)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.instansi)}</h4><p class="text-[11px] text-slate-500 mt-0.5">Sales: <strong>${escapeHtml(s ? s.nama : '-')}</strong> • PM: <strong>${escapeHtml(getItemPmPengampuDisplay(r) || 'Belum dipilih')}</strong></p><p class="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg mt-2">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</p></div><div class="border-t border-slate-100 pt-3 flex justify-end gap-2"><button type="button" data-action="update" class="px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-semibold">Update PM</button></div>`;
+          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</p></div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1 flex-shrink-0"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Follow-Up WA"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" title="Edit Request"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-action="update" class="p-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white" title="Update PM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
+          card.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
+          card.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
           card.querySelector('[data-action="update"]').addEventListener('click', () => openManagePmModal(r));
           grid.appendChild(card);
         });
@@ -954,7 +985,8 @@
           const s = state.sales.find(x => x.id === r.salesId);
           const tr = document.createElement('tr');
           tr.className = 'hover:bg-slate-50/80 align-top';
-          tr.innerHTML = `<td class="py-3 px-4 font-bold">${escapeHtml(r.id)}<p class="text-slate-600 font-normal">${escapeHtml(r.instansi)}</p></td><td class="py-3 px-4">${escapeHtml(s ? s.nama : '-')}<p class="text-[11px] text-slate-400">${escapeHtml(normalizeExcelDate(r.deadline, '-'))}</p></td><td class="py-3 px-4">${escapeHtml(getItemPmPengampuDisplay(r) || 'Belum dipilih')}</td><td class="py-3 px-4">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</td><td class="py-3 px-4">${escapeHtml(r.pmWaDate || '-')}</td><td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td><td class="py-3 px-4 text-right whitespace-nowrap"><button type="button" data-action="update" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[10px] font-semibold">Update PM</button></td>`;
+          tr.innerHTML = `<td class="py-3 px-4 font-bold">${escapeHtml(r.id)}<p class="text-slate-600 font-normal">${escapeHtml(r.instansi)}</p></td><td class="py-3 px-4">${escapeHtml(s ? s.nama : '-')}<p class="text-[11px] text-slate-400">${escapeHtml(normalizeExcelDate(r.deadline, '-'))}</p></td><td class="py-3 px-4">${escapeHtml(getItemPmPengampuDisplay(r) || 'Belum dipilih')}</td><td class="py-3 px-4">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</td><td class="py-3 px-4">${escapeHtml(r.pmWaDate || '-')}</td><td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td><td class="py-3 px-4 text-right whitespace-nowrap"><div class="inline-flex items-center gap-1"><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" title="Edit Request"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-action="update" class="p-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white" title="Update PM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></td>`;
+          tr.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
           tr.querySelector('[data-action="update"]').addEventListener('click', () => openManagePmModal(r));
           tbody.appendChild(tr);
         });
@@ -1138,6 +1170,9 @@
         const combined = g.updates.map(u => `${u.ringkasan} ${u.tanggal}`).join('; ');
         const hay = `${g.instansi} ${g.salesNama} ${g.latest.hasil} ${combined}`.toLowerCase();
         return (!q || hay.includes(q)) && (!fS || g.salesId === fS) && (!fSrc || g.sumberJenis === fSrc) && (!fH || g.latest.hasil === fH);
+      }).sort((a, b) => {
+        const cmp = String(b.latest.tanggal).localeCompare(String(a.latest.tanggal));
+        return cmp !== 0 ? cmp : (b.latest._seq - a.latest._seq);
       });
 
       document.getElementById('reportCountLabel').textContent = `${groups.length} Instansi`;
@@ -1311,7 +1346,21 @@
       on('btnResetDemo', 'click', () => { state = parseAndNormalizeState(DEFAULT_DATA); selectedSalesId = state.sales[0]?.id || null; saveState(); renderAll(); showToast('Data demo direset.', 'info'); });
     }
 
-    document.addEventListener('DOMContentLoaded', () => { bindEvents(); renderAll(); });
+    function bootApp() {
+      try {
+        if (!state) state = parseAndNormalizeState(DEFAULT_DATA);
+        bindEvents();
+        renderAll();
+      } catch (err) {
+        console.error('Boot error:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
   </script>
 </body>
 </html>
