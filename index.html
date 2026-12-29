@@ -46,15 +46,20 @@
         <nav id="sidebarNav" class="hidden lg:block p-3 space-y-1">
           <button type="button" data-tab="dashboard" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors bg-indigo-600 text-white">
             <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-            <span>Monitoring NSM Propose</span>
+            <span>Monitor Follow UP</span>
+          </button>
+          <button type="button" data-tab="reports" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>History Report</span>
+            <span id="badgeTotalReports" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">0</span>
           </button>
           <button type="button" data-tab="sirup" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
             <i data-lucide="search-check" class="w-4 h-4"></i>
-            <span>Peluang SIRUP</span>
+            <span>Lead SIRUP</span>
           </button>
           <button type="button" data-tab="requests" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
             <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-            <span>Request &amp; Penugasan</span>
+            <span>Request NSM</span>
             <span id="badgePendingReq" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">0</span>
           </button>
           <button type="button" data-tab="pmreq" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
@@ -64,7 +69,7 @@
           </button>
           <button type="button" data-tab="followup" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
             <i data-lucide="message-circle" class="w-4 h-4"></i>
-            <span>Follow-Up WA Mingguan</span>
+            <span>Chat Sales</span>
             <span id="badgePendingWA" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">0</span>
           </button>
           <button type="button" data-tab="salesdb" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
@@ -80,11 +85,6 @@
           <button type="button" data-tab="mastercombo" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
             <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
             <span>Master Data &amp; Combo</span>
-          </button>
-          <button type="button" data-tab="reports" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
-            <i data-lucide="file-text" class="w-4 h-4"></i>
-            <span>Laporan Kunjungan</span>
-            <span id="badgeTotalReports" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">0</span>
           </button>
         </nav>
       </div>
@@ -113,8 +113,8 @@
       <!-- Top Bar -->
       <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
         <div>
-          <h2 id="pageTitle" class="text-lg font-bold text-slate-900">Monitoring NSM Propose</h2>
-          <p id="pageSubtitle" class="text-xs text-slate-500">Pantau peluang SIRUP, Request Sales, Request PM, Program Penugasan Pusat &amp; Follow-Up WA.</p>
+          <h2 id="pageTitle" class="text-lg font-bold text-slate-900">Monitor Follow UP</h2>
+          <p id="pageSubtitle" class="text-xs text-slate-500">Pantau Lead SIRUP, Request Sales, Request PM, Program Penugasan Pusat &amp; Chat Sales.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button type="button" id="btnExportAllXlsx" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors">
@@ -136,38 +136,58 @@
       <div class="p-4 sm:p-6 space-y-6 flex-1">
         <!-- VIEW 1: DASHBOARD -->
         <section id="view-dashboard" class="space-y-6">
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-4 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Total Pagu Peluang SIRUP</span>
-                <span class="p-2 rounded-lg bg-indigo-50 text-indigo-600"><i data-lucide="landmark" class="w-4 h-4"></i></span>
+                <span class="text-xs font-semibold text-slate-500">Total Anggaran Request</span>
+                <span class="p-2 rounded-lg bg-indigo-50 text-indigo-600"><i data-lucide="wallet" class="w-4 h-4"></i></span>
               </div>
-              <p id="kpiTotalPagu" class="text-xl font-bold text-slate-900 mt-2 tabular-nums">Rp 0</p>
-              <p id="kpiTotalPaket" class="text-xs text-slate-500 mt-1">0 paket pengadaan terdata</p>
+              <p id="kpiTotalReqPagu" class="text-2xl font-bold text-slate-900 mt-3 tabular-nums">Rp 0</p>
+              <p id="kpiTotalReqCount" class="text-xs text-slate-500 mt-1">0 data request terdata</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="lg:col-span-3 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Request &amp; Penugasan Aktif</span>
-                <span class="p-2 rounded-lg bg-amber-50 text-amber-600"><i data-lucide="inbox" class="w-4 h-4"></i></span>
+                <span class="text-xs font-semibold text-slate-500">Komposisi Jenis Request</span>
+                <span class="p-2 rounded-lg bg-amber-50 text-amber-600"><i data-lucide="layers" class="w-4 h-4"></i></span>
               </div>
-              <p id="kpiActiveReq" class="text-xl font-bold text-slate-900 mt-2 tabular-nums">0</p>
-              <p id="kpiUrgentReq" class="text-xs text-amber-600 mt-1 font-medium">0 prioritas tinggi</p>
+              <div class="mt-3 grid grid-cols-2 gap-2.5">
+                <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl px-2.5 py-2">
+                  <p class="text-[10px] font-semibold text-amber-800">Request Sales</p>
+                  <p id="kpiCountReqSales" class="text-lg font-bold text-amber-950 tabular-nums">0</p>
+                </div>
+                <div class="bg-sky-50/70 border border-sky-200/80 rounded-xl px-2.5 py-2">
+                  <p class="text-[10px] font-semibold text-sky-800">Penugasan Pusat</p>
+                  <p id="kpiCountProgPusat" class="text-lg font-bold text-sky-950 tabular-nums">0</p>
+                </div>
+              </div>
             </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="lg:col-span-5 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Follow-Up WA Sales Aktif</span>
-                <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="message-circle" class="w-4 h-4"></i></span>
+                <span class="text-xs font-semibold text-slate-500">Ringkasan Hasil Kunjungan</span>
+                <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="bar-chart-3" class="w-4 h-4"></i></span>
               </div>
-              <p id="kpiWaDone" class="text-xl font-bold text-slate-900 mt-2 tabular-nums">0 / 0</p>
-              <p id="kpiWaPct" class="text-xs text-slate-500 mt-1">0% sales sudah lapor</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Prospek Kunjungan Panas</span>
-                <span class="p-2 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="flame" class="w-4 h-4"></i></span>
+              <div class="mt-3 grid grid-cols-5 gap-1.5 text-center">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl py-2 px-1">
+                  <p class="text-[10px] font-semibold text-slate-600 truncate">Cold</p>
+                  <p id="kpiResCold" class="text-base font-bold text-slate-800 tabular-nums">0</p>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl py-2 px-1">
+                  <p class="text-[10px] font-semibold text-amber-700 truncate">50:50</p>
+                  <p id="kpiResHalf" class="text-base font-bold text-amber-800 tabular-nums">0</p>
+                </div>
+                <div class="bg-orange-50 border border-orange-200 rounded-xl py-2 px-1">
+                  <p class="text-[10px] font-semibold text-orange-700 truncate">Panas</p>
+                  <p id="kpiResHot" class="text-base font-bold text-orange-800 tabular-nums">0</p>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl py-2 px-1">
+                  <p class="text-[10px] font-semibold text-emerald-700 truncate">Closing</p>
+                  <p id="kpiResClosing" class="text-base font-bold text-emerald-800 tabular-nums">0</p>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 rounded-xl py-2 px-1">
+                  <p class="text-[10px] font-semibold text-rose-700 truncate">Batal</p>
+                  <p id="kpiResLost" class="text-base font-bold text-rose-800 tabular-nums">0</p>
+                </div>
               </div>
-              <p id="kpiHotVisits" class="text-xl font-bold text-slate-900 mt-2 tabular-nums">0</p>
-              <p class="text-xs text-slate-500 mt-1">Siap eksekusi penawaran/katalog</p>
             </div>
           </div>
 
@@ -551,6 +571,13 @@
             </div>
             <div id="reportsListContainer" class="divide-y divide-slate-200"></div>
             <div id="reportsEmpty" class="hidden p-8 text-center text-xs text-slate-500">Belum ada riwayat laporan kunjungan yang sesuai filter.</div>
+            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs no-print">
+              <span id="reportPageInfo" class="text-slate-600 font-medium">Menampilkan 0–0 dari 0 data</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btnRepPrev" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold disabled:opacity-40">&larr; Sebelumnya</button>
+                <button type="button" id="btnRepNext" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold disabled:opacity-40">Berikutnya &rarr;</button>
+              </div>
+            </div>
           </div>
         </section>
       </div>
@@ -581,6 +608,8 @@
     var selectedSalesId = null;
     var monitoringPage = 1;
     var MONITORING_PAGE_SIZE = 25;
+    var reportPage = 1;
+    var REPORT_PAGE_SIZE = 15;
     var reqViewMode = 'grid';
     var pmViewMode = 'grid';
 
@@ -736,6 +765,21 @@
       });
       const nav = document.getElementById('sidebarNav');
       if (nav && window.innerWidth < 1024) nav.classList.add('hidden');
+      const titles = {
+        dashboard: ['Monitor Follow UP', 'Pantau Lead SIRUP, Request Sales, Request PM, Program Penugasan Pusat & Chat Sales.'],
+        reports: ['History Report', 'Rekapitulasi riwayat laporan kunjungan lapangan (15 data per halaman).'],
+        sirup: ['Lead SIRUP', 'Analisa peluang pengadaan dari portal resmi sirup.inaproc.id.'],
+        requests: ['Request NSM', 'Kelola data aktif Request Sales & Program Penugasan Pusat.'],
+        pmreq: ['Request PM', 'Monitoring dan tindak lanjut Request PM.'],
+        followup: ['Chat Sales', 'Follow-up progres kunjungan lapangan melalui WhatsApp.'],
+        salesdb: ['Database Sales', 'Daftar seluruh tim sales yang terdaftar.'],
+        pmdb: ['Database PM', 'Daftar Product Manager dan kategori pengampunya.'],
+        mastercombo: ['Master Data & Combo', 'Pengaturan opsi dropdown pada seluruh menu aplikasi.']
+      };
+      const t = titles[tab] || titles.dashboard;
+      const pt = document.getElementById('pageTitle'), ps = document.getElementById('pageSubtitle');
+      if (pt) pt.textContent = t[0];
+      if (ps) ps.textContent = t[1];
       renderAll();
     }
 
@@ -780,17 +824,35 @@
 
     function renderDashboard() {
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      const totalPagu = state.sirup.reduce((a, p) => a + (Number(p.pagu) || 0), 0);
-      const activeReqs = state.requests.filter(r => !['selesai', 'batal'].includes(String(r.status || '').toLowerCase()));
-      const activeSales = getActiveSubmitSales();
-      const waDone = activeSales.filter(s => s.waStatus === 'Sudah Lapor').length;
-      set('kpiTotalPagu', formatRupiah(totalPagu));
-      set('kpiTotalPaket', `${state.sirup.length} paket pengadaan terdata`);
-      set('kpiActiveReq', activeReqs.length);
-      set('kpiUrgentReq', `${activeReqs.filter(r => r.prioritas === 'Tinggi').length} prioritas tinggi`);
-      set('kpiWaDone', `${waDone} / ${activeSales.length}`);
-      set('kpiWaPct', `${activeSales.length ? Math.round((waDone / activeSales.length) * 100) : 0}% sales aktif sudah lapor`);
-      set('kpiHotVisits', getAllVisitReports().filter(h => h.hasil === 'Prospek Panas').length);
+      const allReqs = state.requests || [];
+      const totalReqPagu = allReqs.reduce((a, r) => a + (Number(r.pagu) || 0), 0);
+      const reqSalesCount = allReqs.filter(r => r.jenis === 'Request Sales').length;
+      const progPusatCount = allReqs.filter(r => r.jenis === 'Program Penugasan Pusat').length;
+
+      set('kpiTotalReqPagu', formatRupiah(totalReqPagu));
+      set('kpiTotalReqCount', `${allReqs.length} data request terdata`);
+      set('kpiCountReqSales', reqSalesCount);
+      set('kpiCountProgPusat', progPusatCount);
+
+      const latestByInstansi = new Map();
+      getAllVisitReports().forEach(r => {
+        const key = `${String(r.instansi || '').trim().toLowerCase()}__${r.salesId}`;
+        if (!latestByInstansi.has(key)) latestByInstansi.set(key, String(r.hasil || '').toLowerCase());
+      });
+      let cCold = 0, cHalf = 0, cHot = 0, cClosing = 0, cLost = 0;
+      latestByInstansi.forEach(h => {
+        if (h.includes('closing')) cClosing += 1;
+        else if (h.includes('batal') || h.includes('kalah')) cLost += 1;
+        else if (h.includes('panas')) cHot += 1;
+        else if (h.includes('50')) cHalf += 1;
+        else if (h.includes('cold')) cCold += 1;
+      });
+      set('kpiResCold', cCold);
+      set('kpiResHalf', cHalf);
+      set('kpiResHot', cHot);
+      set('kpiResClosing', cClosing);
+      set('kpiResLost', cLost);
+
       renderDashboardMonitoring();
     }
 
@@ -844,13 +906,11 @@
           <td class="py-3 px-3 text-right whitespace-nowrap">
             <div class="inline-flex items-center gap-1 justify-end">
               <button type="button" data-action="visit" class="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white" title="Catat Visit"><i data-lucide="file-check-2" class="w-3.5 h-3.5"></i></button>
-              <button type="button" data-action="edit" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" title="Edit Request"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-              <button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Follow-Up WA"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Chat Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>
             </div>
           </td>
         `;
         tr.querySelector('[data-action="visit"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; openLogVisitModal(r); });
-        tr.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
         tr.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
         tbody.appendChild(tr);
       });
@@ -919,9 +979,8 @@
           const s = state.sales.find(x => x.id === r.salesId);
           const card = document.createElement('div');
           card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
-          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.detail)}</p></div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1 flex-shrink-0"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Follow-Up WA"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" title="Edit Request"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-action="update" class="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white" title="Update NSM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
+          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.detail)}</p></div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1 flex-shrink-0"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Chat Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="update" class="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white" title="Update NSM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
           card.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
-          card.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
           card.querySelector('[data-action="update"]').addEventListener('click', () => openEditRequestModal(r));
           grid.appendChild(card);
         });
@@ -973,9 +1032,8 @@
           const s = state.sales.find(x => x.id === r.salesId);
           const card = document.createElement('div');
           card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
-          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</p></div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1 flex-shrink-0"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Follow-Up WA"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" title="Edit Request"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-action="update" class="p-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white" title="Update PM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
+          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</p></div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1 flex-shrink-0"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Chat Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="update" class="p-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white" title="Update PM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
           card.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
-          card.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
           card.querySelector('[data-action="update"]').addEventListener('click', () => openManagePmModal(r));
           grid.appendChild(card);
         });
@@ -1177,11 +1235,22 @@
 
       document.getElementById('reportCountLabel').textContent = `${groups.length} Instansi`;
       const container = document.getElementById('reportsListContainer'), empty = document.getElementById('reportsEmpty');
+      const totalRepPages = Math.max(1, Math.ceil(groups.length / REPORT_PAGE_SIZE));
+      if (reportPage > totalRepPages) reportPage = totalRepPages;
+      if (reportPage < 1) reportPage = 1;
+      const repStart = (reportPage - 1) * REPORT_PAGE_SIZE;
+      const pageGroups = groups.slice(repStart, repStart + REPORT_PAGE_SIZE);
+      const repInfo = document.getElementById('reportPageInfo');
+      if (repInfo) repInfo.textContent = groups.length ? `Menampilkan ${repStart + 1}–${Math.min(repStart + REPORT_PAGE_SIZE, groups.length)} dari ${groups.length} data (Hal ${reportPage}/${totalRepPages})` : 'Menampilkan 0–0 dari 0 data';
+      const btnPrev = document.getElementById('btnRepPrev'), btnNext = document.getElementById('btnRepNext');
+      if (btnPrev) btnPrev.disabled = reportPage <= 1;
+      if (btnNext) btnNext.disabled = reportPage >= totalRepPages;
+
       container.innerHTML = '';
-      if (!groups.length) { empty.classList.remove('hidden'); return; }
+      if (!pageGroups.length) { empty.classList.remove('hidden'); return; }
       empty.classList.add('hidden');
 
-      groups.forEach(g => {
+      pageGroups.forEach(g => {
         const hLow = String(g.latest.hasil || '').toLowerCase();
         const rowBg = hLow === 'closing' ? 'bg-emerald-50 border-emerald-200' : (hLow.includes('batal') || hLow.includes('kalah')) ? 'bg-rose-50 border-rose-200' : 'bg-white';
         const badgeCls = hLow === 'closing' ? 'bg-emerald-600 text-white' : (hLow.includes('batal') || hLow.includes('kalah')) ? 'bg-rose-600 text-white' : 'bg-indigo-50 text-indigo-700';
@@ -1330,9 +1399,9 @@
       on('btnPmViewTable', 'click', () => { pmViewMode = 'table'; renderPmRequests(); });
       on('salesDbSearch', 'input', renderSalesDatabase);
       on('salesDbFilterRole', 'change', renderSalesDatabase);
-      on('pmDbSearch', 'input', renderPmDatabase);
-      on('pmDbFilterCat', 'change', renderPmDatabase);
-      ['repSearch', 'repFilterSales', 'repFilterSource', 'repFilterHasil'].forEach(id => on(id, 'input', renderReports));
+      ['repSearch', 'repFilterSales', 'repFilterSource', 'repFilterHasil'].forEach(id => on(id, 'input', () => { reportPage = 1; renderReports(); }));
+      on('btnRepPrev', 'click', () => { if (reportPage > 1) { reportPage--; renderReports(); } });
+      on('btnRepNext', 'click', () => { reportPage++; renderReports(); });
       on('btnPrintReport', 'click', () => window.print());
       on('formAddMasterPmCat', 'submit', (e) => { e.preventDefault(); const fd = new FormData(e.target); getComboCfg().pmCategories.push({ code: fd.get('code').trim().toUpperCase(), label: fd.get('label').trim() }); e.target.reset(); saveState(); renderAll(); });
       on('formAddMasterReqCat', 'submit', (e) => { e.preventDefault(); const fd = new FormData(e.target); getComboCfg().requestCategories.push({ name: fd.get('name').trim(), autoStatus: fd.get('autoStatus') }); e.target.reset(); saveState(); renderAll(); });
