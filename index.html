@@ -1097,8 +1097,9 @@
         filtered.forEach(r => {
           const s = state.sales.find(x => x.id === r.salesId);
           const card = document.createElement('div');
+          const statusLabel = (r.statusKeterangan && String(r.statusKeterangan).trim()) ? r.statusKeterangan : r.status;
           card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
-          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.detail)}</p></div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 text-white" title="Chat Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-indigo-600 text-white" title="Update NSM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
+          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}" title="Status: ${escapeHtml(r.status)}">${escapeHtml(statusLabel)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.detail)}</p></div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 text-white" title="Chat Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-indigo-600 text-white" title="Update NSM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
           card.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
           card.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
           grid.appendChild(card);
@@ -1323,8 +1324,9 @@
         filtered.forEach(r => {
           const s = state.sales.find(x => x.id === r.salesId);
           const card = document.createElement('div');
+          const statusLabel = (r.pmCatatanHasil && String(r.pmCatatanHasil).trim()) ? r.pmCatatanHasil : ((r.statusKeterangan && String(r.statusKeterangan).trim()) ? r.statusKeterangan : r.status);
           card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
-          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</p></div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1 flex-shrink-0"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Chat Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="update" class="p-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white" title="Update PM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
+          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}" title="Status: ${escapeHtml(r.status)}">${escapeHtml(statusLabel)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</p></div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1 flex-shrink-0"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Chat Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="update" class="p-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white" title="Update PM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
           card.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
           card.querySelector('[data-action="update"]').addEventListener('click', () => openManagePmModal(r));
           grid.appendChild(card);
@@ -1348,6 +1350,10 @@
       const sirupOpts = '<option value="">-- Opsional: Kaitkan ke Paket SIRUP --</option>' + state.sirup.map(p => `<option value="${escapeHtml(p.id)}" data-pagu="${p.pagu}" data-satker="${escapeHtml(p.satker)}" data-paket="${escapeHtml(p.namaPaket)}" ${prefillPkg && prefillPkg.id === p.id ? 'selected' : ''}>${escapeHtml(p.id)} — ${escapeHtml(p.klpd)} (${formatRupiah(p.pagu)})</option>`).join('');
       const catOpts = getRequestCategoryConfigs().map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
       const stOpts = getRequestStatuses().map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
+      const pmCheckboxesHtml = getPmList().map(p => {
+        const lbl = formatPmLabel(p);
+        return `<label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-slate-100 cursor-pointer"><input type="checkbox" name="pmPengampuMulti" value="${escapeHtml(lbl)}" class="rounded border-slate-300 text-indigo-600" /><span class="truncate">${escapeHtml(lbl)}</span></label>`;
+      }).join('');
       openModal('Catat Request Sales / Program Penugasan Pusat', `
         <form id="formAddRequest" class="space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1366,6 +1372,10 @@
             <div><label class="block font-semibold mb-1">Kategori</label><select id="reqKatSel" name="kategori" class="w-full px-3 py-2 rounded-lg border bg-white">${catOpts}</select></div>
             <div><label class="block font-semibold mb-1">Prioritas</label><select name="prioritas" class="w-full px-3 py-2 rounded-lg border bg-white"><option>Tinggi</option><option selected>Sedang</option><option>Rendah</option></select></div>
             <div><label class="block font-semibold mb-1">Status</label><select id="reqStSel" name="status" class="w-full px-3 py-2 rounded-lg border bg-white">${stOpts}</select></div>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Pilih Nama PM (Opsional)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-28 overflow-y-auto p-1.5 rounded-xl border border-slate-200 bg-white">${pmCheckboxesHtml || '<span class="text-slate-400 px-2 py-1">Belum ada data PM.</span>'}</div>
           </div>
           <div><label class="block font-semibold mb-1">Detail Kebutuhan</label><textarea id="reqDetailInp" name="detail" required rows="2" class="w-full px-3 py-2 rounded-lg border">${prefillPkg ? escapeHtml(prefillPkg.namaPaket) : ''}</textarea></div>
           <div class="flex justify-between items-end">
@@ -1389,12 +1399,14 @@
         e.preventDefault();
         const fd = new FormData(e.target);
         const jenis = fd.get('jenis');
+        const chosenPm = fd.getAll('pmPengampuMulti').map(v => String(v).trim()).filter(Boolean);
         state.requests.unshift({
           id: (jenis === 'Program Penugasan Pusat' ? 'PRG-' : 'REQ-') + Math.floor(100 + Math.random() * 900),
           jenis, salesId: fd.get('salesId'), bendera: fd.get('bendera').trim(), instansi: fd.get('instansi').trim(),
           pagu: Number(fd.get('pagu')) || 0, kategori: fd.get('kategori'), detail: fd.get('detail').trim(),
           prioritas: fd.get('prioritas'), deadline: fd.get('deadline'), status: fd.get('status'),
-          sirupId: fd.get('sirupId') || '', pmPengampu: '', pmPengampuList: [], pmKeteranganProduk: fd.get('detail').trim(), pmWaDate: '', pmCatatanHasil: ''
+          statusKeterangan: '',
+          sirupId: fd.get('sirupId') || '', pmPengampu: chosenPm.join(', '), pmPengampuList: chosenPm, pmKeteranganProduk: fd.get('detail').trim(), pmWaDate: '', pmCatatanHasil: ''
         });
         saveState(); closeModal(); renderAll(); showToast(`Request disimpan (${fd.get('status')}).`, 'success');
       });
@@ -1402,10 +1414,12 @@
 
     function openEditRequestModal(r) {
       const salesOpts = state.sales.map(s => `<option value="${escapeHtml(s.id)}" ${s.id === r.salesId ? 'selected' : ''}>[${escapeHtml(s.id)}] ${escapeHtml(s.nama)}</option>`).join('');
-      const isDoneOrCancel = ['selesai', 'batal'].includes(String(r.status || '').trim().toLowerCase());
-      const statusOpts = isDoneOrCancel
-        ? `<option value="Selesai" ${r.status === 'Selesai' ? 'selected' : ''}>Selesai</option><option value="Batal" ${r.status === 'Batal' ? 'selected' : ''}>Batal</option>`
-        : `<option value="Selesai">Selesai</option><option value="Batal">Batal</option>`;
+      const stVal = String(r.status || '').trim();
+      const statusOpts = `
+        <option value="Menunggu/Diproses" ${stVal === 'Menunggu/Diproses' ? 'selected' : ''}>Menunggu/Diproses</option>
+        <option value="Selesai" ${stVal === 'Selesai' ? 'selected' : ''}>Selesai</option>
+        <option value="Batal" ${stVal === 'Batal' ? 'selected' : ''}>Batal</option>
+      `;
       openModal(`Update / Edit Request — ${r.id}`, `
         <form id="formEditRequest" class="space-y-3 text-xs">
           <div><label class="block font-semibold mb-1">Instansi</label><input name="instansi" required value="${escapeHtml(r.instansi)}" class="w-full px-3 py-2 rounded-lg border" /></div>
@@ -1417,6 +1431,7 @@
             <div><label class="block font-semibold mb-1">Sales</label><select name="salesId" class="w-full px-3 py-2 rounded-lg border bg-white">${salesOpts}</select></div>
             <div><label class="block font-semibold mb-1">Status</label><select name="status" class="w-full px-3 py-2 rounded-lg border bg-white font-semibold">${statusOpts}</select></div>
           </div>
+          <div><label class="block font-semibold mb-1">Keterangan Status</label><input name="statusKeterangan" value="${escapeHtml(r.statusKeterangan || '')}" placeholder="Contoh: Menunggu persetujuan PPK / Dalam review..." class="w-full px-3 py-2 rounded-lg border" /></div>
           <div><label class="block font-semibold mb-1">Detail</label><textarea name="detail" rows="2" class="w-full px-3 py-2 rounded-lg border">${escapeHtml(r.detail)}</textarea></div>
           <div class="flex justify-between pt-2">
             <button type="button" id="deleteReqBtn" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-700 font-semibold">Hapus</button>
@@ -1434,6 +1449,7 @@
         r.pagu = Number(fd.get('pagu')) || 0;
         r.salesId = fd.get('salesId');
         r.status = fd.get('status');
+        r.statusKeterangan = String(fd.get('statusKeterangan') || '').trim();
         r.detail = fd.get('detail').trim();
         saveState(); closeModal(); renderAll(); showToast(`Request ${r.id} diperbarui.`, 'success');
       });
@@ -1445,6 +1461,7 @@
         const lbl = formatPmLabel(p);
         return `<label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border bg-white cursor-pointer"><input type="checkbox" name="pmPengampuMulti" value="${escapeHtml(lbl)}" ${selSet.has(lbl.toLowerCase()) ? 'checked' : ''} /><span>${escapeHtml(lbl)}</span></label>`;
       }).join('');
+      const stVal = String(item.status || '').trim();
       openModal(`Update PM — ${item.id}`, `
         <form id="formManagePm" class="space-y-3 text-xs">
           <div class="bg-purple-50 border border-purple-200 rounded-xl p-3 font-bold text-purple-950">${escapeHtml(item.instansi)} (${escapeHtml(item.kategori)})</div>
@@ -1452,9 +1469,9 @@
           <div><label class="block font-semibold mb-1">Keterangan Request Produk</label><textarea name="pmKeteranganProduk" rows="2" class="w-full px-3 py-2 rounded-lg border">${escapeHtml(item.pmKeteranganProduk || item.detail || '')}</textarea></div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block font-semibold mb-1">Tanggal WA ke PM</label><input name="pmWaDate" type="date" value="${escapeHtml(normalizeExcelDate(item.pmWaDate, getTodayISO()))}" class="w-full px-3 py-2 rounded-lg border" /></div>
-            <div><label class="block font-semibold mb-1">Status PM</label><select name="status" class="w-full px-3 py-2 rounded-lg border bg-white font-semibold"><option value="Selesai" ${item.status === 'Selesai' ? 'selected' : ''}>Selesai</option><option value="Batal" ${item.status === 'Batal' ? 'selected' : ''}>Batal</option></select></div>
+            <div><label class="block font-semibold mb-1">Status PM</label><select name="status" class="w-full px-3 py-2 rounded-lg border bg-white font-semibold"><option value="Menunggu/Diproses" ${stVal === 'Menunggu/Diproses' ? 'selected' : ''}>Menunggu/Diproses</option><option value="Selesai" ${stVal === 'Selesai' ? 'selected' : ''}>Selesai</option><option value="Batal" ${stVal === 'Batal' ? 'selected' : ''}>Batal</option></select></div>
           </div>
-          <div><label class="block font-semibold mb-1">Laporan Hasil PM</label><textarea name="pmCatatanHasil" rows="2" class="w-full px-3 py-2 rounded-lg border">${escapeHtml(item.pmCatatanHasil || '')}</textarea></div>
+          <div><label class="block font-semibold mb-1">Keterangan Status / Laporan Hasil PM</label><textarea name="pmCatatanHasil" rows="2" placeholder="Contoh: Menunggu harga dari prinsipal..." class="w-full px-3 py-2 rounded-lg border">${escapeHtml(item.pmCatatanHasil || item.statusKeterangan || '')}</textarea></div>
           <div class="flex justify-end gap-2"><button type="button" id="cancelModalBtn" class="px-3 py-2 rounded-lg border">Batal</button><button type="submit" class="px-4 py-2 rounded-lg bg-purple-600 text-white font-semibold">Simpan</button></div>
         </form>
       `);
@@ -1465,7 +1482,9 @@
         const chosen = fd.getAll('pmPengampuMulti').map(v => String(v).trim()).filter(Boolean);
         item.pmPengampuList = chosen; item.pmPengampu = chosen.join(', ');
         item.pmKeteranganProduk = fd.get('pmKeteranganProduk').trim(); item.pmWaDate = fd.get('pmWaDate') || '';
-        item.status = fd.get('status'); item.pmCatatanHasil = fd.get('pmCatatanHasil').trim();
+        item.status = fd.get('status');
+        item.pmCatatanHasil = fd.get('pmCatatanHasil').trim();
+        item.statusKeterangan = item.pmCatatanHasil;
         saveState(); closeModal(); renderAll(); showToast(`Status PM ${item.id} diperbarui.`, 'success');
       });
     }
