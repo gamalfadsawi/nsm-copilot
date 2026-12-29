@@ -2152,45 +2152,63 @@
 
     function openAddRequestModal(prefillPkg = null, defaultJenis = 'Request Sales') {
       const salesOpts = state.sales.map(s => `<option value="${escapeHtml(s.id)}">[${escapeHtml(s.id)}] ${escapeHtml(s.nama)}</option>`).join('');
+      const pkgOpts = '<option value="">-- Opsional: Kaitkan ke Paket SIRUP (Auto Pagu & Instansi) --</option>' +
+        (state.sirup || []).map(p => `<option value="${escapeHtml(p.id)}" data-pagu="${Number(p.pagu) || 0}" data-satker="${escapeHtml(p.satker)}" data-paket="${escapeHtml(p.namaPaket)}" ${prefillPkg && prefillPkg.id === p.id ? 'selected' : ''}>${escapeHtml(p.id)} — ${escapeHtml(p.klpd)} (${formatRupiah(p.pagu)})</option>`).join('');
       const reqCatOpts = getRequestCategoryConfigs().map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
       const statusOpts = getRequestStatuses().map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
       openModal('Catat Request Sales / Program Penugasan Pusat', `
         <form id="formAddRequest" class="space-y-3 text-xs">
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="block font-semibold mb-1">Jenis</label><select name="jenis" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"><option value="Request Sales" ${defaultJenis === 'Request Sales' ? 'selected' : ''}>Request Sales</option><option value="Program Penugasan Pusat" ${defaultJenis === 'Program Penugasan Pusat' ? 'selected' : ''}>Program Penugasan Pusat</option></select></div>
-            <div><label class="block font-semibold mb-1">Sales Penugasan</label><select name="salesId" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${salesOpts}</select></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block font-semibold mb-1">Jenis</label><select id="reqJenisSel" name="jenis" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"><option value="Request Sales" ${defaultJenis === 'Request Sales' ? 'selected' : ''}>Request Sales</option><option value="Program Penugasan Pusat" ${defaultJenis === 'Program Penugasan Pusat' ? 'selected' : ''}>Program Penugasan Pusat</option></select></div>
+            <div><label class="block font-semibold mb-1">Tautkan Kode / Paket SIRUP</label><select id="reqSirupSel" name="sirupId" class="w-full px-3 py-2 rounded-lg border border-indigo-200 bg-indigo-50/40 font-medium">${pkgOpts}</select></div>
           </div>
           <div class="grid grid-cols-2 gap-3">
+            <div><label class="block font-semibold mb-1">Sales Penugasan</label><select id="reqSalesSel" name="salesId" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${salesOpts}</select></div>
             <div><label class="block font-semibold mb-1">Bendera</label><input name="bendera" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="block font-semibold mb-1">Nilai Pagu (Rp)</label><input name="pagu" type="number" value="${prefillPkg ? Number(prefillPkg.pagu) || 0 : 0}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
-          <div><label class="block font-semibold mb-1">Instansi / KLPD</label><input name="instansi" required value="${prefillPkg ? escapeHtml(prefillPkg.satker) : ''}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2"><label class="block font-semibold mb-1">Instansi / KLPD</label><input id="reqInstansiInp" name="instansi" required value="${prefillPkg ? escapeHtml(prefillPkg.satker) : ''}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="block font-semibold mb-1">Nilai Pagu (Rp)</label><input id="reqPaguInp" name="pagu" type="number" value="${prefillPkg ? Number(prefillPkg.pagu) || 0 : 0}" class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /></div>
+          </div>
           <div class="grid grid-cols-3 gap-3">
             <div><label class="block font-semibold mb-1">Kategori</label><select id="reqKatSel" name="kategori" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${reqCatOpts}</select></div>
             <div><label class="block font-semibold mb-1">Prioritas</label><select name="prioritas" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"><option value="Tinggi">Tinggi</option><option value="Sedang" selected>Sedang</option><option value="Rendah">Rendah</option></select></div>
             <div><label class="block font-semibold mb-1">Status</label><select id="reqStSel" name="status" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${statusOpts}</select></div>
           </div>
-          <div><label class="block font-semibold mb-1">Detail Kebutuhan</label><textarea name="detail" required rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300">${prefillPkg ? escapeHtml(prefillPkg.namaPaket) : ''}</textarea></div>
+          <div><label class="block font-semibold mb-1">Detail Kebutuhan</label><textarea id="reqDetailInp" name="detail" required rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300">${prefillPkg ? escapeHtml(prefillPkg.namaPaket) : ''}</textarea></div>
           <div class="grid grid-cols-2 gap-3 items-end">
             <div><label class="block font-semibold mb-1">Tanggal Request</label><input name="deadline" type="date" value="${getTodayISO()}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
             <div class="flex justify-end gap-2"><button type="button" id="cancelModalBtn" class="px-3 py-2 rounded-lg border border-slate-300 font-semibold">Batal</button><button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Simpan</button></div>
           </div>
         </form>
       `);
-      const kSel = document.getElementById('reqKatSel'), sSel = document.getElementById('reqStSel');
-      sSel.value = getAutoStatusByKategori(kSel.value, defaultJenis);
-      kSel.addEventListener('change', () => { sSel.value = getAutoStatusByKategori(kSel.value, defaultJenis); });
+      const kSel = document.getElementById('reqKatSel'), sSel = document.getElementById('reqStSel'), jSel = document.getElementById('reqJenisSel');
+      sSel.value = getAutoStatusByKategori(kSel.value, jSel.value);
+      kSel.addEventListener('change', () => { sSel.value = getAutoStatusByKategori(kSel.value, jSel.value); });
+      document.getElementById('reqSirupSel').addEventListener('change', (e) => {
+        const opt = e.target.selectedOptions[0];
+        if (!opt || !opt.value) return;
+        const paguVal = Number(opt.dataset.pagu) || 0;
+        if (paguVal > 0) document.getElementById('reqPaguInp').value = paguVal;
+        if (opt.dataset.satker) document.getElementById('reqInstansiInp').value = opt.dataset.satker;
+        if (opt.dataset.paket && !document.getElementById('reqDetailInp').value.trim()) {
+          document.getElementById('reqDetailInp').value = opt.dataset.paket;
+        }
+        const linkedReq = state.requests.find(r => r.sirupId === opt.value);
+        if (linkedReq && linkedReq.salesId) document.getElementById('reqSalesSel').value = linkedReq.salesId;
+      });
       document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
       document.getElementById('formAddRequest').addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
         const jenis = normalizeJenisRequest(fd.get('jenis'));
+        const chosenSirupId = String(fd.get('sirupId') || (prefillPkg ? prefillPkg.id : '')).trim();
         const newReq = {
           id: (jenis === 'Program Penugasan Pusat' ? 'PRG-' : 'REQ-') + Math.floor(100 + Math.random() * 900),
           jenis, salesId: fd.get('salesId'), bendera: fd.get('bendera').trim(), instansi: fd.get('instansi').trim(),
           pagu: Number(fd.get('pagu')) || 0, kategori: fd.get('kategori'), detail: fd.get('detail').trim(),
           prioritas: fd.get('prioritas'), deadline: fd.get('deadline'), status: fd.get('status'),
-          sirupId: prefillPkg ? prefillPkg.id : '', createdAt: getTodayISO(),
+          sirupId: chosenSirupId, createdAt: getTodayISO(),
           statusHistory: [{ tanggal: getTodayISO(), label: 'Update Status Kebutuhan', status: fd.get('status') }],
           pmPengampu: '', pmPengampuList: [], pmKeteranganProduk: fd.get('detail').trim(), pmWaDate: '', pmCatatanHasil: '', pmHistory: []
         };
