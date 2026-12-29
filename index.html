@@ -244,34 +244,34 @@
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Monitoring Submit Request Sales &amp; Penugasan Program Pusat</h3>
-                <p class="text-xs text-slate-500">Hanya menampilkan sales dengan data submit Request Sales / Penugasan Pusat (25 data/halaman).</p>
+                <h3 class="text-sm font-bold text-slate-900">Monitoring Tindak Lanjut Kunjungan (Request &amp; Penugasan Selesai)</h3>
+                <p class="text-xs text-slate-500">Otomatis menampilkan data Request &amp; Penugasan yang sudah berstatus <strong>Selesai</strong> untuk dicatat laporan kunjungan selanjutnya (25 data/halaman).</p>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <div class="relative">
                   <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2"></i>
-                  <input id="monitoringSearchInput" type="text" placeholder="Cari sales / instansi..." class="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <input id="monitoringSearchInput" type="text" placeholder="Cari kode, sales, instansi..." class="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
-                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">25 Data / Halaman</span>
+                <span id="monitoringCountBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">0 Data</span>
               </div>
             </div>
             <div class="w-full overflow-x-auto lg:overflow-x-visible">
               <table class="w-full text-left border-collapse table-fixed">
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                    <th class="py-3 px-3 w-[16%]">Kode &amp; Jenis</th>
+                    <th class="py-3 px-3 w-[24%]">Instansi / KLPD &amp; Detail</th>
                     <th class="py-3 px-3 w-[18%]">Sales &amp; Area</th>
-                    <th class="py-3 px-3 w-[22%]">Submit Request Sales</th>
-                    <th class="py-3 px-3 w-[22%]">Submit Penugasan Pusat</th>
-                    <th class="py-3 px-3 w-[14%]">Total Pagu</th>
-                    <th class="py-3 px-3 w-[15%]">Status WA &amp; Prioritas</th>
-                    <th class="py-3 px-3 w-[9%] text-right">Aksi</th>
+                    <th class="py-3 px-3 w-[13%]">Nilai Pagu</th>
+                    <th class="py-3 px-3 w-[17%]">Status &amp; Laporan Visit</th>
+                    <th class="py-3 px-3 w-[12%] text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="dashboardMonitoringBody" class="divide-y divide-slate-100 text-xs"></tbody>
               </table>
             </div>
             <div id="monitoringPaginationBar" class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span id="monitoringPageInfo" class="text-slate-600 font-medium">Menampilkan 0–0 dari 0 sales</span>
+              <span id="monitoringPageInfo" class="text-slate-600 font-medium">Menampilkan 0–0 dari 0 data</span>
               <div class="flex items-center gap-1.5">
                 <button type="button" id="btnMonPrev" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold disabled:opacity-40">&larr; Sebelumnya</button>
                 <span id="monitoringPageNumbers" class="flex items-center gap-1"></span>
@@ -1840,52 +1840,90 @@
       if (!tbody) return;
       tbody.innerHTML = '';
       const q = (document.getElementById('monitoringSearchInput')?.value || '').trim().toLowerCase();
-      const waBadge = { 'Belum Di-WA': 'bg-slate-100 text-slate-700', 'Menunggu Balasan': 'bg-amber-100 text-amber-800', 'Sudah Lapor': 'bg-emerald-100 text-emerald-800', 'Butuh Eskalasi': 'bg-rose-100 text-rose-800' };
 
-      const activeSales = getActiveSubmitSales().filter(s => {
+      // Hanya tarik Request & Penugasan yang sudah mencapai status "Selesai" untuk dipantau laporan kunjungannya
+      const completedReqs = (state.requests || []).filter(r => {
+        if (String(r.status || '').trim().toLowerCase() !== 'selesai') return false;
         if (!q) return true;
-        const related = state.requests.filter(r => r.salesId === s.id).map(r => `${r.instansi} ${r.bendera}`).join(' ');
-        return `${s.id} ${s.nama} ${s.area} ${s.jabatan} ${related}`.toLowerCase().includes(q);
+        const sls = state.sales.find(s => s.id === r.salesId);
+        const hay = [r.id, r.jenis, r.instansi, r.kategori, r.detail, r.bendera, sls ? `${sls.id} ${sls.nama} ${sls.area}` : ''].join(' ').toLowerCase();
+        return hay.includes(q);
       });
-      const order = { Tinggi: 0, Sedang: 1, Rendah: 2 };
-      const sortedSales = [...activeSales].sort((a, b) => order[getFollowUpPriority(a).level] - order[getFollowUpPriority(b).level]);
-      const totalItems = sortedSales.length;
+
+      const badgeCount = document.getElementById('monitoringCountBadge');
+      if (badgeCount) badgeCount.textContent = `${completedReqs.length} Selesai`;
+
+      const totalItems = completedReqs.length;
       const totalPages = Math.max(1, Math.ceil(totalItems / MONITORING_PAGE_SIZE));
       if (monitoringPage > totalPages) monitoringPage = totalPages;
       if (monitoringPage < 1) monitoringPage = 1;
       const startIdx = (monitoringPage - 1) * MONITORING_PAGE_SIZE;
-      const pageItems = sortedSales.slice(startIdx, startIdx + MONITORING_PAGE_SIZE);
+      const pageItems = completedReqs.slice(startIdx, startIdx + MONITORING_PAGE_SIZE);
 
       const infoEl = document.getElementById('monitoringPageInfo');
-      if (infoEl) infoEl.textContent = totalItems === 0 ? 'Belum ada sales aktif submit' : `Menampilkan ${startIdx + 1}–${Math.min(startIdx + MONITORING_PAGE_SIZE, totalItems)} dari ${totalItems} sales (Hal ${monitoringPage}/${totalPages})`;
+      if (infoEl) {
+        infoEl.textContent = totalItems === 0
+          ? 'Belum ada Request & Penugasan berstatus Selesai'
+          : `Menampilkan ${startIdx + 1}–${Math.min(startIdx + MONITORING_PAGE_SIZE, totalItems)} dari ${totalItems} data (Hal ${monitoringPage}/${totalPages})`;
+      }
       const prevBtn = document.getElementById('btnMonPrev'), nextBtn = document.getElementById('btnMonNext');
       if (prevBtn) prevBtn.disabled = monitoringPage <= 1;
       if (nextBtn) nextBtn.disabled = monitoringPage >= totalPages;
 
       if (pageItems.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-8 px-4 text-center text-xs text-slate-500">Tidak ada data sales aktif submit.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 px-4 text-center text-xs text-slate-500">Belum ada data Request &amp; Penugasan yang berstatus <strong>Selesai</strong>. Ubah status di menu <strong>Request &amp; Penugasan</strong> menjadi <strong>Selesai</strong> agar otomatis masuk ke sini.</td></tr>';
         return;
       }
 
-      pageItems.forEach(s => {
-        const reqItems = state.requests.filter(r => r.salesId === s.id && r.jenis === 'Request Sales');
-        const progItems = state.requests.filter(r => r.salesId === s.id && r.jenis === 'Program Penugasan Pusat');
-        const totalPaguSales = [...reqItems, ...progItems].reduce((acc, item) => acc + (Number(item.pagu) || 0), 0);
-        const prio = getFollowUpPriority(s);
-        const reqSummary = reqItems.length ? reqItems.map(r => `<div class="leading-snug break-words">• <span class="font-medium text-slate-800">${escapeHtml(r.instansi)}</span> <span class="text-[10px] text-slate-500">(${escapeHtml(r.status)})</span></div>`).join('') : '<span class="text-slate-400 italic">-</span>';
-        const progSummary = progItems.length ? progItems.map(p => `<div class="leading-snug break-words">• <span class="font-medium text-slate-800">${escapeHtml(p.instansi)}</span> <span class="text-[10px] text-slate-500">(${escapeHtml(p.status)})</span></div>`).join('') : '<span class="text-slate-400 italic">-</span>';
+      const jenisBadge = {
+        'Request Sales': 'bg-amber-50 text-amber-800 border-amber-200',
+        'Program Penugasan Pusat': 'bg-sky-50 text-sky-800 border-sky-200'
+      };
+      const allReports = getAllVisitReports();
+
+      pageItems.forEach(r => {
+        const sales = state.sales.find(s => s.id === r.salesId);
+        const relatedVisits = allReports.filter(v => v.refId === r.id);
+        const latestVisit = relatedVisits[0] || null;
 
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50/80 transition-colors align-top';
         tr.innerHTML = `
-          <td class="py-3 px-3 break-words"><div class="flex items-center gap-1 flex-wrap"><span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${escapeHtml(s.id)}</span><span class="font-bold text-slate-900">${escapeHtml(s.nama)}</span></div><p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${escapeHtml(s.area)}</p></td>
-          <td class="py-3 px-3 space-y-1"><span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 mb-0.5">${reqItems.length} Request</span>${reqSummary}</td>
-          <td class="py-3 px-3 space-y-1"><span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 mb-0.5">${progItems.length} Penugasan</span>${progSummary}</td>
-          <td class="py-3 px-3 font-bold text-emerald-700 tabular-nums break-words">${formatRupiahFull(totalPaguSales)}</td>
-          <td class="py-3 px-3"><div class="flex items-center gap-1 flex-wrap"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${waBadge[s.waStatus] || 'bg-slate-100 text-slate-600'}">${escapeHtml(s.waStatus)}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${prio.badge}">${escapeHtml(prio.level)}</span></div><p class="text-[10px] text-slate-500 mt-1 leading-snug">${escapeHtml(prio.reason)}</p></td>
-          <td class="py-3 px-3 text-right"><button type="button" class="px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">WA</button></td>
+          <td class="py-3 px-3 break-words">
+            <span class="font-mono text-[11px] font-bold text-slate-800 block">${escapeHtml(r.id)}</span>
+            <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${jenisBadge[r.jenis] || 'bg-slate-100 text-slate-700'}">${escapeHtml(r.jenis)}</span>
+            <p class="text-[10px] text-slate-400 mt-1">Tgl: ${escapeHtml(normalizeExcelDate(r.deadline, '-'))}</p>
+          </td>
+          <td class="py-3 px-3 break-words">
+            <p class="font-bold text-slate-900 leading-snug">${escapeHtml(r.instansi)}</p>
+            <p class="text-[11px] text-indigo-600 font-medium">${escapeHtml(r.kategori)}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(r.detail)}</p>
+          </td>
+          <td class="py-3 px-3 break-words">
+            ${sales ? `<div class="flex items-center gap-1 flex-wrap"><span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${escapeHtml(sales.id)}</span><span class="font-bold text-slate-900">${escapeHtml(sales.nama)}</span></div><p class="text-[10px] text-slate-500 mt-0.5 leading-snug">${escapeHtml(sales.area)}</p>` : '<span class="text-slate-400">-</span>'}
+          </td>
+          <td class="py-3 px-3 font-bold text-emerald-700 tabular-nums break-words">${formatRupiahFull(r.pagu)}</td>
+          <td class="py-3 px-3 break-words">
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span>
+            ${latestVisit
+              ? `<p class="text-[10px] text-slate-700 mt-1 leading-snug"><strong>${escapeHtml(latestVisit.hasil)}</strong> (${escapeHtml(latestVisit.tanggal)})</p><p class="text-[10px] text-slate-500 line-clamp-1">${escapeHtml(latestVisit.ringkasan)}</p>`
+              : `<p class="text-[10px] text-amber-700 font-medium mt-1">Belum ada laporan kunjungan lanjutan</p>`}
+          </td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">
+            <div class="inline-flex flex-col sm:flex-row gap-1 justify-end">
+              <button type="button" data-action="visit-log" class="px-2 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold">Catat Visit</button>
+              <button type="button" data-action="wa" class="px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold">WA</button>
+            </div>
+          </td>
         `;
-        tr.querySelector('button').addEventListener('click', () => { selectedSalesId = s.id; switchTab('followup'); });
+        tr.querySelector('[data-action="visit-log"]').addEventListener('click', () => {
+          if (r.salesId) selectedSalesId = r.salesId;
+          openLogVisitModal(r);
+        });
+        tr.querySelector('[data-action="wa"]').addEventListener('click', () => {
+          if (r.salesId) selectedSalesId = r.salesId;
+          switchTab('followup');
+        });
         tbody.appendChild(tr);
       });
     }
@@ -1991,6 +2029,10 @@
 
       const filtered = state.requests.filter(r => {
         const sls = state.sales.find(s => s.id === r.salesId);
+        const isDone = String(r.status || '').trim().toLowerCase() === 'selesai';
+        // Sembunyikan data berstatus "Selesai" dari daftar aktif Request & Penugasan
+        // (kecuali user secara eksplisit memilih filter status "Selesai")
+        if (isDone && (!fStatus || fStatus.toLowerCase() !== 'selesai')) return false;
         const matchJ = !fJenis || r.jenis === fJenis;
         const matchS = !fStatus || r.status === fStatus;
         if (!qSearch) return matchJ && matchS;
