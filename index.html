@@ -10,7 +10,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -87,10 +86,6 @@
             <span>Laporan Kunjungan</span>
             <span id="badgeTotalReports" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">0</span>
           </button>
-          <button type="button" data-tab="mailmerge" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
-            <i data-lucide="files" class="w-4 h-4"></i>
-            <span>Mail Merge Proposal</span>
-          </button>
         </nav>
       </div>
 
@@ -98,12 +93,12 @@
         <div class="bg-slate-800/70 rounded-xl p-3">
           <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
             <span>Versi Sistem</span>
-            <span class="text-indigo-400 font-semibold">Build: v6.0</span>
+            <span class="text-indigo-400 font-semibold">Build: v6.1</span>
           </div>
           <p class="text-xs text-slate-200 font-medium">Jadwal rutin: Senin &amp; Kamis</p>
           <p class="text-[11px] text-emerald-400 mt-1 flex items-center gap-1.5">
-            <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
-            <span id="syncStatusLabel">Mode Lokal (Browser)</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+            <span>Mode Lokal (Browser)</span>
           </p>
         </div>
         <button type="button" id="btnResetDemo" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700 transition-colors">
@@ -125,14 +120,6 @@
           <button type="button" id="btnExportAllXlsx" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span>Simpan DB (.xlsx)</span>
-          </button>
-          <button type="button" id="btnGitHubSync" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors">
-            <i data-lucide="github" class="w-3.5 h-3.5"></i>
-            <span>GitHub Sync</span>
-          </button>
-          <button type="button" id="btnSupabaseSync" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition-colors">
-            <span id="btnSupabaseDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-            <span id="btnSupabaseLabel">Supabase Cloud</span>
           </button>
           <button type="button" id="btnQuickAddReq" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -184,55 +171,7 @@
             </div>
           </div>
 
-          <!-- Statistik Pagu -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-gradient-to-br from-amber-50 to-white rounded-2xl p-4 border border-amber-200 shadow-sm">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-amber-900">Total Peluang Anggaran — Request Sales</span>
-                <span class="p-2 rounded-lg bg-amber-100 text-amber-700"><i data-lucide="wallet" class="w-4 h-4"></i></span>
-              </div>
-              <p id="kpiPaguRequestSales" class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">Rp 0</p>
-              <p id="kpiCountRequestSales" class="text-xs text-amber-700 mt-1 font-medium">0 submit Request Sales</p>
-            </div>
-            <div class="bg-gradient-to-br from-sky-50 to-white rounded-2xl p-4 border border-sky-200 shadow-sm">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-sky-900">Total Peluang Anggaran — Penugasan Pusat</span>
-                <span class="p-2 rounded-lg bg-sky-100 text-sky-700"><i data-lucide="briefcase" class="w-4 h-4"></i></span>
-              </div>
-              <p id="kpiPaguPenugasanPusat" class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">Rp 0</p>
-              <p id="kpiCountPenugasanPusat" class="text-xs text-sky-700 mt-1 font-medium">0 submit Program Penugasan Pusat</p>
-            </div>
-            <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-4 shadow-sm">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-indigo-200">Akumulasi Peluang Ter-Submit</span>
-                <span class="p-2 rounded-lg bg-white/10 text-indigo-300"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
-              </div>
-              <p id="kpiPaguGabunganSubmit" class="text-2xl font-bold text-white mt-2 tabular-nums">Rp 0</p>
-              <p id="kpiCountGabunganSubmit" class="text-xs text-indigo-200 mt-1">Gabungan Request Sales + Penugasan Pusat</p>
-            </div>
-          </div>
-
-          <!-- AI Brief -->
-          <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-900 text-white rounded-2xl p-5 shadow-md">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-              <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-indigo-500/30 border border-indigo-400/30 flex items-center justify-center">
-                  <i data-lucide="sparkles" class="w-4 h-4 text-indigo-300"></i>
-                </div>
-                <div>
-                  <h3 class="text-sm font-bold">Briefing Asisten AI NSM Hari Ini</h3>
-                  <p class="text-[11px] text-slate-300">Analisis otomatis gabungan data SIRUP, Request Sales, Request PM &amp; Penugasan Pusat</p>
-                </div>
-              </div>
-              <button type="button" id="btnRefreshBrief" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition-colors inline-flex items-center gap-1.5">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                <span>Perbarui Analisis</span>
-              </button>
-            </div>
-            <div id="aiBriefList" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3"></div>
-          </div>
-
-          <!-- Monitoring Table (Request & Penugasan Selesai, Bebas Scroll Horizontal di Desktop) -->
+          <!-- Monitoring Table -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -244,6 +183,16 @@
                   <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2"></i>
                   <input id="monitoringSearchInput" type="text" placeholder="Cari kode, sales, instansi..." class="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
+                <select id="monitoringFilterSource" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="">Semua Sumber (NSM &amp; PM)</option>
+                  <option value="NSM">Request NSM</option>
+                  <option value="PM">Request PM</option>
+                </select>
+                <select id="monitoringFilterJenis" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="">Semua Jenis</option>
+                  <option value="Request Sales">Request Sales</option>
+                  <option value="Program Penugasan Pusat">Program Penugasan Pusat</option>
+                </select>
                 <span id="monitoringCountBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">0 Selesai</span>
               </div>
             </div>
@@ -277,26 +226,12 @@
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Analisa Peluang Seluruh Pengadaan (SIRUP.INAPROC.ID)</h3>
-                <p class="text-xs text-slate-500">Klik tombol <strong>Detail SIRUP</strong> untuk membuka halaman resmi paket di portal <code>sirup.inaproc.id</code>.</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="btnImportSirup" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
-                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                  <span>Impor CSV SIRUP</span>
-                </button>
-                <button type="button" id="btnAddSirup" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                  <span>Tambah Paket RUP</span>
-                </button>
+                <h3 class="text-sm font-bold text-slate-900">Analisa Peluang Pengadaan (SIRUP.INAPROC.ID)</h3>
+                <p class="text-xs text-slate-500">Klik kode RUP untuk membuka detail resmi di portal <code>sirup.inaproc.id</code>.</p>
               </div>
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              <div class="relative">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                <input id="sirupSearch" type="text" placeholder="Cari paket, kode RUP, satker..." class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300" />
-              </div>
+              <input id="sirupSearch" type="text" placeholder="Cari paket, kode RUP, satker..." class="px-3 py-2 text-xs rounded-lg border border-slate-300" />
               <select id="sirupFilterType" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white"><option value="">Semua Jenis Pengadaan</option></select>
               <select id="sirupFilterMethod" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white"><option value="">Semua Metode Pemilihan</option></select>
               <select id="sirupFilterFund" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white"><option value="">Semua Sumber Dana</option></select>
@@ -307,12 +242,11 @@
               </select>
             </div>
           </div>
-
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
                     <th class="py-3 px-4">Kode RUP &amp; Paket</th>
                     <th class="py-3 px-4">K/L/PD &amp; Satker</th>
                     <th class="py-3 px-4">Pagu (Rp)</th>
@@ -335,64 +269,45 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">Request &amp; Penugasan (Request NSM)</h3>
-                <p class="text-xs text-slate-500">Menampilkan data aktif selain <strong>Request PM</strong>, <strong>Selesai</strong>, dan <strong>Batal</strong>. Gunakan tombol <strong>Update NSM</strong> untuk menyelesaikan atau membatalkan.</p>
+                <p class="text-xs text-slate-500">Menampilkan data aktif selain <strong>Request PM</strong>, <strong>Selesai</strong>, dan <strong>Batal</strong>.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <select id="reqFilterJenis" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white font-semibold text-slate-700">
+                <select id="reqFilterJenis" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white font-semibold">
                   <option value="">Semua Jenis</option>
                   <option value="Request Sales">Request Sales</option>
                   <option value="Program Penugasan Pusat">Program Penugasan Pusat</option>
                 </select>
-                <div class="relative w-full sm:w-64">
-                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                  <input id="reqSearchInput" type="text" placeholder="Cari instansi, bendera, sales..." class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
-                </div>
-                <select id="reqFilterStatus" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
-                  <option value="">Semua Status Aktif NSM</option>
-                </select>
+                <input id="reqSearchInput" type="text" placeholder="Cari instansi, bendera, sales..." class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white w-56" />
+                <select id="reqFilterStatus" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white"><option value="">Semua Status Aktif NSM</option></select>
                 <div class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5">
-                  <button type="button" id="btnReqViewGrid" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-xs inline-flex items-center gap-1">
-                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-                    <span>Grid</span>
-                  </button>
-                  <button type="button" id="btnReqViewTable" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1">
-                    <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
-                    <span>Table List</span>
-                  </button>
+                  <button type="button" id="btnReqViewGrid" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-xs">Grid</button>
+                  <button type="button" id="btnReqViewTable" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600">Table</button>
                 </div>
-                <button type="button" id="btnAddRequest" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                  <span>Tambah Request</span>
-                </button>
+                <button type="button" id="btnAddRequest" class="px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white">+ Tambah Request</button>
               </div>
             </div>
             <div id="reqAutoStatusLegend" class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></div>
           </div>
-
           <div id="requestsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-
           <div id="requestsTableWrap" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="w-full overflow-x-auto lg:overflow-x-visible">
+            <div class="w-full overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                    <th class="py-3 px-3 w-[14%]">Kode &amp; Jenis</th>
-                    <th class="py-3 px-3 w-[26%]">Instansi / KLPD &amp; Detail</th>
-                    <th class="py-3 px-3 w-[15%]">Bendera &amp; Pagu</th>
-                    <th class="py-3 px-3 w-[19%]">Sales Penugasan</th>
-                    <th class="py-3 px-3 w-[10%]">Tgl Request</th>
-                    <th class="py-3 px-3 w-[8%]">Status</th>
-                    <th class="py-3 px-3 w-[8%] text-right">Aksi</th>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
+                    <th class="py-3 px-3">Kode &amp; Jenis</th>
+                    <th class="py-3 px-3">Instansi &amp; Kategori</th>
+                    <th class="py-3 px-3">Bendera &amp; Pagu</th>
+                    <th class="py-3 px-3">Sales</th>
+                    <th class="py-3 px-3">Tgl Request</th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="requestsTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
               </table>
             </div>
           </div>
-
-          <div id="requestsEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">
-            Belum ada data aktif Request NSM yang cocok dengan filter.
-          </div>
+          <div id="requestsEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">Belum ada data aktif Request NSM.</div>
         </section>
 
         <!-- VIEW 3B: REQUEST PM -->
@@ -401,57 +316,22 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">Monitoring &amp; Tindak Lanjut Request PM</h3>
-                <p class="text-xs text-slate-500">Menampilkan data berstatus <strong>Request PM</strong> / <strong>Diproses PM</strong>. Gunakan <strong>Update PM</strong> untuk menyelesaikan atau membatalkan.</p>
+                <p class="text-xs text-slate-500">Menampilkan data berstatus <strong>Request PM</strong> / <strong>Diproses PM</strong>.</p>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="btnGoPmDb" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-700 hover:bg-fuchsia-100">
-                  <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
-                  <span>Database PM</span>
-                </button>
-                <button type="button" id="btnManageMasterPm" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-purple-50 border border-purple-200 text-purple-700 hover:bg-purple-100">
-                  <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                  <span>Kelola Master &amp; Combo</span>
-                </button>
-                <div class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5">
-                  <button type="button" id="btnPmViewGrid" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-purple-700 shadow-xs inline-flex items-center gap-1">
-                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-                    <span>Grid</span>
-                  </button>
-                  <button type="button" id="btnPmViewTable" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1">
-                    <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
-                    <span>Table List</span>
-                  </button>
-                </div>
+              <div class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5">
+                <button type="button" id="btnPmViewGrid" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-purple-700 shadow-xs">Grid</button>
+                <button type="button" id="btnPmViewTable" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600">Table</button>
               </div>
             </div>
-
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div class="bg-purple-50 border border-purple-200 rounded-xl p-3">
-                <p class="text-[11px] font-medium text-purple-700">Total Request PM</p>
-                <p id="kpiPmTotal" class="text-xl font-bold text-purple-950 mt-0.5 tabular-nums">0</p>
-              </div>
-              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
-                <p class="text-[11px] font-medium text-amber-700">Menunggu / Diproses PM</p>
-                <p id="kpiPmProgress" class="text-xl font-bold text-amber-950 mt-0.5 tabular-nums">0</p>
-              </div>
-              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-                <p class="text-[11px] font-medium text-emerald-700">Selesai</p>
-                <p id="kpiPmSuccess" class="text-xl font-bold text-emerald-950 mt-0.5 tabular-nums">0</p>
-              </div>
-              <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
-                <p class="text-[11px] font-medium text-rose-700">Batal</p>
-                <p id="kpiPmFailed" class="text-xl font-bold text-rose-950 mt-0.5 tabular-nums">0</p>
-              </div>
+              <div class="bg-purple-50 border border-purple-200 rounded-xl p-3"><p class="text-[11px] font-medium text-purple-700">Total Request PM</p><p id="kpiPmTotal" class="text-xl font-bold text-purple-950 mt-0.5 tabular-nums">0</p></div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3"><p class="text-[11px] font-medium text-amber-700">Menunggu / Diproses</p><p id="kpiPmProgress" class="text-xl font-bold text-amber-950 mt-0.5 tabular-nums">0</p></div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><p class="text-[11px] font-medium text-emerald-700">Selesai</p><p id="kpiPmSuccess" class="text-xl font-bold text-emerald-950 mt-0.5 tabular-nums">0</p></div>
+              <div class="bg-rose-50 border border-rose-200 rounded-xl p-3"><p class="text-[11px] font-medium text-rose-700">Batal</p><p id="kpiPmFailed" class="text-xl font-bold text-rose-950 mt-0.5 tabular-nums">0</p></div>
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="relative">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                <input id="pmSearchInput" type="text" placeholder="Cari kode, instansi, sales, PM, produk..." class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
-              </div>
-              <select id="pmFilterOfficer" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
-                <option value="">Semua PM Pengampu</option>
-              </select>
+              <input id="pmSearchInput" type="text" placeholder="Cari kode, instansi, sales, PM..." class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
+              <select id="pmFilterOfficer" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white"><option value="">Semua PM Pengampu</option></select>
               <select id="pmFilterStatus" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
                 <option value="">Semua Status Aktif PM</option>
                 <option value="Request PM">Request PM</option>
@@ -461,19 +341,17 @@
               </select>
             </div>
           </div>
-
           <div id="pmGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-
           <div id="pmTableWrap" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
                     <th class="py-3 px-4">Kode &amp; Instansi</th>
                     <th class="py-3 px-4">Sales &amp; Tgl Request</th>
                     <th class="py-3 px-4">PM Pengampu</th>
-                    <th class="py-3 px-4">Keterangan Request Produk</th>
-                    <th class="py-3 px-4">Tgl WA ke PM</th>
+                    <th class="py-3 px-4">Keterangan Produk</th>
+                    <th class="py-3 px-4">Tgl WA PM</th>
                     <th class="py-3 px-4">Status</th>
                     <th class="py-3 px-4 text-right">Aksi</th>
                   </tr>
@@ -482,24 +360,11 @@
               </table>
             </div>
           </div>
-
-          <div id="pmEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">
-            Belum ada data aktif Request PM yang sesuai filter.
-          </div>
+          <div id="pmEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">Belum ada data aktif Request PM.</div>
         </section>
 
-        <!-- VIEW 4: FOLLOW-UP WA MINGGUAN -->
+        <!-- VIEW 4: FOLLOW-UP WA -->
         <section id="view-followup" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">Follow-Up Mingguan WA Sales</h3>
-              <p class="text-xs text-slate-500">Otomatis menarik daftar sales yang memiliki submit Request Sales atau Program Penugasan Pusat.</p>
-            </div>
-            <button type="button" id="btnGoSalesDb" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-50 border border-indigo-200 text-indigo-700">
-              <i data-lucide="users" class="w-3.5 h-3.5"></i>
-              <span>Kelola Database Sales</span>
-            </button>
-          </div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
               <div class="p-3.5 border-b border-slate-200 bg-slate-50 space-y-2">
@@ -510,31 +375,24 @@
                     <option value="Belum Di-WA">Belum Di-WA</option>
                     <option value="Menunggu Balasan">Menunggu Balasan</option>
                     <option value="Sudah Lapor">Sudah Lapor</option>
-                    <option value="Butuh Eskalasi">Butuh Eskalasi</option>
                   </select>
                 </div>
-                <input id="waSearchSales" type="text" placeholder="Cari ID, nama sales, atau area..." class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white" />
+                <input id="waSearchSales" type="text" placeholder="Cari ID, nama sales, area..." class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white" />
               </div>
-              <div id="salesFollowUpList" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto"></div>
+              <div id="salesFollowUpList" class="divide-y divide-slate-100 max-h-[520px] overflow-y-auto"></div>
             </div>
             <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span id="selSalesIdTag" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">-</span>
-                    <h4 id="selSalesName" class="text-base font-bold text-slate-900">-</h4>
-                    <span id="selSalesBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">-</span>
-                  </div>
-                  <p id="selSalesMeta" class="text-xs text-slate-500 mt-0.5">-</p>
+              <div class="border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                  <span id="selSalesIdTag" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">-</span>
+                  <h4 id="selSalesName" class="text-base font-bold text-slate-900">-</h4>
+                  <span id="selSalesBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">-</span>
                 </div>
-                <button type="button" id="btnEditSales" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Edit Sales</button>
+                <p id="selSalesMeta" class="text-xs text-slate-500 mt-0.5">-</p>
               </div>
               <textarea id="waMessageDraft" rows="6" class="w-full p-3 text-xs leading-relaxed rounded-xl border border-slate-300 bg-slate-50"></textarea>
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex gap-2">
-                  <button type="button" id="btnCopyWA" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Salin Pesan</button>
-                  <button type="button" id="btnOpenWA" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Kirim via WhatsApp</button>
-                </div>
+                <button type="button" id="btnOpenWA" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Kirim via WhatsApp</button>
                 <button type="button" id="btnLogVisitResult" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Catat Hasil Kunjungan</button>
               </div>
             </div>
@@ -543,35 +401,23 @@
 
         <!-- VIEW 5: DATABASE SALES -->
         <section id="view-salesdb" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Database Tim Sales Nasional</h3>
-                <p class="text-xs text-slate-500">Kelola data sales dengan auto-generate ID (SP, SR, MP, AM, BM, RKN).</p>
-              </div>
-              <button type="button" id="btnAddSalesFromDb" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">+ Input Sales Baru</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input id="salesDbSearch" type="text" placeholder="Cari ID, Nama Sales, No WA, Area..." class="sm:col-span-2 px-3 py-2 text-xs rounded-lg border border-slate-300" />
-              <select id="salesDbFilterRole" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
-                <option value="">Semua Jabatan</option>
-                <option value="SP">Sales Pemerintah (SP)</option>
-                <option value="SR">Sales Reguler (SR)</option>
-                <option value="MP">Manager Pemasaran (MP)</option>
-                <option value="AM">Area Manager (AM)</option>
-                <option value="BM">Branch Manager (BM)</option>
-                <option value="RKN">Rekanan (RKN)</option>
-              </select>
-            </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="salesDbSearch" type="text" placeholder="Cari ID, Nama Sales, No WA, Area..." class="sm:col-span-2 px-3 py-2 text-xs rounded-lg border border-slate-300" />
+            <select id="salesDbFilterRole" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
+              <option value="">Semua Jabatan</option>
+              <option value="SP">Sales Pemerintah (SP)</option>
+              <option value="SR">Sales Reguler (SR)</option>
+              <option value="MP">Manager Pemasaran (MP)</option>
+            </select>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
               <span class="font-bold text-slate-800">Daftar Database Sales</span>
               <span id="salesDbCountBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">0 Data</span>
             </div>
-            <div class="overflow-x-auto max-h-[540px] overflow-y-auto">
+            <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
-                <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
+                <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
                   <tr>
                     <th class="py-3 px-4">ID Sales</th>
                     <th class="py-3 px-4">Jabatan</th>
@@ -579,7 +425,6 @@
                     <th class="py-3 px-4">No. WA</th>
                     <th class="py-3 px-4">Area</th>
                     <th class="py-3 px-4">Submit</th>
-                    <th class="py-3 px-4 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="salesDbTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -590,21 +435,9 @@
 
         <!-- VIEW 5B: DATABASE PM -->
         <section id="view-pmdb" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Database Product Manager (PM)</h3>
-                <p class="text-xs text-slate-500">Auto-generate ID PM berdasarkan kategori PM.</p>
-              </div>
-              <div class="flex gap-2">
-                <button type="button" id="btnGoMasterFromPmDb" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Atur Kategori PM</button>
-                <button type="button" id="btnAddPmFromDb" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-purple-600 text-white">+ Input PM Baru</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input id="pmDbSearch" type="text" placeholder="Cari ID PM, Kategori, Nama PM, WA..." class="sm:col-span-2 px-3 py-2 text-xs rounded-lg border border-slate-300" />
-              <select id="pmDbFilterCat" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white"><option value="">Semua Kategori PM</option></select>
-            </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="pmDbSearch" type="text" placeholder="Cari ID PM, Kategori, Nama PM..." class="sm:col-span-2 px-3 py-2 text-xs rounded-lg border border-slate-300" />
+            <select id="pmDbFilterCat" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white"><option value="">Semua Kategori PM</option></select>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
@@ -620,7 +453,6 @@
                     <th class="py-3 px-4">Nama PM</th>
                     <th class="py-3 px-4">No. WA</th>
                     <th class="py-3 px-4">Beban Request</th>
-                    <th class="py-3 px-4 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="pmDbTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -633,42 +465,39 @@
         <section id="view-mastercombo" class="hidden space-y-5">
           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">Pengaturan Master Data &amp; Combo Box Aplikasi</h3>
-              <p class="text-xs text-slate-500">Tambah, edit, atau hapus opsi dropdown pada seluruh menu aplikasi secara langsung.</p>
+              <h3 class="text-sm font-bold text-slate-900">Pengaturan Master Data &amp; Combo Box</h3>
+              <p class="text-xs text-slate-500">Tambah atau hapus opsi dropdown pada seluruh menu aplikasi.</p>
             </div>
             <button type="button" id="btnResetComboDefaults" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Pulihkan Opsi Default</button>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
-              <h4 class="text-sm font-bold text-slate-900">1. Kategori PM &amp; Kepanjangannya</h4>
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+              <h4 class="text-sm font-bold text-slate-900">1. Kategori PM</h4>
               <form id="formAddMasterPmCat" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
                 <input name="code" required maxlength="8" placeholder="Kode (IPE)" class="sm:col-span-4 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 uppercase font-mono" />
                 <input name="label" required placeholder="Kepanjangan Kategori..." class="sm:col-span-5 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
                 <button type="submit" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-semibold">+ Tambah</button>
               </form>
-              <div id="masterPmCatList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden max-h-64 overflow-y-auto"></div>
+              <div id="masterPmCatList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden max-h-60 overflow-y-auto"></div>
             </div>
-
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
-              <h4 class="text-sm font-bold text-slate-900">2. Kategori Kebutuhan &amp; Auto-Status Request</h4>
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+              <h4 class="text-sm font-bold text-slate-900">2. Kategori Kebutuhan &amp; Auto-Status</h4>
               <form id="formAddMasterReqCat" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
                 <input name="name" required placeholder="Nama Kategori..." class="sm:col-span-5 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
                 <select id="masterReqCatAutoStatusSel" name="autoStatus" class="sm:col-span-4 px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"></select>
                 <button type="submit" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">+ Tambah</button>
               </form>
-              <div id="masterReqCatList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden max-h-64 overflow-y-auto"></div>
+              <div id="masterReqCatList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden max-h-60 overflow-y-auto"></div>
             </div>
-
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
               <h4 class="text-sm font-bold text-slate-900">3. Combo Status Request &amp; Penugasan</h4>
               <form id="formAddMasterReqStatus" class="flex gap-2">
                 <input name="name" required placeholder="Nama status baru..." class="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
                 <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold">+ Tambah</button>
               </form>
-              <div id="masterReqStatusList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden max-h-64 overflow-y-auto"></div>
+              <div id="masterReqStatusList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden max-h-60 overflow-y-auto"></div>
             </div>
-
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
               <h4 class="text-sm font-bold text-slate-900">4. Combo SIRUP &amp; Hasil Kunjungan Sales</h4>
               <form id="formAddMasterSimpleOption" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
                 <select name="group" class="sm:col-span-5 px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
@@ -680,7 +509,7 @@
                 <input name="value" required placeholder="Nama opsi baru..." class="sm:col-span-4 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
                 <button type="submit" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">+ Tambah</button>
               </form>
-              <div id="masterSimpleOptionsContainer" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+              <div id="masterSimpleOptionsContainer" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
             </div>
           </div>
         </section>
@@ -691,11 +520,9 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">Rekapitulasi Laporan Hasil Kunjungan</h3>
-                <p class="text-xs text-slate-500">Update kunjungan instansi &amp; sales yang sama otomatis digabung dalam 1 baris berurutan. Hijau muda = Closing, Merah muda = Batal / Kalah.</p>
+                <p class="text-xs text-slate-500">Update instansi &amp; sales yang sama otomatis digabung dalam 1 baris berurutan. Hijau muda = Closing, Merah muda = Batal / Kalah.</p>
               </div>
-              <div class="flex gap-2 no-print">
-                <button type="button" id="btnPrintReport" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700">Cetak / PDF</button>
-              </div>
+              <button type="button" id="btnPrintReport" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 no-print">Cetak / PDF</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 no-print">
               <input id="repSearch" type="text" placeholder="Cari instansi, sales, ringkasan..." class="px-3 py-2 text-xs rounded-lg border border-slate-300" />
@@ -712,49 +539,10 @@
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
               <h4 class="text-xs font-bold uppercase tracking-wider">Rekapitulasi Resmi Laporan Hasil Kunjungan Lapangan (NSM)</h4>
-              <span id="reportCountLabel" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15">0 Laporan</span>
+              <span id="reportCountLabel" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15">0 Instansi</span>
             </div>
             <div id="reportsListContainer" class="divide-y divide-slate-200"></div>
             <div id="reportsEmpty" class="hidden p-8 text-center text-xs text-slate-500">Belum ada riwayat laporan kunjungan yang sesuai filter.</div>
-          </div>
-        </section>
-
-        <!-- VIEW 7: MAIL MERGE PROPOSAL -->
-        <section id="view-mailmerge" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">Mail Merge Surat &amp; Proposal Massal</h3>
-              <p class="text-xs text-slate-500">Hasil tersimpan per file .docx dan otomatis menambahkan kolom <strong>Direktori_Penyimpanan</strong> pada Excel hasil.</p>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 space-y-2">
-                <label class="block text-xs font-bold text-slate-800">1. Sumber Database Excel (.xlsx / .csv)</label>
-                <input id="mmExcelInput" type="file" accept=".xlsx,.xls,.csv" class="w-full text-xs" />
-                <p id="mmExcelInfo" class="text-[11px] text-slate-500">Belum ada file Excel dipilih.</p>
-              </div>
-              <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 space-y-2">
-                <label class="block text-xs font-bold text-slate-800">2. Template Word (.docx)</label>
-                <input id="mmTemplateInput" type="file" accept=".docx" class="w-full text-xs" />
-                <p id="mmTemplateInfo" class="text-[11px] text-slate-500">Gunakan placeholder <code>{{NamaKolom}}</code>.</p>
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
-              <span id="mmCountLabel" class="text-xs font-bold text-slate-700">Terpilih: 0 / 0</span>
-              <div class="flex gap-2">
-                <button type="button" id="btnMmExportExcel" class="hidden px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-50 border border-indigo-200 text-indigo-700">Unduh Excel Hasil (.xlsx)</button>
-                <button type="button" id="btnMmRun" class="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white">Buat &amp; Simpan (.docx)</button>
-              </div>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="overflow-x-auto max-h-80 overflow-y-auto">
-              <table class="w-full text-left border-collapse">
-                <thead id="mmTableHead" class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase"></thead>
-                <tbody id="mmTableBody" class="divide-y divide-slate-100 text-xs">
-                  <tr><td class="p-8 text-center text-slate-400">Silakan unggah file Excel (.xlsx / .csv).</td></tr>
-                </tbody>
-              </table>
-            </div>
           </div>
         </section>
       </div>
@@ -789,8 +577,6 @@
     var pmViewMode = 'grid';
 
     const STORAGE_KEY = 'nsm_ai_copilot_v1';
-    const SUPABASE_CFG_KEY = 'nsm_supabase_cfg_v2';
-    const GITHUB_CFG_KEY = 'nsm_github_cfg_v1';
     const SIRUP_DETAIL_BASE_URL = 'https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/';
     const SALES_ROLE_MAP = { SP: 'Sales Pemerintah', SR: 'Sales Reguler', MP: 'Manager Pemasaran', AM: 'Area Manager', BM: 'Branch Manager', RKN: 'Rekanan' };
 
@@ -821,40 +607,34 @@
       { id: 'PM-IPE-01', kategoriPm: 'IPE', nama: 'Rizky Pratama', wa: '6281211112201' },
       { id: 'PM-PPL-01', kategoriPm: 'PPL', nama: 'Nadia Safitri', wa: '6281211112202' },
       { id: 'PM-ATS-01', kategoriPm: 'ATS', nama: 'Dimas Saputra', wa: '6281211112203' },
-      { id: 'PM-SKE-01', kategoriPm: 'SKE', nama: 'Fajar Nugroho', wa: '6281211112204' },
-      { id: 'PM-SMK-01', kategoriPm: 'SMK', nama: 'Intan Permata', wa: '6281211112205' },
-      { id: 'PM-MJC-01', kategoriPm: 'MJC', nama: 'Bagus Setiawan', wa: '6281211112206' }
+      { id: 'PM-SKE-01', kategoriPm: 'SKE', nama: 'Fajar Nugroho', wa: '6281211112204' }
     ];
 
     const DEFAULT_DATA = {
       comboConfig: JSON.parse(JSON.stringify(DEFAULT_COMBO_CONFIG)),
       pmList: JSON.parse(JSON.stringify(DEFAULT_PM_LIST)),
       sirup: [
-        { id: 'RUP-54829101', jenis: 'Barang', namaPaket: 'Pengadaan Buku Teks Pendamping Kurikulum Merdeka Jenjang SD/SMP', klpd: 'Kab. Klaten', satker: 'Dinas Pendidikan Kab. Klaten', pagu: 1450000000, metode: 'E-Purchasing', sumberDana: 'DAK', jadwal: 'Januari 2027', status: 'Peluang Baru', notes: 'Prioritas Katalog V6.' },
-        { id: 'RUP-54831244', jenis: 'Barang', namaPaket: 'Belanja Peralatan TIK & Chromebook Laboratorium Sekolah', klpd: 'Prov. Jawa Tengah', satker: 'Dinas Pendidikan dan Kebudayaan Prov. Jateng', pagu: 1850000000, metode: 'E-Purchasing', sumberDana: 'APBD', jadwal: 'Februari 2027', status: 'Sudah Di-assign', notes: 'Kompatibel etalase V6.' },
-        { id: 'RUP-54851902', jenis: 'Jasa Lainnya', namaPaket: 'Jasa Pengadaan Cetak Modul & Pelatihan Guru Literasi Numerasi', klpd: 'Kab. Sleman', satker: 'Dinas Pendidikan Kab. Sleman', pagu: 185000000, metode: 'Pengadaan Langsung', sumberDana: 'APBD', jadwal: 'Desember 2026', status: 'Follow-Up Sales', notes: 'Proses cepat.' }
+        { id: 'RUP-54829101', jenis: 'Barang', namaPaket: 'Pengadaan Buku Teks Pendamping Kurikulum Merdeka Jenjang SD/SMP', klpd: 'Kab. Klaten', satker: 'Dinas Pendidikan Kab. Klaten', pagu: 1450000000, metode: 'E-Purchasing', sumberDana: 'DAK', jadwal: 'Januari 2027', status: 'Peluang Baru' },
+        { id: 'RUP-54831244', jenis: 'Barang', namaPaket: 'Belanja Peralatan TIK & Chromebook Laboratorium Sekolah', klpd: 'Prov. Jawa Tengah', satker: 'Dinas Pendidikan Prov. Jateng', pagu: 1850000000, metode: 'E-Purchasing', sumberDana: 'APBD', jadwal: 'Februari 2027', status: 'Sudah Di-assign' }
       ],
       sales: [
-        { id: 'SP-01', roleCode: 'SP', jabatan: 'Sales Pemerintah', nama: 'Budi Santoso', area: 'Jawa Tengah (Solo Raya & Klaten)', wa: '6281234567890', waStatus: 'Belum Di-WA', lastWaSent: '-', history: [{ id: 'LAP-001', tanggal: '2026-12-18', sumberJenis: 'Request Sales', refId: 'REQ-101', judulProgram: 'Penawaran/RAB', instansi: 'Dinas Pendidikan Kab. Klaten', hasil: 'Prospek Panas', ringkasan: 'Proposal terkirim' }, { id: 'LAP-002', tanggal: '2026-12-30', sumberJenis: 'Request Sales', refId: 'REQ-101', judulProgram: 'Penawaran/RAB', instansi: 'Dinas Pendidikan Kab. Klaten', hasil: 'Closing', ringkasan: 'SPK terbit' }] },
-        { id: 'SP-02', roleCode: 'SP', jabatan: 'Sales Pemerintah', nama: 'Rina Wijaya', area: 'DI Yogyakarta (Sleman & Bantul)', wa: '6281398765432', waStatus: 'Menunggu Balasan', lastWaSent: '2026-12-23 07:45', history: [{ id: 'LAP-003', tanggal: '2026-12-17', sumberJenis: 'Request Sales', refId: 'REQ-102', judulProgram: 'Link Produk', instansi: 'Dinas Pendidikan Kab. Sleman', hasil: 'Prospek Panas', ringkasan: 'Kasi Kurikulum minta link e-Katalog' }] },
-        { id: 'SR-01', roleCode: 'SR', jabatan: 'Sales Reguler', nama: 'Andi Pratama', area: 'Semarang & Pantura', wa: '6281511223344', waStatus: 'Sudah Lapor', lastWaSent: '2026-12-23 08:05', history: [{ id: 'LAP-004', tanggal: '2026-12-23', sumberJenis: 'Program Penugasan Pusat', refId: 'PRG-201', judulProgram: 'Kunjungan Relasi', instansi: 'Dinas Pendidikan dan Kebudayaan Prov. Jateng', hasil: 'Batal / Kalah', ringkasan: 'Anggaran dialihkan' }] }
+        { id: 'SP-01', roleCode: 'SP', jabatan: 'Sales Pemerintah', nama: 'Budi Santoso', area: 'Jawa Tengah (Solo Raya & Klaten)', wa: '6281234567890', waStatus: 'Belum Di-WA', history: [{ id: 'LAP-001', tanggal: '2026-12-18', sumberJenis: 'Request Sales', refId: 'REQ-101', instansi: 'Dinas Pendidikan Kab. Klaten', hasil: 'Prospek Panas', ringkasan: 'Proposal terkirim' }, { id: 'LAP-002', tanggal: '2026-12-30', sumberJenis: 'Request Sales', refId: 'REQ-101', instansi: 'Dinas Pendidikan Kab. Klaten', hasil: 'Closing', ringkasan: 'SPK terbit' }] },
+        { id: 'SP-02', roleCode: 'SP', jabatan: 'Sales Pemerintah', nama: 'Rina Wijaya', area: 'DI Yogyakarta (Sleman & Bantul)', wa: '6281398765432', waStatus: 'Menunggu Balasan', history: [{ id: 'LAP-003', tanggal: '2026-12-17', sumberJenis: 'Request Sales', refId: 'REQ-102', instansi: 'Dinas Pendidikan Kab. Sleman', hasil: 'Prospek Panas', ringkasan: 'Kasi Kurikulum minta link e-Katalog' }] },
+        { id: 'SR-01', roleCode: 'SR', jabatan: 'Sales Reguler', nama: 'Andi Pratama', area: 'Semarang & Pantura', wa: '6281511223344', waStatus: 'Sudah Lapor', history: [{ id: 'LAP-004', tanggal: '2026-12-23', sumberJenis: 'Program Penugasan Pusat', refId: 'PRG-201', instansi: 'Dinas Pendidikan Prov. Jateng', hasil: 'Batal / Kalah', ringkasan: 'Anggaran dialihkan' }] }
       ],
       requests: [
-        { id: 'REQ-101', jenis: 'Request Sales', salesId: 'SP-01', bendera: 'PT Penerbit Intan Pariwara', instansi: 'Dinas Pendidikan Kab. Klaten', pagu: 1450000000, kategori: 'Penawaran/RAB', detail: 'RAB rincian buku teks pendamping SD/SMP.', prioritas: 'Tinggi', deadline: '2026-12-15', status: 'Selesai', sirupId: 'RUP-54829101', createdAt: '2026-12-10', statusHistory: [], pmPengampu: '[PM-IPE-01] Rizky Pratama', pmPengampuList: ['[PM-IPE-01] Rizky Pratama'], pmKeteranganProduk: 'Paket Buku SD/SMP', pmWaDate: '2026-12-12', pmCatatanHasil: 'Selesai', pmHistory: [] },
-        { id: 'REQ-102', jenis: 'Request Sales', salesId: 'SP-02', bendera: 'CV Mitra Edukasi Nusantara', instansi: 'Dinas Pendidikan Kab. Sleman', pagu: 185000000, kategori: 'Link Produk', detail: 'Link tayang produk e-Katalog 15 judul buku literasi numerasi.', prioritas: 'Tinggi', deadline: '2026-12-25', status: 'Request PM', sirupId: 'RUP-54851902', createdAt: '2026-12-20', statusHistory: [], pmPengampu: '[PM-PPL-01] Nadia Safitri', pmPengampuList: ['[PM-PPL-01] Nadia Safitri'], pmKeteranganProduk: '15 Judul Buku Literasi SD', pmWaDate: '2026-12-21', pmCatatanHasil: '', pmHistory: [] },
-        { id: 'PRG-201', jenis: 'Program Penugasan Pusat', salesId: 'SR-01', bendera: 'PT Nusantara Digital Edukasi', instansi: 'Dinas Pendidikan dan Kebudayaan Prov. Jateng', pagu: 1850000000, kategori: 'Kunjungan Relasi', detail: 'Penugasan visit PPK & Kabid Sarpras untuk paparan perangkat lab.', prioritas: 'Tinggi', deadline: '2026-12-27', status: 'Penugasan Sales', sirupId: 'RUP-54831244', createdAt: '2026-12-21', statusHistory: [], pmPengampu: '', pmPengampuList: [], pmKeteranganProduk: '', pmWaDate: '', pmCatatanHasil: '', pmHistory: [] }
+        { id: 'REQ-101', jenis: 'Request Sales', salesId: 'SP-01', bendera: 'PT Intan Pariwara', instansi: 'Dinas Pendidikan Kab. Klaten', pagu: 1450000000, kategori: 'Penawaran/RAB', detail: 'RAB rincian buku teks pendamping SD/SMP.', prioritas: 'Tinggi', deadline: '2026-12-15', status: 'Selesai', sirupId: 'RUP-54829101', pmPengampu: '[PM-IPE-01] Rizky Pratama', pmPengampuList: ['[PM-IPE-01] Rizky Pratama'], pmKeteranganProduk: 'Paket Buku SD/SMP', pmWaDate: '2026-12-12', pmCatatanHasil: 'Selesai' },
+        { id: 'REQ-102', jenis: 'Request Sales', salesId: 'SP-02', bendera: 'CV Mitra Edukasi', instansi: 'Dinas Pendidikan Kab. Sleman', pagu: 185000000, kategori: 'Link Produk', detail: 'Link tayang produk e-Katalog 15 judul buku literasi.', prioritas: 'Tinggi', deadline: '2026-12-25', status: 'Request PM', sirupId: 'RUP-54851902', pmPengampu: '[PM-PPL-01] Nadia Safitri', pmPengampuList: ['[PM-PPL-01] Nadia Safitri'], pmKeteranganProduk: '15 Judul Buku Literasi SD', pmWaDate: '2026-12-21', pmCatatanHasil: '' },
+        { id: 'PRG-201', jenis: 'Program Penugasan Pusat', salesId: 'SR-01', bendera: 'PT Nusantara Digital', instansi: 'Dinas Pendidikan Prov. Jateng', pagu: 1850000000, kategori: 'Kunjungan Relasi', detail: 'Penugasan visit PPK & Kabid Sarpras.', prioritas: 'Tinggi', deadline: '2026-12-27', status: 'Penugasan Sales', sirupId: 'RUP-54831244', pmPengampu: '', pmPengampuList: [], pmKeteranganProduk: '', pmWaDate: '', pmCatatanHasil: '' }
       ]
     };
 
     function getComboCfg() { return (state && state.comboConfig) ? state.comboConfig : JSON.parse(JSON.stringify(DEFAULT_COMBO_CONFIG)); }
     function getRequestStatuses() { const l = getComboCfg().requestStatuses; return (Array.isArray(l) && l.length) ? l : [...DEFAULT_COMBO_CONFIG.requestStatuses]; }
-    function getPmCategoryMap() { const m = {}; (getComboCfg().pmCategories || []).forEach(c => { if (c && c.code) m[c.code.toUpperCase()] = { label: c.label || c.code.toUpperCase() }; }); return m; }
-    function getPmCategoryCodes() { return (getComboCfg().pmCategories || []).map(c => c.code.toUpperCase()); }
     function getRequestCategoryConfigs() { return getComboCfg().requestCategories || DEFAULT_COMBO_CONFIG.requestCategories; }
     function getPmList() { return (state && Array.isArray(state.pmList)) ? state.pmList : JSON.parse(JSON.stringify(DEFAULT_PM_LIST)); }
     function escapeHtml(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
     function getTodayISO() { const n = new Date(); return new Date(n.getTime() - n.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
-    function normalizePhone(raw) { let d = String(raw || '').replace(/[^\d]/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); return d; }
     function normalizeExcelDate(val, fb = '') { if (!val) return fb; const s = String(val).trim(); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : fb || s; }
     function getSirupDetailUrl(id) { return SIRUP_DETAIL_BASE_URL + encodeURIComponent(String(id || '').replace(/[^\d]/g, '') || id); }
     function normalizeJenisRequest(raw) { return String(raw || '').toLowerCase().includes('pusat') ? 'Program Penugasan Pusat' : 'Request Sales'; }
@@ -875,39 +655,11 @@
       return [...new Set(arr.map(x => String(x || '').trim()).filter(Boolean))];
     }
     function getItemPmPengampuDisplay(item) { return getItemPmPengampuList(item).join(', '); }
-    function findPmByNameOrLabel(val) {
-      const t = String(val || '').trim().toLowerCase();
-      return getPmList().find(p => p.nama.toLowerCase() === t || p.id.toLowerCase() === t || formatPmLabel(p).toLowerCase() === t) || null;
-    }
-    function generateNextPmId(cat = 'IPE') {
-      const prefix = `PM-${String(cat).toUpperCase()}-`;
-      const nums = getPmList().map(p => String(p.id).toUpperCase()).filter(id => id.startsWith(prefix)).map(id => parseInt(id.slice(prefix.length), 10)).filter(n => !isNaN(n));
-      return prefix + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(2, '0');
-    }
-    function generateNextSalesId(role = 'SP') {
-      const prefix = `${String(role).toUpperCase()}-`;
-      const nums = (state?.sales || []).map(s => String(s.id).toUpperCase()).filter(id => id.startsWith(prefix)).map(id => parseInt(id.slice(prefix.length), 10)).filter(n => !isNaN(n));
-      return prefix + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(2, '0');
-    }
     function formatRupiah(n) { const v = Number(n) || 0; return v >= 1e9 ? 'Rp ' + (v / 1e9).toFixed(2).replace('.', ',') + ' M' : v >= 1e6 ? 'Rp ' + Math.round(v / 1e6).toLocaleString('id-ID') + ' Jt' : 'Rp ' + v.toLocaleString('id-ID'); }
     function formatRupiahFull(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
-    function calcAiScore(pkg) {
-      let s = 50;
-      if (pkg.metode === 'E-Purchasing') s += 25; else if (pkg.metode === 'Pengadaan Langsung') s += 20; else s += 10;
-      if (pkg.pagu >= 1e9) s += 15; else if (pkg.pagu >= 3e8) s += 10;
-      return Math.min(99, s);
-    }
+    function calcAiScore(pkg) { let s = 50; if (pkg.metode === 'E-Purchasing') s += 25; else if (pkg.metode === 'Pengadaan Langsung') s += 20; if (pkg.pagu >= 1e9) s += 15; return Math.min(99, s); }
     function getUnifiedStatusBadgeClass(st) {
-      const m = {
-        'Request PM': 'bg-purple-50 text-purple-700 border-purple-200',
-        'Request NSM': 'bg-amber-50 text-amber-700 border-amber-200',
-        'Penugasan Sales': 'bg-sky-50 text-sky-700 border-sky-200',
-        'Diproses PM': 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
-        'Diproses NSM': 'bg-orange-50 text-orange-700 border-orange-200',
-        'Terkirim ke Sales': 'bg-indigo-50 text-indigo-700 border-indigo-200',
-        'Selesai': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        'Batal': 'bg-rose-50 text-rose-700 border-rose-200'
-      };
+      const m = { 'Request PM': 'bg-purple-50 text-purple-700 border-purple-200', 'Request NSM': 'bg-amber-50 text-amber-700 border-amber-200', 'Penugasan Sales': 'bg-sky-50 text-sky-700 border-sky-200', 'Diproses PM': 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200', 'Selesai': 'bg-emerald-50 text-emerald-700 border-emerald-200', 'Batal': 'bg-rose-50 text-rose-700 border-rose-200' };
       return m[st] || 'bg-slate-100 text-slate-700 border-slate-200';
     }
 
@@ -916,7 +668,6 @@
       const p = typeof raw === 'string' ? JSON.parse(raw) : raw;
       if (!p || !Array.isArray(p.sirup) || !Array.isArray(p.sales) || !Array.isArray(p.requests)) return null;
       p.comboConfig = { ...JSON.parse(JSON.stringify(DEFAULT_COMBO_CONFIG)), ...(p.comboConfig || {}) };
-      if (!Array.isArray(p.comboConfig.requestStatuses) || !p.comboConfig.requestStatuses.length) p.comboConfig.requestStatuses = [...DEFAULT_COMBO_CONFIG.requestStatuses];
       if (!Array.isArray(p.pmList) || !p.pmList.length) p.pmList = JSON.parse(JSON.stringify(DEFAULT_PM_LIST));
       return p;
     }
@@ -954,7 +705,7 @@
 
     function switchTab(tab) {
       activeTab = tab;
-      ['dashboard', 'sirup', 'requests', 'pmreq', 'followup', 'salesdb', 'pmdb', 'mastercombo', 'reports', 'mailmerge'].forEach(t => {
+      ['dashboard', 'sirup', 'requests', 'pmreq', 'followup', 'salesdb', 'pmdb', 'mastercombo', 'reports'].forEach(t => {
         document.getElementById(`view-${t}`)?.classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -969,14 +720,32 @@
     }
 
     function getActiveSubmitSales() { return (state.sales || []).filter(s => (state.requests || []).some(r => r.salesId === s.id)); }
+
     function getAllVisitReports() {
       const list = [];
+      let seq = 0;
       (state.sales || []).forEach(s => {
         (s.history || []).forEach(h => {
-          list.push({ id: h.id || '-', tanggal: h.tanggal || '-', salesId: s.id, salesNama: s.nama, salesArea: s.area, sumberJenis: normalizeJenisRequest(h.sumberJenis), refId: h.refId || '-', instansi: h.instansi || '-', hasil: h.hasil || '-', ringkasan: h.ringkasan || '-' });
+          seq += 1;
+          list.push({
+            _seq: seq,
+            id: h.id || '-',
+            tanggal: h.tanggal || '-',
+            salesId: s.id,
+            salesNama: s.nama,
+            salesArea: s.area,
+            sumberJenis: normalizeJenisRequest(h.sumberJenis),
+            refId: h.refId || '-',
+            instansi: h.instansi || '-',
+            hasil: h.hasil || '-',
+            ringkasan: h.ringkasan || '-'
+          });
         });
       });
-      return list.sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+      return list.sort((a, b) => {
+        const cmp = String(b.tanggal).localeCompare(String(a.tanggal));
+        return cmp !== 0 ? cmp : (b._seq - a._seq);
+      });
     }
 
     function renderBadges() {
@@ -1002,29 +771,6 @@
       set('kpiWaDone', `${waDone} / ${activeSales.length}`);
       set('kpiWaPct', `${activeSales.length ? Math.round((waDone / activeSales.length) * 100) : 0}% sales aktif sudah lapor`);
       set('kpiHotVisits', getAllVisitReports().filter(h => h.hasil === 'Prospek Panas').length);
-
-      const reqSales = state.requests.filter(r => r.jenis === 'Request Sales');
-      const progPusat = state.requests.filter(r => r.jenis === 'Program Penugasan Pusat');
-      const pSales = reqSales.reduce((a, r) => a + (Number(r.pagu) || 0), 0);
-      const pPusat = progPusat.reduce((a, r) => a + (Number(r.pagu) || 0), 0);
-      set('kpiPaguRequestSales', formatRupiahFull(pSales));
-      set('kpiCountRequestSales', `${reqSales.length} submit Request Sales`);
-      set('kpiPaguPenugasanPusat', formatRupiahFull(pPusat));
-      set('kpiCountPenugasanPusat', `${progPusat.length} submit Program Penugasan Pusat`);
-      set('kpiPaguGabunganSubmit', formatRupiahFull(pSales + pPusat));
-      set('kpiCountGabunganSubmit', `Total ${state.requests.length} submit aktif & selesai`);
-
-      const briefEl = document.getElementById('aiBriefList');
-      if (briefEl) {
-        const pmPending = state.requests.filter(r => isPmRequestItem(r) && !['selesai', 'batal'].includes(String(r.status || '').toLowerCase())).length;
-        const nsmPending = state.requests.filter(r => !isPmRequestItem(r) && !['selesai', 'batal'].includes(String(r.status || '').toLowerCase())).length;
-        briefEl.innerHTML = `
-          <div class="bg-white/10 border border-white/15 rounded-xl p-3.5"><span class="text-[10px] uppercase font-semibold text-indigo-300">Request NSM Aktif</span><h4 class="text-sm font-bold mt-0.5">${nsmPending} Request Menunggu</h4><p class="text-xs text-slate-300 mt-1">Tindak lanjuti melalui tombol Update NSM.</p></div>
-          <div class="bg-white/10 border border-white/15 rounded-xl p-3.5"><span class="text-[10px] uppercase font-semibold text-indigo-300">Antrean Request PM</span><h4 class="text-sm font-bold mt-0.5">${pmPending} Request PM Aktif</h4><p class="text-xs text-slate-300 mt-1">Pantau pengampu PM dan status tindak lanjut.</p></div>
-          <div class="bg-white/10 border border-white/15 rounded-xl p-3.5"><span class="text-[10px] uppercase font-semibold text-indigo-300">Follow-Up WA</span><h4 class="text-sm font-bold mt-0.5">${activeSales.length - waDone} Sales Belum Lapor</h4><p class="text-xs text-slate-300 mt-1">Segera kirim pengingat WA mingguan.</p></div>
-        `;
-      }
-
       renderDashboardMonitoring();
     }
 
@@ -1032,12 +778,20 @@
       const tbody = document.getElementById('dashboardMonitoringBody');
       if (!tbody) return;
       const q = (document.getElementById('monitoringSearchInput')?.value || '').trim().toLowerCase();
+      const fSource = document.getElementById('monitoringFilterSource')?.value || '';
+      const fJenis = document.getElementById('monitoringFilterJenis')?.value || '';
+
       const doneReqs = state.requests.filter(r => {
         if (String(r.status || '').toLowerCase() !== 'selesai') return false;
+        const isPm = isPmRequestItem(r);
+        if (fSource === 'PM' && !isPm) return false;
+        if (fSource === 'NSM' && isPm) return false;
+        if (fJenis && r.jenis !== fJenis) return false;
         if (!q) return true;
         const s = state.sales.find(x => x.id === r.salesId);
         return [r.id, r.jenis, r.instansi, r.kategori, r.detail, s ? `${s.id} ${s.nama} ${s.area}` : ''].join(' ').toLowerCase().includes(q);
       });
+
       document.getElementById('monitoringCountBadge').textContent = `${doneReqs.length} Selesai`;
       const totalPages = Math.max(1, Math.ceil(doneReqs.length / MONITORING_PAGE_SIZE));
       if (monitoringPage > totalPages) monitoringPage = totalPages;
@@ -1049,13 +803,16 @@
 
       tbody.innerHTML = '';
       if (!pageItems.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-8 px-4 text-center text-xs text-slate-500">Belum ada data berstatus <strong>Selesai</strong>. Ubah status di menu Request &amp; Penugasan / Request PM menjadi <strong>Selesai</strong> agar otomatis masuk ke sini.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 px-4 text-center text-xs text-slate-500">Belum ada data berstatus <strong>Selesai</strong>.</td></tr>';
         return;
       }
+
       const allReports = getAllVisitReports();
       pageItems.forEach(r => {
         const sales = state.sales.find(s => s.id === r.salesId);
-        const latestVisit = allReports.find(v => v.refId === r.id) || null;
+        const latestVisit = allReports.find(v => v.refId === r.id)
+          || (sales ? allReports.find(v => v.salesId === sales.id && String(v.instansi || '').trim().toLowerCase() === String(r.instansi || '').trim().toLowerCase()) : null)
+          || null;
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50/80 align-top';
         tr.innerHTML = `
@@ -1064,9 +821,16 @@
           <td class="py-3 px-3 break-words">${sales ? `<span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${escapeHtml(sales.id)}</span> <span class="font-bold">${escapeHtml(sales.nama)}</span><p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(sales.area)}</p>` : '-'}</td>
           <td class="py-3 px-3 font-bold text-emerald-700 tabular-nums break-words">${formatRupiahFull(r.pagu)}</td>
           <td class="py-3 px-3 break-words">${latestVisit ? `<p class="text-[11px] text-slate-800 font-bold">${escapeHtml(latestVisit.hasil)} <span class="font-normal text-slate-500">(${escapeHtml(latestVisit.tanggal)})</span></p><p class="text-[11px] text-slate-600 mt-0.5 line-clamp-2">${escapeHtml(latestVisit.ringkasan)}</p>` : '<p class="text-[11px] text-amber-700 font-medium">Belum ada laporan kunjungan lanjutan</p>'}</td>
-          <td class="py-3 px-3 text-right whitespace-nowrap"><div class="inline-flex gap-1"><button type="button" data-action="visit" class="px-2 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold">Catat Visit</button><button type="button" data-action="wa" class="px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold">WA</button></div></td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1 justify-end">
+              <button type="button" data-action="visit" class="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white" title="Catat Visit"><i data-lucide="file-check-2" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-action="edit" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" title="Edit Request"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Follow-Up WA"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </td>
         `;
         tr.querySelector('[data-action="visit"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; openLogVisitModal(r); });
+        tr.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
         tr.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
         tbody.appendChild(tr);
       });
@@ -1100,18 +864,13 @@
 
     function renderRequests() {
       const sel = document.getElementById('reqFilterStatus');
-      if (sel) {
-        const cur = sel.value;
-        sel.innerHTML = '<option value="">Semua Status Aktif NSM</option>' + getRequestStatuses().map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
-        sel.value = cur;
-      }
+      if (sel) { const cur = sel.value; sel.innerHTML = '<option value="">Semua Status Aktif NSM</option>' + getRequestStatuses().map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join(''); sel.value = cur; }
       const leg = document.getElementById('reqAutoStatusLegend');
       if (leg) leg.innerHTML = '<span class="font-bold text-slate-800">Auto-Status Kategori:</span>' + getRequestCategoryConfigs().map(c => `<span class="px-2 py-0.5 rounded-md border font-semibold ${getUnifiedStatusBadgeClass(c.autoStatus)}">${escapeHtml(c.name)} &rarr; ${escapeHtml(c.autoStatus)}</span>`).join('');
 
       const fJenis = document.getElementById('reqFilterJenis')?.value || '';
       const q = (document.getElementById('reqSearchInput')?.value || '').trim().toLowerCase();
       const fStatus = document.getElementById('reqFilterStatus')?.value || '';
-
       const filtered = state.requests.filter(r => {
         const stLow = String(r.status || '').toLowerCase();
         if (!fStatus && (stLow === 'selesai' || stLow === 'batal' || isPmRequestItem(r))) return false;
@@ -1121,8 +880,8 @@
       });
 
       const grid = document.getElementById('requestsGrid'), wrap = document.getElementById('requestsTableWrap'), tbody = document.getElementById('requestsTableBody'), empty = document.getElementById('requestsEmpty');
-      document.getElementById('btnReqViewGrid').className = `px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 ${reqViewMode === 'grid' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'}`;
-      document.getElementById('btnReqViewTable').className = `px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 ${reqViewMode === 'table' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'}`;
+      document.getElementById('btnReqViewGrid').className = `px-2.5 py-1.5 rounded-md text-xs font-semibold ${reqViewMode === 'grid' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'}`;
+      document.getElementById('btnReqViewTable').className = `px-2.5 py-1.5 rounded-md text-xs font-semibold ${reqViewMode === 'table' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'}`;
       grid.innerHTML = ''; tbody.innerHTML = '';
       if (!filtered.length) { grid.classList.add('hidden'); wrap.classList.add('hidden'); empty.classList.remove('hidden'); return; }
       empty.classList.add('hidden');
@@ -1133,22 +892,7 @@
           const s = state.sales.find(x => x.id === r.salesId);
           const card = document.createElement('div');
           card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
-          card.innerHTML = `
-            <div>
-              <div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div>
-              <h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4>
-              <p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p>
-              <div class="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">${r.bendera ? `<span class="px-2 py-0.5 rounded bg-purple-50 text-purple-700 font-semibold">${escapeHtml(r.bendera)}</span>` : ''}${r.pagu > 0 ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">${formatRupiahFull(r.pagu)}</span>` : ''}</div>
-              <p class="text-xs text-slate-600 mt-2">${escapeHtml(r.detail)}</p>
-            </div>
-            <div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2">
-              <span class="text-[11px] text-slate-500">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span>
-              <div class="flex gap-1.5">
-                <button type="button" data-action="wa" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">WA</button>
-                <button type="button" data-action="edit" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Update NSM</button>
-              </div>
-            </div>
-          `;
+          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.detail)}</p></div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex gap-1.5"><button type="button" data-action="wa" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">WA</button><button type="button" data-action="edit" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Update NSM</button></div></div>`;
           card.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
           card.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
           grid.appendChild(card);
@@ -1174,16 +918,10 @@
       document.getElementById('kpiPmFailed').textContent = allPm.filter(r => String(r.status || '').toLowerCase() === 'batal').length;
 
       const offSel = document.getElementById('pmFilterOfficer');
-      if (offSel) {
-        const cur = offSel.value;
-        offSel.innerHTML = '<option value="">Semua PM Pengampu</option>' + getPmList().map(p => `<option value="${escapeHtml(formatPmLabel(p))}">${escapeHtml(formatPmLabel(p))}</option>`).join('');
-        offSel.value = cur;
-      }
-
+      if (offSel) { const cur = offSel.value; offSel.innerHTML = '<option value="">Semua PM Pengampu</option>' + getPmList().map(p => `<option value="${escapeHtml(formatPmLabel(p))}">${escapeHtml(formatPmLabel(p))}</option>`).join(''); offSel.value = cur; }
       const q = (document.getElementById('pmSearchInput')?.value || '').trim().toLowerCase();
       const fOff = offSel?.value || '';
       const fSt = document.getElementById('pmFilterStatus')?.value || '';
-
       const filtered = allPm.filter(r => {
         const stLow = String(r.status || '').toLowerCase();
         if (!fSt && (stLow === 'selesai' || stLow === 'batal')) return false;
@@ -1194,8 +932,8 @@
       });
 
       const grid = document.getElementById('pmGrid'), wrap = document.getElementById('pmTableWrap'), tbody = document.getElementById('pmTableBody'), empty = document.getElementById('pmEmpty');
-      document.getElementById('btnPmViewGrid').className = `px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 ${pmViewMode === 'grid' ? 'bg-white text-purple-700 shadow-xs' : 'text-slate-600'}`;
-      document.getElementById('btnPmViewTable').className = `px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 ${pmViewMode === 'table' ? 'bg-white text-purple-700 shadow-xs' : 'text-slate-600'}`;
+      document.getElementById('btnPmViewGrid').className = `px-2.5 py-1.5 rounded-md text-xs font-semibold ${pmViewMode === 'grid' ? 'bg-white text-purple-700 shadow-xs' : 'text-slate-600'}`;
+      document.getElementById('btnPmViewTable').className = `px-2.5 py-1.5 rounded-md text-xs font-semibold ${pmViewMode === 'table' ? 'bg-white text-purple-700 shadow-xs' : 'text-slate-600'}`;
       grid.innerHTML = ''; tbody.innerHTML = '';
       if (!filtered.length) { grid.classList.add('hidden'); wrap.classList.add('hidden'); empty.classList.remove('hidden'); return; }
       empty.classList.add('hidden');
@@ -1206,19 +944,7 @@
           const s = state.sales.find(x => x.id === r.salesId);
           const card = document.createElement('div');
           card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
-          card.innerHTML = `
-            <div>
-              <div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-purple-700 font-bold">${escapeHtml(r.id)} • ${escapeHtml(r.kategori)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div>
-              <h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.instansi)}</h4>
-              <p class="text-[11px] text-slate-500 mt-0.5">Sales: <strong>${escapeHtml(s ? s.nama : '-')}</strong> • PM: <strong>${escapeHtml(getItemPmPengampuDisplay(r) || 'Belum dipilih')}</strong></p>
-              <p class="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg mt-2">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</p>
-            </div>
-            <div class="border-t border-slate-100 pt-3 flex justify-end gap-2">
-              <button type="button" data-action="wa" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">WA PM</button>
-              <button type="button" data-action="update" class="px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-semibold">Update PM</button>
-            </div>
-          `;
-          card.querySelector('[data-action="wa"]').addEventListener('click', () => sendWaToPm(r));
+          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-purple-700 font-bold">${escapeHtml(r.id)} • ${escapeHtml(r.kategori)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.instansi)}</h4><p class="text-[11px] text-slate-500 mt-0.5">Sales: <strong>${escapeHtml(s ? s.nama : '-')}</strong> • PM: <strong>${escapeHtml(getItemPmPengampuDisplay(r) || 'Belum dipilih')}</strong></p><p class="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg mt-2">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</p></div><div class="border-t border-slate-100 pt-3 flex justify-end gap-2"><button type="button" data-action="update" class="px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-semibold">Update PM</button></div>`;
           card.querySelector('[data-action="update"]').addEventListener('click', () => openManagePmModal(r));
           grid.appendChild(card);
         });
@@ -1235,19 +961,9 @@
       }
     }
 
-    function sendWaToPm(item) {
-      const pm = findPmByNameOrLabel(getItemPmPengampuList(item)[0]);
-      const msg = `Halo ${pm ? pm.nama : 'Tim PM'}, mohon tindak lanjut Request PM ${item.id} (${item.instansi} — ${item.kategori}).`;
-      item.pmWaDate = getTodayISO();
-      if (item.status === 'Request PM') item.status = 'Diproses PM';
-      saveState(); renderAll();
-      if (pm && pm.wa) window.open(`https://wa.me/${pm.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-      else showToast('Pesan WA PM siap.', 'info');
-    }
-
     function openAddRequestModal(prefillPkg = null) {
       const salesOpts = state.sales.map(s => `<option value="${escapeHtml(s.id)}">[${escapeHtml(s.id)}] ${escapeHtml(s.nama)}</option>`).join('');
-      const sirupOpts = '<option value="">-- Opsional: Kaitkan ke Paket SIRUP (Auto Pagu & Instansi) --</option>' + state.sirup.map(p => `<option value="${escapeHtml(p.id)}" data-pagu="${p.pagu}" data-satker="${escapeHtml(p.satker)}" data-paket="${escapeHtml(p.namaPaket)}" ${prefillPkg && prefillPkg.id === p.id ? 'selected' : ''}>${escapeHtml(p.id)} — ${escapeHtml(p.klpd)} (${formatRupiah(p.pagu)})</option>`).join('');
+      const sirupOpts = '<option value="">-- Opsional: Kaitkan ke Paket SIRUP --</option>' + state.sirup.map(p => `<option value="${escapeHtml(p.id)}" data-pagu="${p.pagu}" data-satker="${escapeHtml(p.satker)}" data-paket="${escapeHtml(p.namaPaket)}" ${prefillPkg && prefillPkg.id === p.id ? 'selected' : ''}>${escapeHtml(p.id)} — ${escapeHtml(p.klpd)} (${formatRupiah(p.pagu)})</option>`).join('');
       const catOpts = getRequestCategoryConfigs().map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
       const stOpts = getRequestStatuses().map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
       openModal('Catat Request Sales / Program Penugasan Pusat', `
@@ -1296,21 +1012,28 @@
           jenis, salesId: fd.get('salesId'), bendera: fd.get('bendera').trim(), instansi: fd.get('instansi').trim(),
           pagu: Number(fd.get('pagu')) || 0, kategori: fd.get('kategori'), detail: fd.get('detail').trim(),
           prioritas: fd.get('prioritas'), deadline: fd.get('deadline'), status: fd.get('status'),
-          sirupId: fd.get('sirupId') || '', createdAt: getTodayISO(), statusHistory: [],
-          pmPengampu: '', pmPengampuList: [], pmKeteranganProduk: fd.get('detail').trim(), pmWaDate: '', pmCatatanHasil: '', pmHistory: []
+          sirupId: fd.get('sirupId') || '', pmPengampu: '', pmPengampuList: [], pmKeteranganProduk: fd.get('detail').trim(), pmWaDate: '', pmCatatanHasil: ''
         });
-        saveState(); closeModal(); renderAll(); showToast(`Request disimpan dengan status "${fd.get('status')}".`, 'success');
+        saveState(); closeModal(); renderAll(); showToast(`Request disimpan (${fd.get('status')}).`, 'success');
       });
     }
 
     function openEditRequestModal(r) {
       const salesOpts = state.sales.map(s => `<option value="${escapeHtml(s.id)}" ${s.id === r.salesId ? 'selected' : ''}>[${escapeHtml(s.id)}] ${escapeHtml(s.nama)}</option>`).join('');
-      openModal(`Update NSM — ${r.id}`, `
+      const isDoneOrCancel = ['selesai', 'batal'].includes(String(r.status || '').trim().toLowerCase());
+      const statusOpts = isDoneOrCancel
+        ? `<option value="Selesai" ${r.status === 'Selesai' ? 'selected' : ''}>Selesai</option><option value="Batal" ${r.status === 'Batal' ? 'selected' : ''}>Batal</option>`
+        : `<option value="Selesai">Selesai</option><option value="Batal">Batal</option>`;
+      openModal(`Update / Edit Request — ${r.id}`, `
         <form id="formEditRequest" class="space-y-3 text-xs">
           <div><label class="block font-semibold mb-1">Instansi</label><input name="instansi" required value="${escapeHtml(r.instansi)}" class="w-full px-3 py-2 rounded-lg border" /></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block font-semibold mb-1">Bendera</label><input name="bendera" value="${escapeHtml(r.bendera || '')}" class="w-full px-3 py-2 rounded-lg border" /></div>
+            <div><label class="block font-semibold mb-1">Nilai Pagu (Rp)</label><input name="pagu" type="number" min="0" value="${Number(r.pagu) || 0}" class="w-full px-3 py-2 rounded-lg border tabular-nums" /></div>
+          </div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block font-semibold mb-1">Sales</label><select name="salesId" class="w-full px-3 py-2 rounded-lg border bg-white">${salesOpts}</select></div>
-            <div><label class="block font-semibold mb-1">Status NSM</label><select name="status" class="w-full px-3 py-2 rounded-lg border bg-white font-semibold"><option value="Selesai" ${r.status === 'Selesai' ? 'selected' : ''}>Selesai</option><option value="Batal" ${r.status === 'Batal' ? 'selected' : ''}>Batal</option></select></div>
+            <div><label class="block font-semibold mb-1">Status</label><select name="status" class="w-full px-3 py-2 rounded-lg border bg-white font-semibold">${statusOpts}</select></div>
           </div>
           <div><label class="block font-semibold mb-1">Detail</label><textarea name="detail" rows="2" class="w-full px-3 py-2 rounded-lg border">${escapeHtml(r.detail)}</textarea></div>
           <div class="flex justify-between pt-2">
@@ -1320,12 +1043,17 @@
         </form>
       `);
       document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
-      document.getElementById('deleteReqBtn').addEventListener('click', () => { state.requests = state.requests.filter(x => x.id !== r.id); saveState(); closeModal(); renderAll(); });
+      document.getElementById('deleteReqBtn').addEventListener('click', () => { state.requests = state.requests.filter(x => x.id !== r.id); saveState(); closeModal(); renderAll(); showToast(`${r.id} dihapus.`, 'info'); });
       document.getElementById('formEditRequest').addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
-        r.instansi = fd.get('instansi').trim(); r.salesId = fd.get('salesId'); r.status = fd.get('status'); r.detail = fd.get('detail').trim();
-        saveState(); closeModal(); renderAll(); showToast(`Status ${r.id} diperbarui menjadi "${r.status}".`, 'success');
+        r.instansi = fd.get('instansi').trim();
+        r.bendera = String(fd.get('bendera') || '').trim();
+        r.pagu = Number(fd.get('pagu')) || 0;
+        r.salesId = fd.get('salesId');
+        r.status = fd.get('status');
+        r.detail = fd.get('detail').trim();
+        saveState(); closeModal(); renderAll(); showToast(`Request ${r.id} diperbarui.`, 'success');
       });
     }
 
@@ -1356,20 +1084,26 @@
         item.pmPengampuList = chosen; item.pmPengampu = chosen.join(', ');
         item.pmKeteranganProduk = fd.get('pmKeteranganProduk').trim(); item.pmWaDate = fd.get('pmWaDate') || '';
         item.status = fd.get('status'); item.pmCatatanHasil = fd.get('pmCatatanHasil').trim();
-        saveState(); closeModal(); renderAll(); showToast(`Status PM ${item.id} diperbarui menjadi "${item.status}".`, 'success');
+        saveState(); closeModal(); renderAll(); showToast(`Status PM ${item.id} diperbarui.`, 'success');
       });
     }
 
     function openLogVisitModal(prefillReq = null) {
       const sales = state.sales.find(s => s.id === (prefillReq?.salesId || selectedSalesId)) || state.sales[0];
       if (!sales) return;
-      const resOpts = (getComboCfg().visitResults || DEFAULT_COMBO_CONFIG.visitResults).map(v => `<option>${escapeHtml(v)}</option>`).join('');
+      const resultsList = (getComboCfg().visitResults && getComboCfg().visitResults.length) ? getComboCfg().visitResults : DEFAULT_COMBO_CONFIG.visitResults;
+      const latestForReq = prefillReq
+        ? (getAllVisitReports().find(v => v.refId === prefillReq.id)
+          || getAllVisitReports().find(v => v.salesId === sales.id && String(v.instansi || '').trim().toLowerCase() === String(prefillReq.instansi || '').trim().toLowerCase()))
+        : null;
+      const currentHasil = latestForReq ? latestForReq.hasil : resultsList[0];
+      const resOpts = resultsList.map(v => `<option value="${escapeHtml(v)}" ${v === currentHasil ? 'selected' : ''}>${escapeHtml(v)}</option>`).join('');
       openModal(`Catat Hasil Kunjungan — ${sales.nama}`, `
         <form id="formLogVisit" class="space-y-3 text-xs">
           <div><label class="block font-semibold mb-1">Instansi</label><input name="instansi" required value="${prefillReq ? escapeHtml(prefillReq.instansi) : ''}" class="w-full px-3 py-2 rounded-lg border" /></div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block font-semibold mb-1">Tanggal Visit</label><input name="tanggal" type="date" value="${getTodayISO()}" class="w-full px-3 py-2 rounded-lg border" /></div>
-            <div><label class="block font-semibold mb-1">Hasil</label><select name="hasil" class="w-full px-3 py-2 rounded-lg border bg-white">${resOpts}</select></div>
+            <div><label class="block font-semibold mb-1">Hasil</label><select name="hasil" class="w-full px-3 py-2 rounded-lg border bg-white font-semibold">${resOpts}</select></div>
           </div>
           <div><label class="block font-semibold mb-1">Ringkasan</label><textarea name="ringkasan" required rows="3" class="w-full px-3 py-2 rounded-lg border"></textarea></div>
           <div class="flex justify-end gap-2"><button type="button" id="cancelModalBtn" class="px-3 py-2 rounded-lg border">Batal</button><button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Simpan</button></div>
@@ -1395,14 +1129,14 @@
 
       const groupedMap = new Map();
       getAllVisitReports().forEach(r => {
-        const key = `${r.instansi.toLowerCase()}__${r.salesId}`;
+        const key = `${String(r.instansi || '').trim().toLowerCase()}__${r.salesId}`;
         if (!groupedMap.has(key)) groupedMap.set(key, { instansi: r.instansi, salesId: r.salesId, salesNama: r.salesNama, sumberJenis: r.sumberJenis, updates: [], latest: r });
         groupedMap.get(key).updates.push(r);
       });
 
       const groups = Array.from(groupedMap.values()).filter(g => {
         const combined = g.updates.map(u => `${u.ringkasan} ${u.tanggal}`).join('; ');
-        const hay = `${g.instansi} ${g.salesNama} ${combined}`.toLowerCase();
+        const hay = `${g.instansi} ${g.salesNama} ${g.latest.hasil} ${combined}`.toLowerCase();
         return (!q || hay.includes(q)) && (!fS || g.salesId === fS) && (!fSrc || g.sumberJenis === fSrc) && (!fH || g.latest.hasil === fH);
       });
 
@@ -1416,7 +1150,7 @@
         const hLow = String(g.latest.hasil || '').toLowerCase();
         const rowBg = hLow === 'closing' ? 'bg-emerald-50 border-emerald-200' : (hLow.includes('batal') || hLow.includes('kalah')) ? 'bg-rose-50 border-rose-200' : 'bg-white';
         const badgeCls = hLow === 'closing' ? 'bg-emerald-600 text-white' : (hLow.includes('batal') || hLow.includes('kalah')) ? 'bg-rose-600 text-white' : 'bg-indigo-50 text-indigo-700';
-        const timeline = [...g.updates].sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal))).map(u => `${escapeHtml(u.ringkasan)} (${escapeHtml(u.tanggal)})`).join('; ');
+        const timeline = [...g.updates].sort((a, b) => { const cmp = String(a.tanggal).localeCompare(String(b.tanggal)); return cmp !== 0 ? cmp : (a._seq - b._seq); }).map(u => `${escapeHtml(u.ringkasan)} (${escapeHtml(u.tanggal)})`).join('; ');
         const row = document.createElement('div');
         row.className = `p-4 sm:p-5 space-y-1.5 border-b ${rowBg}`;
         row.innerHTML = `<div class="flex items-center justify-between gap-2 text-xs"><span class="font-bold text-slate-900">${escapeHtml(g.instansi)} (${escapeHtml(g.salesNama)})</span><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${escapeHtml(g.latest.hasil)}</span></div><p class="text-xs text-slate-700 leading-relaxed">${timeline}</p>`;
@@ -1459,7 +1193,7 @@
       tbody.innerHTML = '';
       filtered.forEach(s => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td class="py-3 px-4 font-mono font-bold text-indigo-700">${escapeHtml(s.id)}</td><td class="py-3 px-4">${escapeHtml(s.jabatan)}</td><td class="py-3 px-4 font-bold">${escapeHtml(s.nama)}</td><td class="py-3 px-4 font-mono">+${escapeHtml(s.wa)}</td><td class="py-3 px-4">${escapeHtml(s.area)}</td><td class="py-3 px-4">${state.requests.filter(r => r.salesId === s.id).length}</td><td class="py-3 px-4 text-right"><button type="button" class="px-2.5 py-1 rounded bg-slate-100 text-xs font-semibold">Edit</button></td>`;
+        tr.innerHTML = `<td class="py-3 px-4 font-mono font-bold text-indigo-700">${escapeHtml(s.id)}</td><td class="py-3 px-4">${escapeHtml(s.jabatan)}</td><td class="py-3 px-4 font-bold">${escapeHtml(s.nama)}</td><td class="py-3 px-4 font-mono">+${escapeHtml(s.wa)}</td><td class="py-3 px-4">${escapeHtml(s.area)}</td><td class="py-3 px-4">${state.requests.filter(r => r.salesId === s.id).length}</td>`;
         tbody.appendChild(tr);
       });
     }
@@ -1476,7 +1210,7 @@
       tbody.innerHTML = '';
       filtered.forEach(p => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td class="py-3 px-4 font-mono font-bold text-purple-700">${escapeHtml(p.id)}</td><td class="py-3 px-4">${escapeHtml(p.kategoriPm)}</td><td class="py-3 px-4 font-bold">${escapeHtml(p.nama)}</td><td class="py-3 px-4 font-mono">+${escapeHtml(p.wa)}</td><td class="py-3 px-4">${state.requests.filter(r => getItemPmPengampuList(r).some(l => l.includes(p.id))).length}</td><td class="py-3 px-4 text-right"><button type="button" class="px-2.5 py-1 rounded bg-slate-100 text-xs font-semibold">Edit</button></td>`;
+        tr.innerHTML = `<td class="py-3 px-4 font-mono font-bold text-purple-700">${escapeHtml(p.id)}</td><td class="py-3 px-4">${escapeHtml(p.kategoriPm)}</td><td class="py-3 px-4 font-bold">${escapeHtml(p.nama)}</td><td class="py-3 px-4 font-mono">+${escapeHtml(p.wa)}</td><td class="py-3 px-4">${state.requests.filter(r => getItemPmPengampuList(r).some(l => l.includes(p.id))).length}</td>`;
         tbody.appendChild(tr);
       });
     }
@@ -1491,19 +1225,16 @@
         pmEl.innerHTML = (cfg.pmCategories || []).map((c, i) => `<div class="px-3 py-2 flex justify-between items-center text-xs"><span><strong class="font-mono text-purple-700">${escapeHtml(c.code)}</strong> ${escapeHtml(c.label)}</span><button type="button" data-del="${i}" class="text-rose-600 font-semibold">Hapus</button></div>`).join('');
         pmEl.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { if (cfg.pmCategories.length <= 1) return; cfg.pmCategories.splice(Number(b.dataset.del), 1); saveState(); renderAll(); }));
       }
-
       const rcEl = document.getElementById('masterReqCatList');
       if (rcEl) {
         rcEl.innerHTML = (cfg.requestCategories || []).map((c, i) => `<div class="px-3 py-2 flex justify-between items-center text-xs"><span><strong>${escapeHtml(c.name)}</strong> <span class="text-[10px] px-1.5 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(c.autoStatus)}">&rarr; ${escapeHtml(c.autoStatus)}</span></span><button type="button" data-del="${i}" class="text-rose-600 font-semibold">Hapus</button></div>`).join('');
         rcEl.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { if (cfg.requestCategories.length <= 1) return; cfg.requestCategories.splice(Number(b.dataset.del), 1); saveState(); renderAll(); }));
       }
-
       const stEl = document.getElementById('masterReqStatusList');
       if (stEl) {
         stEl.innerHTML = getRequestStatuses().map((st, i) => `<div class="px-3 py-2 flex justify-between items-center text-xs"><span class="px-2 py-0.5 rounded-full border font-semibold ${getUnifiedStatusBadgeClass(st)}">${escapeHtml(st)}</span><button type="button" data-del="${i}" class="text-rose-600 font-semibold">Hapus</button></div>`).join('');
         stEl.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { if (cfg.requestStatuses.length <= 1) return; cfg.requestStatuses.splice(Number(b.dataset.del), 1); saveState(); renderAll(); }));
       }
-
       const spEl = document.getElementById('masterSimpleOptionsContainer');
       if (spEl) {
         const groups = [{ key: 'sirupMethods', label: 'Metode Pemilihan SIRUP' }, { key: 'sirupFunds', label: 'Sumber Dana SIRUP' }, { key: 'sirupTypes', label: 'Jenis Pengadaan SIRUP' }, { key: 'visitResults', label: 'Hasil Kunjungan Sales' }];
@@ -1546,12 +1277,9 @@
       on('btnExportAllXlsx', 'click', exportAllDatabaseXlsx);
       on('btnQuickAddReq', 'click', () => openAddRequestModal(null));
       on('btnQuickWA', 'click', () => switchTab('followup'));
-      on('btnGoSalesDb', 'click', () => switchTab('salesdb'));
-      on('btnGoPmDb', 'click', () => switchTab('pmdb'));
-      on('btnGoMasterFromPmDb', 'click', () => switchTab('mastercombo'));
-      on('btnManageMasterPm', 'click', () => switchTab('mastercombo'));
-      on('btnRefreshBrief', 'click', () => { renderDashboard(); showToast('Analisis diperbarui.', 'info'); });
       on('monitoringSearchInput', 'input', () => { monitoringPage = 1; renderDashboardMonitoring(); });
+      on('monitoringFilterSource', 'change', () => { monitoringPage = 1; renderDashboardMonitoring(); });
+      on('monitoringFilterJenis', 'change', () => { monitoringPage = 1; renderDashboardMonitoring(); });
       on('btnMonPrev', 'click', () => { if (monitoringPage > 1) { monitoringPage--; renderDashboardMonitoring(); } });
       on('btnMonNext', 'click', () => { monitoringPage++; renderDashboardMonitoring(); });
       ['sirupSearch', 'sirupFilterType', 'sirupFilterMethod', 'sirupFilterFund', 'sirupFilterScore'].forEach(id => on(id, 'input', renderSirup));
