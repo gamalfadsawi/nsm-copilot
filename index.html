@@ -249,6 +249,13 @@
                 <h3 class="text-sm font-bold text-slate-900">Analisa Peluang Pengadaan (SIRUP.INAPROC.ID)</h3>
                 <p class="text-xs text-slate-500">Klik kode RUP untuk membuka detail resmi di portal <code>sirup.inaproc.id</code>.</p>
               </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <input id="sirupExcelInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+                <button type="button" id="btnUploadSirupExcel" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>Upload SIRUP (.xlsx)</span>
+                </button>
+              </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <input id="sirupSearch" type="text" placeholder="Cari paket, kode RUP, satker..." class="px-3 py-2 text-xs rounded-lg border border-slate-300" />
@@ -267,11 +274,12 @@
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
-                    <th class="py-3 px-4">Kode RUP &amp; Paket</th>
-                    <th class="py-3 px-4">K/L/PD &amp; Satker</th>
-                    <th class="py-3 px-4">Pagu (Rp)</th>
-                    <th class="py-3 px-4">Metode &amp; Dana</th>
-                    <th class="py-3 px-4">Jadwal</th>
+                    <th class="py-3 px-4">Kode RUP &amp; Nama Paket</th>
+                    <th class="py-3 px-4">KLPD &amp; Satker</th>
+                    <th class="py-3 px-4">Nilai PAGU</th>
+                    <th class="py-3 px-4">Metode</th>
+                    <th class="py-3 px-4">Uraian Pekerjaan</th>
+                    <th class="py-3 px-4">Tanggal</th>
                     <th class="py-3 px-4">Skor AI</th>
                     <th class="py-3 px-4 text-right">Aksi</th>
                   </tr>
@@ -928,18 +936,132 @@
       const m = document.getElementById('sirupFilterMethod')?.value || '';
       const f = document.getElementById('sirupFilterFund')?.value || '';
       const ms = Number(document.getElementById('sirupFilterScore')?.value) || 0;
-      const filtered = state.sirup.filter(p => (!q || [p.id, p.namaPaket, p.klpd, p.satker].join(' ').toLowerCase().includes(q)) && (!t || p.jenis === t) && (!m || p.metode === m) && (!f || p.sumberDana === f) && calcAiScore(p) >= ms);
+      const filtered = state.sirup.filter(p => {
+        const hay = [p.id, p.namaPaket, p.klpd, p.satker, p.volume, p.uraian, p.spek, p.tahunAnggaran, p.metode].join(' ').toLowerCase();
+        return (!q || hay.includes(q)) && (!t || p.jenis === t) && (!m || p.metode === m) && (!f || p.sumberDana === f) && calcAiScore(p) >= ms;
+      });
       const tbody = document.getElementById('sirupTableBody'), empty = document.getElementById('sirupEmpty');
       tbody.innerHTML = '';
       if (!filtered.length) { empty.classList.remove('hidden'); return; }
       empty.classList.add('hidden');
       filtered.forEach(p => {
+        const sirupLink = p.linkSirup ? String(p.linkSirup).trim() : getSirupDetailUrl(p.id);
+        const uraianParts = [p.volume, p.uraian, p.spek].map(x => String(x || '').trim()).filter(Boolean);
+        const uraianText = uraianParts.length ? uraianParts.join(' • ') : '-';
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50/80';
-        tr.innerHTML = `<td class="py-3 px-4"><a href="${escapeHtml(getSirupDetailUrl(p.id))}" target="_blank" rel="noopener" class="font-mono text-[11px] font-semibold text-indigo-600 hover:underline">${escapeHtml(p.id)}</a><p class="font-semibold text-slate-900 mt-0.5">${escapeHtml(p.namaPaket)}</p></td><td class="py-3 px-4"><p class="font-medium">${escapeHtml(p.klpd)}</p><p class="text-[11px] text-slate-500">${escapeHtml(p.satker)}</p></td><td class="py-3 px-4 font-bold tabular-nums">${formatRupiahFull(p.pagu)}</td><td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-medium">${escapeHtml(p.metode)}</span><p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(p.sumberDana)}</p></td><td class="py-3 px-4">${escapeHtml(p.jadwal)}</td><td class="py-3 px-4 font-bold text-emerald-700">${calcAiScore(p)}</td><td class="py-3 px-4 text-right"><button type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold">Buat Request</button></td>`;
+        tr.className = 'hover:bg-slate-50/80 align-top';
+        tr.innerHTML = `
+          <td class="py-3 px-4 max-w-xs">
+            <a href="${escapeHtml(sirupLink)}" target="_blank" rel="noopener" class="font-mono text-[11px] font-semibold text-indigo-600 hover:underline">${escapeHtml(p.id)}</a>
+            <p class="font-semibold text-slate-900 mt-0.5 leading-snug">${escapeHtml(p.namaPaket)}</p>
+          </td>
+          <td class="py-3 px-4">
+            <p class="font-medium text-slate-900">${escapeHtml(p.klpd || '-')}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(p.satker || '-')}</p>
+          </td>
+          <td class="py-3 px-4 font-bold tabular-nums whitespace-nowrap text-slate-900">${formatRupiahFull(p.pagu)}</td>
+          <td class="py-3 px-4 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-medium inline-block">${escapeHtml(p.metode || '-')}</span>
+            <p class="text-[11px] text-slate-500 mt-1">TA ${escapeHtml(p.tahunAnggaran || '-')}</p>
+          </td>
+          <td class="py-3 px-4 max-w-xs text-[11px] text-slate-600 leading-snug">${escapeHtml(uraianText)}</td>
+          <td class="py-3 px-4 whitespace-nowrap text-[11px] text-slate-700">${escapeHtml(p.tanggalDiumumkan || p.jadwal || '-')}</td>
+          <td class="py-3 px-4 font-bold text-emerald-700">${calcAiScore(p)}</td>
+          <td class="py-3 px-4 text-right whitespace-nowrap">
+            <button type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">Penugasan</button>
+          </td>
+        `;
         tr.querySelector('button').addEventListener('click', () => openAddRequestModal(p));
         tbody.appendChild(tr);
       });
+    }
+
+    function handleSirupExcelUpload(file) {
+      if (!file) return;
+      if (typeof XLSX === 'undefined') { showToast('Library Excel belum siap.', 'error'); return; }
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+          if (!rows.length) { showToast('File Excel kosong.', 'error'); return; }
+
+          const pick = (row, keys) => {
+            const norm = {};
+            Object.keys(row).forEach(k => { norm[String(k).trim().toLowerCase().replace(/[\s_]+/g, '')] = row[k]; });
+            for (const k of keys) {
+              const nk = k.toLowerCase().replace(/[\s_]+/g, '');
+              if (norm[nk] !== undefined && String(norm[nk]).trim() !== '') return norm[nk];
+            }
+            return '';
+          };
+
+          const parsePagu = (v) => {
+            if (typeof v === 'number') return v;
+            const digits = String(v || '').replace(/[^\d]/g, '');
+            return Number(digits) || 0;
+          };
+
+          const parseTgl = (v) => {
+            if (!v) return '';
+            if (typeof v === 'number' && v >= 20000 && v <= 80000) {
+              const d = new Date(Math.round((v - 25569) * 86400 * 1000));
+              if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+            }
+            return String(v).trim();
+          };
+
+          let added = 0;
+          rows.forEach(row => {
+            const kode = String(pick(row, ['Kode RUP', 'KodeRUP', 'RUP', 'id'])).trim();
+            const namaPaket = String(pick(row, ['Nama Paket', 'NamaPaket', 'Paket'])).trim();
+            if (!kode && !namaPaket) return;
+            const idFinal = kode || ('RUP-' + Math.floor(100000 + Math.random() * 900000));
+            const linkSirup = String(pick(row, ['Link_Sirup', 'Link Sirup', 'LinkSirup', 'Link', 'URL'])).trim();
+            const klpd = String(pick(row, ['Nama KLPD', 'KLPD', 'NamaKLPD'])).trim();
+            const satker = String(pick(row, ['Satuan Kerja', 'Satker', 'SatuanKerja'])).trim();
+            const pagu = parsePagu(pick(row, ['Total Pagu', 'TotalPagu', 'Pagu', 'Nilai Pagu']));
+            const metode = String(pick(row, ['Metode Pemilihan', 'MetodePemilihan', 'Metode'])).trim() || 'E-Purchasing';
+            const tahunAnggaran = String(pick(row, ['Tahun Anggaran', 'TahunAnggaran', 'TA', 'Tahun'])).trim();
+            const volume = String(pick(row, ['Volume'])).trim();
+            const uraian = String(pick(row, ['Uraian Pekerjaan', 'Uraian', 'UraianPekerjaan'])).trim();
+            const spek = String(pick(row, ['Spek Pekerjaan', 'Spek', 'Spesifikasi', 'SpekPekerjaan'])).trim();
+            const tanggalDiumumkan = parseTgl(pick(row, ['Tanggal Diumumkan', 'TanggalDiumumkan', 'Tanggal', 'Jadwal']));
+            const jenis = String(pick(row, ['Jenis Pengadaan', 'JenisPengadaan', 'Jenis'])).trim() || 'Barang';
+            const sumberDana = String(pick(row, ['Sumber Dana', 'SumberDana', 'Dana'])).trim() || 'APBD';
+
+            state.sirup.unshift({
+              id: idFinal,
+              linkSirup,
+              jenis,
+              namaPaket: namaPaket || '-',
+              klpd: klpd || '-',
+              satker: satker || '-',
+              pagu,
+              metode,
+              tahunAnggaran,
+              sumberDana,
+              volume,
+              uraian,
+              spek,
+              tanggalDiumumkan,
+              jadwal: tanggalDiumumkan || '-',
+              status: 'Peluang Baru'
+            });
+            added += 1;
+          });
+
+          saveState();
+          renderAll();
+          showToast(`${added} paket SIRUP berhasil diupload dari Excel.`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membaca file Excel SIRUP.', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     function renderRequests() {
@@ -1387,6 +1509,12 @@
       on('btnMonPrev', 'click', () => { if (monitoringPage > 1) { monitoringPage--; renderDashboardMonitoring(); } });
       on('btnMonNext', 'click', () => { monitoringPage++; renderDashboardMonitoring(); });
       ['sirupSearch', 'sirupFilterType', 'sirupFilterMethod', 'sirupFilterFund', 'sirupFilterScore'].forEach(id => on(id, 'input', renderSirup));
+      on('btnUploadSirupExcel', 'click', () => document.getElementById('sirupExcelInput')?.click());
+      on('sirupExcelInput', 'change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleSirupExcelUpload(file);
+        e.target.value = '';
+      });
       ['reqFilterJenis', 'reqFilterStatus'].forEach(id => on(id, 'change', renderRequests));
       on('reqSearchInput', 'input', renderRequests);
       on('btnAddRequest', 'click', () => openAddRequestModal(null));
