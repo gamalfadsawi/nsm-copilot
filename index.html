@@ -912,19 +912,15 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">Mail Merge Surat &amp; Proposal Massal (Excel + Word .docx)</h3>
-                <p class="text-xs text-slate-500">Integrasi langsung dari <code>mailmargex1.py</code> ke dalam web NSM Propose. Proses ratusan proposal sekaligus tanpa perlu install Python.</p>
+                <p class="text-xs text-slate-500">Integrasi langsung dari <code>mailmargex1.py</code> ke dalam web NSM Propose. Hasil tersimpan langsung per file <strong>.docx</strong> ke folder pilihan Anda.</p>
               </div>
-              <button type="button" id="btnMmUseAppData" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 transition-colors">
-                <i data-lucide="database" class="w-3.5 h-3.5"></i>
-                <span>Muat dari Request &amp; Penugasan</span>
-              </button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
               <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 space-y-2">
                 <label class="block text-xs font-bold text-slate-800">1. Sumber Database Excel (.xlsx / .csv)</label>
                 <input id="mmExcelInput" type="file" accept=".xlsx,.xls,.xlsm,.csv" class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer" />
-                <p id="mmExcelInfo" class="text-[11px] text-slate-500">Belum ada file Excel dipilih (atau klik tombol Muat dari Request &amp; Penugasan di atas).</p>
+                <p id="mmExcelInfo" class="text-[11px] text-slate-500">Belum ada file Excel dipilih.</p>
               </div>
 
               <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 space-y-2">
@@ -954,8 +950,8 @@
               <div class="flex items-center gap-3">
                 <span id="mmCountLabel" class="text-xs font-bold text-slate-700">Terpilih: 0 / 0</span>
                 <button type="button" id="btnMmRun" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">
-                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                  <span>Buat &amp; Unduh ZIP (.docx)</span>
+                  <i data-lucide="folder-down" class="w-3.5 h-3.5"></i>
+                  <span>Buat &amp; Simpan ke Folder (.docx)</span>
                 </button>
               </div>
             </div>
@@ -981,7 +977,7 @@
               <table class="w-full text-left border-collapse">
                 <thead id="mmTableHead" class="sticky top-0 bg-slate-50 z-10 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider"></thead>
                 <tbody id="mmTableBody" class="divide-y divide-slate-100 text-xs">
-                  <tr><td class="p-8 text-center text-slate-400">Silakan unggah file Excel atau klik <strong>Muat dari Request &amp; Penugasan</strong>.</td></tr>
+                  <tr><td class="p-8 text-center text-slate-400">Silakan unggah file Excel (.xlsx / .csv) untuk memuat database.</td></tr>
                 </tbody>
               </table>
             </div>
@@ -5463,7 +5459,7 @@ notify pgrst, 'reload schema';`;
 
       if (!mmState.headers.length || !mmState.rows.length) {
         thead.innerHTML = '';
-        tbody.innerHTML = '<tr><td class="p-8 text-center text-slate-400">Silakan unggah file Excel atau klik <strong>Muat dari Request &amp; Penugasan</strong>.</td></tr>';
+        tbody.innerHTML = '<tr><td class="p-8 text-center text-slate-400">Silakan unggah file Excel (.xlsx / .csv) untuk memuat database.</td></tr>';
         return;
       }
 
@@ -5490,8 +5486,8 @@ notify pgrst, 'reload schema';`;
     }
 
     async function runWebMailMerge() {
-      if (typeof PizZip === 'undefined' || typeof JSZip === 'undefined') {
-        showToast('Library Word/ZIP belum siap, coba beberapa detik lagi.', 'error');
+      if (typeof PizZip === 'undefined') {
+        showToast('Library Word belum siap, coba beberapa detik lagi.', 'error');
         return;
       }
       if (!mmState.templateBytes) {
@@ -5504,6 +5500,20 @@ notify pgrst, 'reload schema';`;
         return;
       }
 
+      // Pilih folder tujuan (Save As ke folder) bila didukung browser
+      let dirHandle = null;
+      if (typeof window.showDirectoryPicker === 'function') {
+        try {
+          dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        } catch (pickErr) {
+          if (pickErr && pickErr.name === 'AbortError') {
+            showToast('Pemilihan folder dibatalkan.', 'info');
+            return;
+          }
+          dirHandle = null;
+        }
+      }
+
       const colName = document.getElementById('mmFilenameCol').value || mmState.headers[0];
       const progWrap = document.getElementById('mmProgressWrap');
       const progBar = document.getElementById('mmProgressBar');
@@ -5514,9 +5524,8 @@ notify pgrst, 'reload schema';`;
       btnRun.disabled = true;
       progWrap.classList.remove('hidden');
       mmLog('==================================================');
-      mmLog(`🚀 Mulai Mail Merge | Target: ${targets.length} dokumen (.docx)`);
+      mmLog(`🚀 Mulai Mail Merge | Target: ${targets.length} dokumen (.docx) | Tujuan: ${dirHandle ? 'Folder "' + dirHandle.name + '"' : 'Download per file'}`);
 
-      const outZip = new JSZip();
       const usedNames = new Set();
       let ok = 0, fail = 0;
 
@@ -5533,10 +5542,14 @@ notify pgrst, 'reload schema';`;
               totalReplaced += res.count;
             }
           });
-          const docxBlob = docZip.generate({
+          const docxBytes = docZip.generate({
             type: 'uint8array',
             mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
           });
+          const docxBlob = new Blob([docxBytes], {
+            type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+          });
+
           let base = mmSanitizeName(rec[colName] || rec.NamaInstansi || rec.Instansi || `dokumen_${i + 1}`);
           let finalName = `${base}.docx`;
           let counter = 1;
@@ -5544,7 +5557,23 @@ notify pgrst, 'reload schema';`;
             finalName = `${base}_${counter++}.docx`;
           }
           usedNames.add(finalName.toLowerCase());
-          outZip.file(finalName, docxBlob);
+
+          if (dirHandle) {
+            const fileHandle = await dirHandle.getFileHandle(finalName, { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(docxBlob);
+            await writable.close();
+          } else {
+            const url = URL.createObjectURL(docxBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = finalName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }
+
           mmLog(`   ✅ [${i + 1}/${targets.length}] ${finalName} (${totalReplaced} placeholder)`);
           ok++;
         } catch (err) {
@@ -5556,19 +5585,12 @@ notify pgrst, 'reload schema';`;
         progBar.style.width = `${pct}%`;
         progPct.textContent = `${pct}%`;
         progText.textContent = `Memproses ${i + 1} dari ${targets.length} dokumen...`;
-        await new Promise(r => setTimeout(r, 10));
+        await new Promise(r => setTimeout(r, dirHandle ? 10 : 120));
       }
 
       if (ok > 0) {
-        const zipBlob = await outZip.generateAsync({ type: 'blob' });
-        const url = URL.createObjectURL(zipBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `MailMerge_Proposal_NSM_${getTodayISO()}.zip`;
-        a.click();
-        URL.revokeObjectURL(url);
-        mmLog(`🎉 Selesai! Berhasil: ${ok} | Gagal: ${fail} -> Mengunduh file ZIP.`);
-        showToast(`Berhasil membuat ${ok} dokumen Word (.docx) dalam 1 file ZIP.`, 'success');
+        mmLog(`🎉 Selesai! Berhasil: ${ok} | Gagal: ${fail}${dirHandle ? ' -> Tersimpan di folder "' + dirHandle.name + '"' : ' -> Terunduh per file .docx'}.`);
+        showToast(`Berhasil menyimpan ${ok} file .docx${dirHandle ? ' ke folder "' + dirHandle.name + '"' : ''}.`, 'success');
       } else {
         showToast('Tidak ada dokumen yang berhasil dibuat. Cek Log Proses.', 'error');
       }
@@ -5773,29 +5795,6 @@ notify pgrst, 'reload schema';`;
       document.getElementById('btnExportReportsXlsx').addEventListener('click', exportReportsOnlyXlsx);
 
       // Mail Merge Proposal Events
-      document.getElementById('btnMmUseAppData').addEventListener('click', () => {
-        const rows = (state.requests || []).map(r => {
-          const sls = state.sales.find(s => s.id === r.salesId);
-          return {
-            NomorSurat: r.id,
-            Jenis: r.jenis,
-            NamaInstansi: r.instansi,
-            NamaBendera: r.bendera || '',
-            Pagu: formatRupiahFull(r.pagu),
-            Kategori: r.kategori,
-            DetailKebutuhan: r.detail,
-            TanggalRequest: normalizeExcelDate(r.deadline, ''),
-            SalesPenugasan: sls ? sls.nama : '',
-            AreaSales: sls ? sls.area : '',
-            NoWASales: sls ? sls.wa : '',
-            Status: r.status
-          };
-        });
-        const headers = ['NomorSurat', 'Jenis', 'NamaInstansi', 'NamaBendera', 'Pagu', 'Kategori', 'DetailKebutuhan', 'TanggalRequest', 'SalesPenugasan', 'AreaSales', 'NoWASales', 'Status'];
-        mmSetData(headers, rows, 'Request & Penugasan NSM');
-        showToast(`${rows.length} data Request & Penugasan dimuat ke Mail Merge.`, 'success');
-      });
-
       document.getElementById('mmExcelInput').addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
