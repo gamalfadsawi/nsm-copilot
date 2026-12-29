@@ -947,8 +947,12 @@
                 </div>
               </div>
 
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span id="mmCountLabel" class="text-xs font-bold text-slate-700">Terpilih: 0 / 0</span>
+                <button type="button" id="btnMmExportExcel" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 transition-colors" title="Unduh ulang database Excel beserta kolom Direktori_Penyimpanan">
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                  <span>Unduh Excel Hasil (.xlsx)</span>
+                </button>
                 <button type="button" id="btnMmRun" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">
                   <i data-lucide="folder-down" class="w-3.5 h-3.5"></i>
                   <span>Buat &amp; Simpan ke Folder (.docx)</span>
@@ -5317,9 +5321,11 @@ notify pgrst, 'reload schema';`;
       rows: [],
       checked: [],
       templateBytes: null,
-      templateName: ''
+      templateName: '',
+      sourceFileName: 'DATABASE_SURAT.xlsx'
     };
     const MM_PLACEHOLDER_RE = /\{\{\s*([^{}]+?)\s*\}\}/g;
+    const MM_DIR_COL = 'Direktori_Penyimpanan';
 
     function mmNormKey(k) {
       return String(k || '').trim().toLowerCase().replace(/\s+/g, '').replace(/_/g, '');
@@ -5436,6 +5442,7 @@ notify pgrst, 'reload schema';`;
       mmState.headers = headers;
       mmState.rows = rows;
       mmState.checked = rows.map(() => true);
+      mmState.sourceFileName = sourceLabel || 'DATABASE_SURAT.xlsx';
 
       const sel = document.getElementById('mmFilenameCol');
       if (sel) {
@@ -5449,6 +5456,38 @@ notify pgrst, 'reload schema';`;
       mmLog(`📊 Dimuat dari ${sourceLabel}: ${rows.length} baris, ${headers.length} kolom`);
       renderMailMergeTable();
       mmValidateTemplate();
+    }
+
+    function mmEnsureDirColumn() {
+      if (!mmState.headers.includes(MM_DIR_COL)) {
+        mmState.headers.push(MM_DIR_COL);
+      }
+      mmState.rows.forEach(r => {
+        if (r[MM_DIR_COL] === undefined) r[MM_DIR_COL] = '';
+      });
+    }
+
+    function mmExportUpdatedExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap.', 'error');
+        return;
+      }
+      if (!mmState.rows.length) {
+        showToast('Belum ada data Mail Merge untuk diekspor.', 'error');
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      const sheetRows = mmState.rows.map(r => {
+        const ordered = {};
+        mmState.headers.forEach(h => { ordered[h] = r[h] === undefined ? '' : r[h]; });
+        return ordered;
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheetRows), 'Database_MailMerge');
+      const baseName = String(mmState.sourceFileName || 'DATABASE_SURAT').replace(/\.(xlsx|xls|xlsm|csv)$/i, '');
+      const outName = `${baseName}_dengan_direktori.xlsx`;
+      XLSX.writeFile(wb, outName);
+      mmLog(`📊 Excel hasil diekspor: ${outName}`);
+      showToast(`File Excel "${outName}" berhasil diunduh.`, 'success');
     }
 
     function renderMailMergeTable() {
@@ -5494,8 +5533,10 @@ notify pgrst, 'reload schema';`;
         showToast('Pilih template Word (.docx) terlebih dahulu.', 'error');
         return;
       }
-      const targets = mmState.rows.filter((_, idx) => mmState.checked[idx]);
-      if (!targets.length) {
+      const targetItems = mmState.rows
+        .map((rec, idx) => ({ rec, idx }))
+        .filter(item => mmState.checked[item.idx]);
+      if (!targetItems.length) {
         showToast('Tidak ada baris yang dicentang untuk diproses.', 'error');
         return;
       }
@@ -5514,6 +5555,8 @@ notify pgrst, 'reload schema';`;
         }
       }
 
+      mmEnsureDirColumn();
+
       const colName = document.getElementById('mmFilenameCol').value || mmState.headers[0];
       const progWrap = document.getElementById('mmProgressWrap');
       const progBar = document.getElementById('mmProgressBar');
@@ -5524,13 +5567,13 @@ notify pgrst, 'reload schema';`;
       btnRun.disabled = true;
       progWrap.classList.remove('hidden');
       mmLog('==================================================');
-      mmLog(`🚀 Mulai Mail Merge | Target: ${targets.length} dokumen (.docx) | Tujuan: ${dirHandle ? 'Folder "' + dirHandle.name + '"' : 'Download per file'}`);
+      mmLog(`🚀 Mulai Mail Merge | Target: ${targetItems.length} dokumen (.docx) | Tujuan: ${dirHandle ? 'Folder "' + dirHandle.name + '"' : 'Download per file'}`);
 
       const usedNames = new Set();
       let ok = 0, fail = 0;
 
-      for (let i = 0; i < targets.length; i++) {
-        const rec = targets[i];
+      for (let i = 0; i < targetItems.length; i++) {
+        const rec = targetItems[i].rec;
         try {
           const docZip = new PizZip(mmState.templateBytes);
           let totalReplaced = 0;
@@ -5558,11 +5601,13 @@ notify pgrst, 'reload schema';`;
           }
           usedNames.add(finalName.toLowerCase());
 
+          let savedPath = '';
           if (dirHandle) {
             const fileHandle = await dirHandle.getFileHandle(finalName, { create: true });
             const writable = await fileHandle.createWritable();
             await writable.write(docxBlob);
             await writable.close();
+            savedPath = `${dirHandle.name}/${finalName}`;
           } else {
             const url = URL.createObjectURL(docxBlob);
             const a = document.createElement('a');
@@ -5572,25 +5617,31 @@ notify pgrst, 'reload schema';`;
             a.click();
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
+            savedPath = `Downloads/${finalName}`;
           }
 
-          mmLog(`   ✅ [${i + 1}/${targets.length}] ${finalName} (${totalReplaced} placeholder)`);
+          rec[MM_DIR_COL] = savedPath;
+          mmLog(`   ✅ [${i + 1}/${targetItems.length}] ${savedPath} (${totalReplaced} placeholder)`);
           ok++;
         } catch (err) {
           mmLog(`   ❌ [${i + 1}] Error: ${err.message}`);
           fail++;
         }
 
-        const pct = Math.round(((i + 1) / targets.length) * 100);
+        const pct = Math.round(((i + 1) / targetItems.length) * 100);
         progBar.style.width = `${pct}%`;
         progPct.textContent = `${pct}%`;
-        progText.textContent = `Memproses ${i + 1} dari ${targets.length} dokumen...`;
+        progText.textContent = `Memproses ${i + 1} dari ${targetItems.length} dokumen...`;
         await new Promise(r => setTimeout(r, dirHandle ? 10 : 120));
       }
 
+      renderMailMergeTable();
+      const exportBtn = document.getElementById('btnMmExportExcel');
+      if (exportBtn) exportBtn.classList.remove('hidden');
+
       if (ok > 0) {
-        mmLog(`🎉 Selesai! Berhasil: ${ok} | Gagal: ${fail}${dirHandle ? ' -> Tersimpan di folder "' + dirHandle.name + '"' : ' -> Terunduh per file .docx'}.`);
-        showToast(`Berhasil menyimpan ${ok} file .docx${dirHandle ? ' ke folder "' + dirHandle.name + '"' : ''}.`, 'success');
+        mmLog(`🎉 Selesai! Berhasil: ${ok} | Gagal: ${fail} | Kolom "${MM_DIR_COL}" diperbarui.`);
+        showToast(`Berhasil menyimpan ${ok} file .docx. Kolom "${MM_DIR_COL}" sudah terisi.`, 'success');
       } else {
         showToast('Tidak ada dokumen yang berhasil dibuat. Cek Log Proses.', 'error');
       }
@@ -5848,6 +5899,7 @@ notify pgrst, 'reload schema';`;
         mmState.checked = mmState.checked.map(v => !v);
         renderMailMergeTable();
       });
+      document.getElementById('btnMmExportExcel').addEventListener('click', mmExportUpdatedExcel);
       document.getElementById('btnMmRun').addEventListener('click', runWebMailMerge);
 
       document.getElementById('btnResetDemo').addEventListener('click', () => {
