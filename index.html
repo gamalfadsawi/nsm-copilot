@@ -687,6 +687,8 @@
     var pmViewMode = 'grid';
 
     const STORAGE_KEY = 'nsm_ai_copilot_v1';
+    const BACKUP_KEY = 'nsm_ai_copilot_v1_backup_v2';
+    const SCHEMA_VERSION = 2;
     const SIRUP_DETAIL_BASE_URL = 'https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/';
     const SALES_ROLE_MAP = { SP: 'Sales Pemerintah', SR: 'Sales Reguler', MP: 'Manager Pemasaran', AM: 'Area Manager', BM: 'Branch Manager', RKN: 'Rekanan' };
 
@@ -755,8 +757,10 @@
     function isPmRequestItem(item) {
       if (!item) return false;
       const st = String(item.status || '').toLowerCase();
+      if (st === 'request pm' || st === 'diproses pm') return true;
+      if (st === 'request nsm' || st === 'penugasan sales' || st === 'diproses nsm') return false;
       const kat = String(item.kategori || '').toLowerCase();
-      return st === 'request pm' || st === 'diproses pm' || kat === 'penawaran/rab' || kat === 'link produk' || Boolean(item.pmPengampu) || (Array.isArray(item.pmPengampuList) && item.pmPengampuList.length > 0);
+      return kat === 'penawaran/rab' || kat === 'link produk';
     }
     function formatPmLabel(pm) { return pm ? `[${pm.id}] ${pm.nama}` : ''; }
     function getItemPmPengampuList(item) {
@@ -769,7 +773,15 @@
     function formatRupiahFull(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
     function calcAiScore(pkg) { let s = 50; if (pkg.metode === 'E-Purchasing') s += 25; else if (pkg.metode === 'Pengadaan Langsung') s += 20; if (pkg.pagu >= 1e9) s += 15; return Math.min(99, s); }
     function getUnifiedStatusBadgeClass(st) {
-      const m = { 'Request PM': 'bg-purple-50 text-purple-700 border-purple-200', 'Request NSM': 'bg-amber-50 text-amber-700 border-amber-200', 'Penugasan Sales': 'bg-sky-50 text-sky-700 border-sky-200', 'Diproses PM': 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200', 'Selesai': 'bg-emerald-50 text-emerald-700 border-emerald-200', 'Batal': 'bg-rose-50 text-rose-700 border-rose-200' };
+      const m = {
+        'Request PM': 'bg-purple-50 text-purple-700 border-purple-200',
+        'Request NSM': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Penugasan Sales': 'bg-sky-50 text-sky-700 border-sky-200',
+        'Diproses PM': 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
+        'Menunggu/Diproses': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Selesai': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Batal': 'bg-rose-50 text-rose-700 border-rose-200'
+      };
       return m[st] || 'bg-slate-100 text-slate-700 border-slate-200';
     }
 
@@ -779,8 +791,79 @@
       if (!p || !Array.isArray(p.sirup) || !Array.isArray(p.sales) || !Array.isArray(p.requests)) return null;
       p.comboConfig = { ...JSON.parse(JSON.stringify(DEFAULT_COMBO_CONFIG)), ...(p.comboConfig || {}) };
       if (!Array.isArray(p.pmList) || !p.pmList.length) p.pmList = JSON.parse(JSON.stringify(DEFAULT_PM_LIST));
+      if (!Array.isArray(p.updateNsmLog)) p.updateNsmLog = [];
+      if (!Array.isArray(p.updatePmLog)) p.updatePmLog = [];
+      if (!Array.isArray(p.requestPmLinks)) p.requestPmLinks = [];
+      if (!p._schemaVersion) p._schemaVersion = 1;
       return p;
     }
+
+    function createSnapshotBackup(rawString) {
+      try {
+        if (typeof localStorage !== 'undefined' && rawString) {
+          localStorage.setItem(BACKUP_KEY, rawString);
+        }
+      } catch (e) {
+        console.warn('Gagal membuat backup snapshot:', e);
+      }
+    }
+
+    function migrateStateIfNeeded(st, rawBefore = '') {
+      if (!st) return st;
+      if ((Number(st._schemaVersion) || 1) < SCHEMA_VERSION) {
+        if (rawBefore) createSnapshotBackup(rawBefore);
+        const linkSet = new Set(st.requestPmLinks.map(l => `${l.id_req}__${l.id_pm}`));
+        st.requests.forEach(r => {
+          const pms = getItemPmPengampuList(r);
+          pms.forEach(lbl => {
+            const match = String(lbl).match(/\[([^\]]+)\]/);
+            const idPm = match ? match[1] : lbl;
+            const key = `${r.id}__${idPm}`;
+            if (!linkSet.has(key)) {
+              linkSet.add(key);
+              st.requestPmLinks.push({ id_req: r.id, id_pm: idPm, label: lbl });
+            }
+          });
+        });
+        st._schemaVersion = SCHEMA_VERSION;
+        st._migratedAt = new Date().toISOString();
+      }
+      return st;
+    }
+
+    function syncRequestPmLinks(reqId, chosenPmLabels) {
+      if (!state) return;
+      if (!Array.isArray(state.requestPmLinks)) state.requestPmLinks = [];
+      state.requestPmLinks = state.requestPmLinks.filter(l => l.id_req !== reqId);
+      (chosenPmLabels || []).forEach(lbl => {
+        const match = String(lbl).match(/\[([^\]]+)\]/);
+        const idPm = match ? match[1] : lbl;
+        state.requestPmLinks.push({ id_req: reqId, id_pm: idPm, label: lbl });
+      });
+    }
+
+    const db = {
+      logNsmUpdate(idReq, statusUpdate, ketStatus) {
+        if (!Array.isArray(state.updateNsmLog)) state.updateNsmLog = [];
+        state.updateNsmLog.push({
+          id_update_nsm: 'NSM-' + Date.now() + '-' + Math.floor(10 + Math.random() * 89),
+          id_req: idReq,
+          status_update: statusUpdate,
+          ket_status: ketStatus || '',
+          created_at: new Date().toISOString()
+        });
+      },
+      logPmUpdate(idReq, statusUpdate, ketStatus) {
+        if (!Array.isArray(state.updatePmLog)) state.updatePmLog = [];
+        state.updatePmLog.push({
+          id_update_pm: 'PML-' + Date.now() + '-' + Math.floor(10 + Math.random() * 89),
+          id_req: idReq,
+          status_update: statusUpdate,
+          ket_status: ketStatus || '',
+          created_at: new Date().toISOString()
+        });
+      }
+    };
 
     function loadState() {
       try {
@@ -788,18 +871,20 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const saved = parseAndNormalizeState(raw);
-            if (saved) return saved;
+            if (saved) return migrateStateIfNeeded(saved, raw);
           }
         }
       } catch (e) {
         console.warn('Gagal membaca localStorage:', e);
       }
-      return parseAndNormalizeState(DEFAULT_DATA);
+      return migrateStateIfNeeded(parseAndNormalizeState(DEFAULT_DATA));
     }
 
     function saveState() {
       try {
         if (typeof localStorage !== 'undefined') {
+          state._schemaVersion = SCHEMA_VERSION;
+          state._updatedAt = new Date().toISOString();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         }
       } catch (e) {
@@ -1097,9 +1182,10 @@
         filtered.forEach(r => {
           const s = state.sales.find(x => x.id === r.salesId);
           const card = document.createElement('div');
-          const statusLabel = (r.statusKeterangan && String(r.statusKeterangan).trim()) ? r.statusKeterangan : r.status;
+          const pmDisplay = getItemPmPengampuDisplay(r);
+          const ketStatus = (r.statusKeterangan && String(r.statusKeterangan).trim()) ? r.statusKeterangan.trim() : '';
           card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
-          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}" title="Status: ${escapeHtml(r.status)}">${escapeHtml(statusLabel)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.detail)}</p></div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 text-white" title="Chat Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-indigo-600 text-white" title="Update NSM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
+          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.detail)}</p>${ketStatus ? `<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-2 py-1 mt-2">Ket: ${escapeHtml(ketStatus)}</p>` : ''}${pmDisplay ? `<p class="text-[11px] text-purple-800 bg-purple-50 border border-purple-200/80 rounded-lg px-2 py-1 mt-1.5 flex items-center gap-1.5"><i data-lucide="user-cog" class="w-3 h-3 flex-shrink-0"></i><span class="truncate">PM: ${escapeHtml(pmDisplay)}</span></p>` : ''}</div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 text-white" title="Chat Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-indigo-600 text-white" title="Update NSM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
           card.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
           card.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
           grid.appendChild(card);
@@ -1324,9 +1410,10 @@
         filtered.forEach(r => {
           const s = state.sales.find(x => x.id === r.salesId);
           const card = document.createElement('div');
-          const statusLabel = (r.pmCatatanHasil && String(r.pmCatatanHasil).trim()) ? r.pmCatatanHasil : ((r.statusKeterangan && String(r.statusKeterangan).trim()) ? r.statusKeterangan : r.status);
+          const pmDisplay = getItemPmPengampuDisplay(r);
+          const ketStatus = (r.pmCatatanHasil && String(r.pmCatatanHasil).trim()) ? r.pmCatatanHasil.trim() : ((r.statusKeterangan && String(r.statusKeterangan).trim()) ? r.statusKeterangan.trim() : '');
           card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
-          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}" title="Status: ${escapeHtml(r.status)}">${escapeHtml(statusLabel)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</p></div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1 flex-shrink-0"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Chat Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="update" class="p-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white" title="Update PM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
+          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</p>${ketStatus ? `<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-2 py-1 mt-2">Ket: ${escapeHtml(ketStatus)}</p>` : ''}${pmDisplay ? `<p class="text-[11px] text-purple-800 bg-purple-50 border border-purple-200/80 rounded-lg px-2 py-1 mt-1.5 flex items-center gap-1.5"><i data-lucide="user-cog" class="w-3 h-3 flex-shrink-0"></i><span class="truncate">PM: ${escapeHtml(pmDisplay)}</span></p>` : ''}</div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1 flex-shrink-0"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Chat Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="update" class="p-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white" title="Update PM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
           card.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
           card.querySelector('[data-action="update"]').addEventListener('click', () => openManagePmModal(r));
           grid.appendChild(card);
@@ -1414,6 +1501,13 @@
 
     function openEditRequestModal(r) {
       const salesOpts = state.sales.map(s => `<option value="${escapeHtml(s.id)}" ${s.id === r.salesId ? 'selected' : ''}>[${escapeHtml(s.id)}] ${escapeHtml(s.nama)}</option>`).join('');
+      const sirupOpts = '<option value="">-- Opsional: Kaitkan ke Paket SIRUP --</option>' + state.sirup.map(p => `<option value="${escapeHtml(p.id)}" data-pagu="${p.pagu}" data-satker="${escapeHtml(p.satker)}" data-paket="${escapeHtml(p.namaPaket)}" ${r.sirupId === p.id ? 'selected' : ''}>${escapeHtml(p.id)} — ${escapeHtml(p.klpd)} (${formatRupiah(p.pagu)})</option>`).join('');
+      const catOpts = getRequestCategoryConfigs().map(c => `<option value="${escapeHtml(c.name)}" ${c.name === r.kategori ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+      const selPmSet = new Set(getItemPmPengampuList(r).map(x => x.toLowerCase()));
+      const pmCheckboxesHtml = getPmList().map(p => {
+        const lbl = formatPmLabel(p);
+        return `<label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-slate-100 cursor-pointer"><input type="checkbox" name="pmPengampuMulti" value="${escapeHtml(lbl)}" ${selPmSet.has(lbl.toLowerCase()) ? 'checked' : ''} class="rounded border-slate-300 text-indigo-600" /><span class="truncate">${escapeHtml(lbl)}</span></label>`;
+      }).join('');
       const stVal = String(r.status || '').trim();
       const statusOpts = `
         <option value="Menunggu/Diproses" ${stVal === 'Menunggu/Diproses' ? 'selected' : ''}>Menunggu/Diproses</option>
@@ -1422,35 +1516,66 @@
       `;
       openModal(`Update / Edit Request — ${r.id}`, `
         <form id="formEditRequest" class="space-y-3 text-xs">
-          <div><label class="block font-semibold mb-1">Instansi</label><input name="instansi" required value="${escapeHtml(r.instansi)}" class="w-full px-3 py-2 rounded-lg border" /></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="block font-semibold mb-1">Bendera</label><input name="bendera" value="${escapeHtml(r.bendera || '')}" class="w-full px-3 py-2 rounded-lg border" /></div>
-            <div><label class="block font-semibold mb-1">Nilai Pagu (Rp)</label><input name="pagu" type="number" min="0" value="${Number(r.pagu) || 0}" class="w-full px-3 py-2 rounded-lg border tabular-nums" /></div>
+            <div><label class="block font-semibold mb-1">Jenis</label><select name="jenis" class="w-full px-3 py-2 rounded-lg border bg-white"><option value="Request Sales" ${r.jenis === 'Request Sales' ? 'selected' : ''}>Request Sales</option><option value="Program Penugasan Pusat" ${r.jenis === 'Program Penugasan Pusat' ? 'selected' : ''}>Program Penugasan Pusat</option></select></div>
+            <div><label class="block font-semibold mb-1">Tautkan Kode / Paket SIRUP</label><select id="editReqSirupSel" name="sirupId" class="w-full px-3 py-2 rounded-lg border border-indigo-200 bg-indigo-50/40">${sirupOpts}</select></div>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="block font-semibold mb-1">Sales</label><select name="salesId" class="w-full px-3 py-2 rounded-lg border bg-white">${salesOpts}</select></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block font-semibold mb-1">Sales Penugasan</label><select name="salesId" class="w-full px-3 py-2 rounded-lg border bg-white">${salesOpts}</select></div>
+            <div><label class="block font-semibold mb-1">Bendera</label><input name="bendera" value="${escapeHtml(r.bendera || '')}" class="w-full px-3 py-2 rounded-lg border" /></div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="col-span-2"><label class="block font-semibold mb-1">Instansi / KLPD</label><input id="editReqInstansiInp" name="instansi" required value="${escapeHtml(r.instansi)}" class="w-full px-3 py-2 rounded-lg border" /></div>
+            <div><label class="block font-semibold mb-1">Nilai Pagu (Rp)</label><input id="editReqPaguInp" name="pagu" type="number" min="0" value="${Number(r.pagu) || 0}" class="w-full px-3 py-2 rounded-lg border tabular-nums" /></div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="block font-semibold mb-1">Kategori</label><select name="kategori" class="w-full px-3 py-2 rounded-lg border bg-white">${catOpts}</select></div>
+            <div><label class="block font-semibold mb-1">Prioritas</label><select name="prioritas" class="w-full px-3 py-2 rounded-lg border bg-white"><option value="Tinggi" ${r.prioritas === 'Tinggi' ? 'selected' : ''}>Tinggi</option><option value="Sedang" ${(!r.prioritas || r.prioritas === 'Sedang') ? 'selected' : ''}>Sedang</option><option value="Rendah" ${r.prioritas === 'Rendah' ? 'selected' : ''}>Rendah</option></select></div>
             <div><label class="block font-semibold mb-1">Status</label><select name="status" class="w-full px-3 py-2 rounded-lg border bg-white font-semibold">${statusOpts}</select></div>
           </div>
+          <div>
+            <label class="block font-semibold mb-1">Pilih Nama PM (Opsional)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-28 overflow-y-auto p-1.5 rounded-xl border border-slate-200 bg-white">${pmCheckboxesHtml || '<span class="text-slate-400 px-2 py-1">Belum ada data PM.</span>'}</div>
+          </div>
           <div><label class="block font-semibold mb-1">Keterangan Status</label><input name="statusKeterangan" value="${escapeHtml(r.statusKeterangan || '')}" placeholder="Contoh: Menunggu persetujuan PPK / Dalam review..." class="w-full px-3 py-2 rounded-lg border" /></div>
-          <div><label class="block font-semibold mb-1">Detail</label><textarea name="detail" rows="2" class="w-full px-3 py-2 rounded-lg border">${escapeHtml(r.detail)}</textarea></div>
-          <div class="flex justify-between pt-2">
-            <button type="button" id="deleteReqBtn" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-700 font-semibold">Hapus</button>
+          <div><label class="block font-semibold mb-1">Detail Kebutuhan</label><textarea name="detail" rows="2" class="w-full px-3 py-2 rounded-lg border">${escapeHtml(r.detail)}</textarea></div>
+          <div class="flex flex-wrap justify-between items-end gap-2 pt-2">
+            <div class="flex items-end gap-2">
+              <div><label class="block font-semibold mb-1">Tanggal Request</label><input name="deadline" type="date" value="${escapeHtml(normalizeExcelDate(r.deadline, getTodayISO()))}" class="px-3 py-2 rounded-lg border" /></div>
+              <button type="button" id="deleteReqBtn" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-700 font-semibold">Hapus</button>
+            </div>
             <div class="flex gap-2"><button type="button" id="cancelModalBtn" class="px-3 py-2 rounded-lg border">Batal</button><button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Simpan</button></div>
           </div>
         </form>
       `);
+      document.getElementById('editReqSirupSel').addEventListener('change', (e) => {
+        const opt = e.target.selectedOptions[0];
+        if (!opt || !opt.value) return;
+        document.getElementById('editReqPaguInp').value = opt.dataset.pagu || 0;
+        document.getElementById('editReqInstansiInp').value = opt.dataset.satker || '';
+      });
       document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
       document.getElementById('deleteReqBtn').addEventListener('click', () => { state.requests = state.requests.filter(x => x.id !== r.id); saveState(); closeModal(); renderAll(); showToast(`${r.id} dihapus.`, 'info'); });
       document.getElementById('formEditRequest').addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
-        r.instansi = fd.get('instansi').trim();
-        r.bendera = String(fd.get('bendera') || '').trim();
-        r.pagu = Number(fd.get('pagu')) || 0;
+        const chosenPm = fd.getAll('pmPengampuMulti').map(v => String(v).trim()).filter(Boolean);
+        r.jenis = fd.get('jenis');
+        r.sirupId = fd.get('sirupId') || '';
         r.salesId = fd.get('salesId');
+        r.bendera = String(fd.get('bendera') || '').trim();
+        r.instansi = fd.get('instansi').trim();
+        r.pagu = Number(fd.get('pagu')) || 0;
+        r.kategori = fd.get('kategori');
+        r.prioritas = fd.get('prioritas');
         r.status = fd.get('status');
+        r.deadline = fd.get('deadline') || r.deadline;
+        r.pmPengampuList = chosenPm;
+        r.pmPengampu = chosenPm.join(', ');
         r.statusKeterangan = String(fd.get('statusKeterangan') || '').trim();
         r.detail = fd.get('detail').trim();
+        syncRequestPmLinks(r.id, chosenPm);
+        db.logNsmUpdate(r.id, r.status, r.statusKeterangan);
         saveState(); closeModal(); renderAll(); showToast(`Request ${r.id} diperbarui.`, 'success');
       });
     }
@@ -1485,6 +1610,8 @@
         item.status = fd.get('status');
         item.pmCatatanHasil = fd.get('pmCatatanHasil').trim();
         item.statusKeterangan = item.pmCatatanHasil;
+        syncRequestPmLinks(item.id, chosen);
+        db.logPmUpdate(item.id, item.status, item.pmCatatanHasil);
         saveState(); closeModal(); renderAll(); showToast(`Status PM ${item.id} diperbarui.`, 'success');
       });
     }
@@ -1665,8 +1792,11 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.sales.map(s => ({ ID_Sales: s.id, Nama_Sales: s.nama, Area: s.area, WA: s.wa, Status_WA: s.waStatus }))), 'Database_Sales');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(getPmList()), 'Database_PM');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.requests), 'Request_dan_Penugasan');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.requestPmLinks || []), 'Request_PM_Links');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.updateNsmLog || []), 'Update_NSM_Log');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.updatePmLog || []), 'Update_PM_Log');
       XLSX.writeFile(wb, `Backup_Database_NSM_Propose_${getTodayISO()}.xlsx`);
-      showToast('Database Excel disimpan.', 'success');
+      showToast('Database Excel lengkap disimpan.', 'success');
     }
 
     function renderAll() {
