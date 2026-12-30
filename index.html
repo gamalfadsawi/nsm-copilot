@@ -161,7 +161,11 @@
                 <span class="text-xs font-semibold text-slate-500">Ringkasan Hasil Kunjungan</span>
                 <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="bar-chart-3" class="w-4 h-4"></i></span>
               </div>
-              <div class="mt-3 grid grid-cols-5 gap-1.5 text-center">
+              <div class="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center">
+                <div class="bg-violet-50 border border-violet-200 rounded-xl py-2 px-1" title="Request Selesai yang belum memiliki laporan kunjungan lanjutan">
+                  <p class="text-[10px] font-semibold text-violet-700 truncate">Belum Lapor</p>
+                  <p id="kpiResNoReport" class="text-base font-bold text-violet-800 tabular-nums">0</p>
+                </div>
                 <div class="bg-slate-50 border border-slate-200 rounded-xl py-2 px-1">
                   <p class="text-[10px] font-semibold text-slate-600 truncate">Cold</p>
                   <p id="kpiResCold" class="text-base font-bold text-slate-800 tabular-nums">0</p>
@@ -742,6 +746,86 @@
       return m[st] || 'bg-slate-100 text-slate-700 border-slate-200';
     }
 
+    function setupSearchableCombobox({ inputId, hiddenId, listId, clearBtnId, items, initialValue = '', onSelect = null, emptyText = 'Tidak ada data yang cocok.' }) {
+      const inp = document.getElementById(inputId);
+      const hid = document.getElementById(hiddenId);
+      const list = document.getElementById(listId);
+      const clr = clearBtnId ? document.getElementById(clearBtnId) : null;
+      if (!inp || !hid || !list) return;
+
+      const findByVal = (v) => items.find(it => String(it.value) === String(v)) || null;
+      const syncClear = () => { if (clr) clr.classList.toggle('hidden', !inp.value.trim()); };
+
+      if (initialValue) {
+        const found = findByVal(initialValue);
+        if (found) {
+          hid.value = found.value;
+          inp.value = found.display;
+        }
+      }
+      syncClear();
+
+      const renderList = (query = '') => {
+        const q = String(query || '').trim().toLowerCase();
+        const terms = q ? q.split(/\s+/) : [];
+        const matched = items.filter(it => {
+          if (!terms.length) return true;
+          const hay = String(it.searchText || `${it.value} ${it.title} ${it.subtitle || ''}`).toLowerCase();
+          return terms.every(t => hay.includes(t));
+        }).slice(0, 15);
+
+        if (!matched.length) {
+          list.innerHTML = `<div class="px-3 py-2.5 text-[11px] text-slate-400 text-center">${escapeHtml(emptyText)}</div>`;
+          list.classList.remove('hidden');
+          return;
+        }
+
+        list.innerHTML = matched.map(it => `
+          <button type="button" data-val="${escapeHtml(it.value)}" class="w-full text-left px-3 py-2 hover:bg-indigo-50 border-b border-slate-100 last:border-b-0 transition-colors">
+            <div class="text-[11px] font-semibold text-slate-800 truncate">${escapeHtml(it.title)}</div>
+            ${it.subtitle ? `<div class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(it.subtitle)}</div>` : ''}
+          </button>
+        `).join('');
+        list.classList.remove('hidden');
+
+        list.querySelectorAll('button[data-val]').forEach(btn => {
+          btn.addEventListener('mousedown', (ev) => {
+            ev.preventDefault();
+            const picked = findByVal(btn.dataset.val);
+            if (!picked) return;
+            hid.value = picked.value;
+            inp.value = picked.display;
+            list.classList.add('hidden');
+            syncClear();
+            if (typeof onSelect === 'function') onSelect(picked);
+          });
+        });
+      };
+
+      inp.addEventListener('focus', () => renderList(inp.value));
+      inp.addEventListener('input', () => {
+        if (!inp.value.trim()) {
+          hid.value = '';
+          if (typeof onSelect === 'function') onSelect(null);
+        }
+        syncClear();
+        renderList(inp.value);
+      });
+      inp.addEventListener('blur', () => {
+        setTimeout(() => list.classList.add('hidden'), 150);
+      });
+      if (clr) {
+        clr.addEventListener('click', () => {
+          inp.value = '';
+          hid.value = '';
+          syncClear();
+          if (typeof onSelect === 'function') onSelect(null);
+          inp.focus();
+          renderList('');
+        });
+      }
+    }
+
     function parseAndNormalizeState(raw) {
       if (!raw) return null;
       const p = typeof raw === 'string' ? JSON.parse(raw) : raw;
@@ -957,6 +1041,11 @@
 
       const reports = getAllVisitReports();
       const countRes = (fn) => reports.filter(r => fn(String(r.hasil || '').toLowerCase())).length;
+      const doneNoReportCount = state.requests.filter(r => {
+        if (String(r.status || '').toLowerCase() !== 'selesai') return false;
+        return !reports.some(v => v.refId === r.id);
+      }).length;
+      set('kpiResNoReport', doneNoReportCount);
       set('kpiResCold', countRes(h => h.includes('cold')));
       set('kpiResHalf', countRes(h => h.includes('50:50') || h.includes('menunggu')));
       set('kpiResHot', countRes(h => h.includes('panas')));
@@ -1335,22 +1424,37 @@
     }
 
     function openAddRequestModal(prefillPkg = null) {
-      const salesOpts = state.sales.map(s => `<option value="${escapeHtml(s.id)}">[${escapeHtml(s.id)}] ${escapeHtml(s.nama)}</option>`).join('');
-      const sirupOpts = '<option value="">-- Opsional: Kaitkan ke Paket SIRUP --</option>' + state.sirup.map(p => `<option value="${escapeHtml(p.id)}" data-pagu="${p.pagu}" data-satker="${escapeHtml(p.satker)}" data-paket="${escapeHtml(p.namaPaket)}" ${prefillPkg && prefillPkg.id === p.id ? 'selected' : ''}>${escapeHtml(p.id)} — ${escapeHtml(p.klpd)} (${formatRupiah(p.pagu)})</option>`).join('');
       const catOpts = getRequestCategoryConfigs().map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
       const stOpts = getRequestStatuses().map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
       const pmCheckboxesHtml = getPmList().map(p => {
         const lbl = formatPmLabel(p);
         return `<label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-slate-100 cursor-pointer"><input type="checkbox" name="pmPengampuMulti" value="${escapeHtml(lbl)}" class="rounded border-slate-300 text-indigo-600" /><span class="truncate">${escapeHtml(lbl)}</span></label>`;
       }).join('');
+      const defaultSalesId = state.sales[0] ? state.sales[0].id : '';
       openModal('Catat Request Sales / Program Penugasan Pusat', `
         <form id="formAddRequest" class="space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label class="block font-semibold mb-1">Jenis</label><select id="reqJenisSel" name="jenis" class="w-full px-3 py-2 rounded-lg border bg-white"><option>Request Sales</option><option>Program Penugasan Pusat</option></select></div>
-            <div><label class="block font-semibold mb-1">Tautkan Kode / Paket SIRUP</label><select id="reqSirupSel" name="sirupId" class="w-full px-3 py-2 rounded-lg border border-indigo-200 bg-indigo-50/40">${sirupOpts}</select></div>
+            <div class="relative">
+              <label class="block font-semibold mb-1">Tautkan Kode / Paket SIRUP</label>
+              <input type="hidden" id="reqSirupIdHid" name="sirupId" value="${prefillPkg ? escapeHtml(prefillPkg.id) : ''}" />
+              <div class="relative">
+                <input type="text" id="reqSirupSearchInp" autocomplete="off" placeholder="Ketik kode RUP / KLPD / paket..." class="w-full pl-3 pr-7 py-2 rounded-lg border border-indigo-200 bg-indigo-50/40 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button type="button" id="reqSirupClearBtn" class="hidden absolute right-2 top-2 text-slate-400 hover:text-slate-700" title="Bersihkan">&times;</button>
+              </div>
+              <div id="reqSirupDropdown" class="hidden absolute left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-30"></div>
+            </div>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="block font-semibold mb-1">Sales Penugasan</label><select name="salesId" class="w-full px-3 py-2 rounded-lg border bg-white">${salesOpts}</select></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="relative">
+              <label class="block font-semibold mb-1">Sales Penugasan</label>
+              <input type="hidden" id="reqSalesIdHid" name="salesId" value="${escapeHtml(defaultSalesId)}" />
+              <div class="relative">
+                <input type="text" id="reqSalesSearchInp" autocomplete="off" required placeholder="Ketik ID / nama sales / area..." class="w-full pl-3 pr-7 py-2 rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button type="button" id="reqSalesClearBtn" class="hidden absolute right-2 top-2 text-slate-400 hover:text-slate-700" title="Bersihkan">&times;</button>
+              </div>
+              <div id="reqSalesDropdown" class="hidden absolute left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-30"></div>
+            </div>
             <div><label class="block font-semibold mb-1">Bendera</label><input name="bendera" class="w-full px-3 py-2 rounded-lg border" /></div>
           </div>
           <div class="grid grid-cols-3 gap-3">
@@ -1376,22 +1480,59 @@
       const kSel = document.getElementById('reqKatSel'), sSel = document.getElementById('reqStSel'), jSel = document.getElementById('reqJenisSel');
       sSel.value = getAutoStatusByKategori(kSel.value, jSel.value);
       kSel.addEventListener('change', () => { sSel.value = getAutoStatusByKategori(kSel.value, jSel.value); });
-      document.getElementById('reqSirupSel').addEventListener('change', (e) => {
-        const opt = e.target.selectedOptions[0];
-        if (!opt || !opt.value) return;
-        document.getElementById('reqPaguInp').value = opt.dataset.pagu || 0;
-        document.getElementById('reqInstansiInp').value = opt.dataset.satker || '';
-        if (!document.getElementById('reqDetailInp').value.trim()) document.getElementById('reqDetailInp').value = opt.dataset.paket || '';
+
+      const sirupComboItems = state.sirup.map(p => ({
+        value: p.id,
+        display: `${p.id} — ${p.klpd}`,
+        title: `${p.id} — ${p.klpd} (${formatRupiah(p.pagu)})`,
+        subtitle: p.namaPaket || p.satker || '',
+        searchText: `${p.id} ${p.klpd} ${p.satker} ${p.namaPaket}`,
+        raw: p
+      }));
+      setupSearchableCombobox({
+        inputId: 'reqSirupSearchInp',
+        hiddenId: 'reqSirupIdHid',
+        listId: 'reqSirupDropdown',
+        clearBtnId: 'reqSirupClearBtn',
+        items: sirupComboItems,
+        initialValue: prefillPkg ? prefillPkg.id : '',
+        emptyText: 'Paket SIRUP tidak ditemukan.',
+        onSelect: (picked) => {
+          if (!picked || !picked.raw) return;
+          document.getElementById('reqPaguInp').value = picked.raw.pagu || 0;
+          document.getElementById('reqInstansiInp').value = picked.raw.satker || '';
+          if (!document.getElementById('reqDetailInp').value.trim()) document.getElementById('reqDetailInp').value = picked.raw.namaPaket || '';
+        }
       });
+
+      const salesComboItems = state.sales.map(s => ({
+        value: s.id,
+        display: `[${s.id}] ${s.nama}`,
+        title: `[${s.id}] ${s.nama}`,
+        subtitle: `${s.jabatan || ''} • ${s.area || ''}`,
+        searchText: `${s.id} ${s.nama} ${s.area} ${s.jabatan}`
+      }));
+      setupSearchableCombobox({
+        inputId: 'reqSalesSearchInp',
+        hiddenId: 'reqSalesIdHid',
+        listId: 'reqSalesDropdown',
+        clearBtnId: 'reqSalesClearBtn',
+        items: salesComboItems,
+        initialValue: defaultSalesId,
+        emptyText: 'Sales tidak ditemukan.'
+      });
+
       document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
       document.getElementById('formAddRequest').addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
+        const salesIdVal = String(fd.get('salesId') || '').trim();
+        if (!salesIdVal) { showToast('Pilih Sales Penugasan dari daftar terlebih dahulu.', 'error'); return; }
         const jenis = fd.get('jenis');
         const chosenPm = fd.getAll('pmPengampuMulti').map(v => String(v).trim()).filter(Boolean);
         state.requests.unshift({
           id: (jenis === 'Program Penugasan Pusat' ? 'PRG-' : 'REQ-') + Math.floor(100 + Math.random() * 900),
-          jenis, salesId: fd.get('salesId'), bendera: fd.get('bendera').trim(), instansi: fd.get('instansi').trim(),
+          jenis, salesId: salesIdVal, bendera: fd.get('bendera').trim(), instansi: fd.get('instansi').trim(),
           pagu: Number(fd.get('pagu')) || 0, kategori: fd.get('kategori'), detail: fd.get('detail').trim(),
           prioritas: fd.get('prioritas'), deadline: fd.get('deadline'), status: fd.get('status'),
           statusKeterangan: '',
@@ -1402,8 +1543,6 @@
     }
 
     function openEditRequestModal(r) {
-      const salesOpts = state.sales.map(s => `<option value="${escapeHtml(s.id)}" ${s.id === r.salesId ? 'selected' : ''}>[${escapeHtml(s.id)}] ${escapeHtml(s.nama)}</option>`).join('');
-      const sirupOpts = '<option value="">-- Opsional: Kaitkan ke Paket SIRUP --</option>' + state.sirup.map(p => `<option value="${escapeHtml(p.id)}" data-pagu="${p.pagu}" data-satker="${escapeHtml(p.satker)}" data-paket="${escapeHtml(p.namaPaket)}" ${r.sirupId === p.id ? 'selected' : ''}>${escapeHtml(p.id)} — ${escapeHtml(p.klpd)} (${formatRupiah(p.pagu)})</option>`).join('');
       const catOpts = getRequestCategoryConfigs().map(c => `<option value="${escapeHtml(c.name)}" ${c.name === r.kategori ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
       const selPmSet = new Set(getItemPmPengampuList(r).map(x => x.toLowerCase()));
       const pmCheckboxesHtml = getPmList().map(p => {
@@ -1420,10 +1559,26 @@
         <form id="formEditRequest" class="space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label class="block font-semibold mb-1">Jenis</label><select name="jenis" class="w-full px-3 py-2 rounded-lg border bg-white"><option value="Request Sales" ${r.jenis === 'Request Sales' ? 'selected' : ''}>Request Sales</option><option value="Program Penugasan Pusat" ${r.jenis === 'Program Penugasan Pusat' ? 'selected' : ''}>Program Penugasan Pusat</option></select></div>
-            <div><label class="block font-semibold mb-1">Tautkan Kode / Paket SIRUP</label><select id="editReqSirupSel" name="sirupId" class="w-full px-3 py-2 rounded-lg border border-indigo-200 bg-indigo-50/40">${sirupOpts}</select></div>
+            <div class="relative">
+              <label class="block font-semibold mb-1">Tautkan Kode / Paket SIRUP</label>
+              <input type="hidden" id="editReqSirupIdHid" name="sirupId" value="${escapeHtml(r.sirupId || '')}" />
+              <div class="relative">
+                <input type="text" id="editReqSirupSearchInp" autocomplete="off" placeholder="Ketik kode RUP / KLPD / paket..." class="w-full pl-3 pr-7 py-2 rounded-lg border border-indigo-200 bg-indigo-50/40 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button type="button" id="editReqSirupClearBtn" class="hidden absolute right-2 top-2 text-slate-400 hover:text-slate-700" title="Bersihkan">&times;</button>
+              </div>
+              <div id="editReqSirupDropdown" class="hidden absolute left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-30"></div>
+            </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="block font-semibold mb-1">Sales Penugasan</label><select name="salesId" class="w-full px-3 py-2 rounded-lg border bg-white">${salesOpts}</select></div>
+            <div class="relative">
+              <label class="block font-semibold mb-1">Sales Penugasan</label>
+              <input type="hidden" id="editReqSalesIdHid" name="salesId" value="${escapeHtml(r.salesId || '')}" />
+              <div class="relative">
+                <input type="text" id="editReqSalesSearchInp" autocomplete="off" required placeholder="Ketik ID / nama sales / area..." class="w-full pl-3 pr-7 py-2 rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button type="button" id="editReqSalesClearBtn" class="hidden absolute right-2 top-2 text-slate-400 hover:text-slate-700" title="Bersihkan">&times;</button>
+              </div>
+              <div id="editReqSalesDropdown" class="hidden absolute left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-30"></div>
+            </div>
             <div><label class="block font-semibold mb-1">Bendera</label><input name="bendera" value="${escapeHtml(r.bendera || '')}" class="w-full px-3 py-2 rounded-lg border" /></div>
           </div>
           <div class="grid grid-cols-3 gap-3">
@@ -1450,21 +1605,58 @@
           </div>
         </form>
       `);
-      document.getElementById('editReqSirupSel').addEventListener('change', (e) => {
-        const opt = e.target.selectedOptions[0];
-        if (!opt || !opt.value) return;
-        document.getElementById('editReqPaguInp').value = opt.dataset.pagu || 0;
-        document.getElementById('editReqInstansiInp').value = opt.dataset.satker || '';
+
+      const editSirupItems = state.sirup.map(p => ({
+        value: p.id,
+        display: `${p.id} — ${p.klpd}`,
+        title: `${p.id} — ${p.klpd} (${formatRupiah(p.pagu)})`,
+        subtitle: p.namaPaket || p.satker || '',
+        searchText: `${p.id} ${p.klpd} ${p.satker} ${p.namaPaket}`,
+        raw: p
+      }));
+      setupSearchableCombobox({
+        inputId: 'editReqSirupSearchInp',
+        hiddenId: 'editReqSirupIdHid',
+        listId: 'editReqSirupDropdown',
+        clearBtnId: 'editReqSirupClearBtn',
+        items: editSirupItems,
+        initialValue: r.sirupId || '',
+        emptyText: 'Paket SIRUP tidak ditemukan.',
+        onSelect: (picked) => {
+          if (!picked || !picked.raw) return;
+          document.getElementById('editReqPaguInp').value = picked.raw.pagu || 0;
+          document.getElementById('editReqInstansiInp').value = picked.raw.satker || '';
+        }
       });
+
+      const editSalesItems = state.sales.map(s => ({
+        value: s.id,
+        display: `[${s.id}] ${s.nama}`,
+        title: `[${s.id}] ${s.nama}`,
+        subtitle: `${s.jabatan || ''} • ${s.area || ''}`,
+        searchText: `${s.id} ${s.nama} ${s.area} ${s.jabatan}`
+      }));
+      setupSearchableCombobox({
+        inputId: 'editReqSalesSearchInp',
+        hiddenId: 'editReqSalesIdHid',
+        listId: 'editReqSalesDropdown',
+        clearBtnId: 'editReqSalesClearBtn',
+        items: editSalesItems,
+        initialValue: r.salesId || '',
+        emptyText: 'Sales tidak ditemukan.'
+      });
+
       document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
       document.getElementById('deleteReqBtn').addEventListener('click', () => { state.requests = state.requests.filter(x => x.id !== r.id); saveState(); closeModal(); renderAll(); showToast(`${r.id} dihapus.`, 'info'); });
       document.getElementById('formEditRequest').addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
+        const salesIdVal = String(fd.get('salesId') || '').trim();
+        if (!salesIdVal) { showToast('Pilih Sales Penugasan dari daftar terlebih dahulu.', 'error'); return; }
         const chosenPm = fd.getAll('pmPengampuMulti').map(v => String(v).trim()).filter(Boolean);
         r.jenis = fd.get('jenis');
         r.sirupId = fd.get('sirupId') || '';
-        r.salesId = fd.get('salesId');
+        r.salesId = salesIdVal;
         r.bendera = String(fd.get('bendera') || '').trim();
         r.instansi = fd.get('instansi').trim();
         r.pagu = Number(fd.get('pagu')) || 0;
