@@ -1773,7 +1773,10 @@
           const l = st.toLowerCase();
           return l !== 'selesai' && !l.includes('batal');
         });
-        stSel.innerHTML = '<option value="">Semua Status Aktif NSM</option>' + activeStatuses.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
+        stSel.innerHTML =
+          '<option value="">Semua Status Aktif NSM</option>' +
+          activeStatuses.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('') +
+          '<option value="Selesai">Selesai</option>';
         stSel.value = cur;
       }
 
@@ -1801,9 +1804,12 @@
       const fS = stSel?.value || '';
 
       const activeItems = state.requests.filter(r => {
-        if (!isActiveNsmRequest(r)) return false;
+        if (fS) {
+          if (String(r.status || '').toLowerCase() !== fS.toLowerCase()) return false;
+        } else {
+          if (!isActiveNsmRequest(r)) return false;
+        }
         if (fJ && r.jenis !== fJ) return false;
-        if (fS && r.status !== fS) return false;
         const s = state.sales.find(x => x.id === r.salesId);
         const hay = `${r.id} ${r.instansi} ${r.bendera || ''} ${r.kategori} ${r.detail} ${r.pmPengampu || ''} ${r.statusKeterangan || ''} ${s ? s.nama + ' ' + s.id : ''}`.toLowerCase();
         return !q || hay.includes(q);
