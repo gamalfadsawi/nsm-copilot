@@ -10,6 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -85,16 +86,27 @@
       </div>
 
       <div class="hidden lg:block p-4 border-t border-slate-800 space-y-3">
-        <div class="bg-slate-800/70 rounded-xl p-3">
-          <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+        <div class="bg-slate-800/70 rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-xs text-slate-400">
             <span>Versi Sistem</span>
-            <span class="text-indigo-400 font-semibold">Build: v6.1</span>
+            <span class="text-indigo-400 font-semibold">Build: v6.2</span>
           </div>
           <p class="text-xs text-slate-200 font-medium">Jadwal rutin: Senin &amp; Kamis</p>
-          <p class="text-[11px] text-emerald-400 mt-1 flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
-            <span>Mode Lokal (Browser)</span>
+          <p id="cloudStatusWrap" class="text-[11px] text-amber-300 mt-1 flex items-center gap-1.5">
+            <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 inline-block flex-shrink-0"></span>
+            <span id="cloudStatusText" class="truncate">Menghubungkan Supabase...</span>
           </p>
+          <p id="cloudLastSync" class="text-[10px] text-slate-400">Belum sinkron cloud</p>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" id="btnSyncCloud" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors" title="Kirim data lokal ke Supabase">
+            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+            <span>Push Cloud</span>
+          </button>
+          <button type="button" id="btnPullCloud" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors" title="Tarik data terbaru dari Supabase">
+            <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+            <span>Tarik Cloud</span>
+          </button>
         </div>
         <button type="button" id="btnResetDemo" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700 transition-colors">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
@@ -619,288 +631,300 @@
     const STORAGE_KEY = 'nsm_ai_copilot_v1';
     const BACKUP_KEY = 'nsm_ai_copilot_v1_backup_v3';
     const SCHEMA_VERSION = 3;
+    const SUPABASE_URL = 'https://aouxthgouulmqnzmvmke.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvdXh0aGdvdXVsbXFuem12bWtlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMTg5MzYsImV4cCI6MjExMTg5NDkzNn0.xSMubr_R2830A7AQSk4ISOy07VIFVvdyKLnNWWaJ2wk';
+    const SUPABASE_STATE_TABLE = 'nsm_app_state';
+    const SUPABASE_APP_KEY = 'nsm_copilot_main';
+    var sbClient = null;
+    var cloudConnected = false;
+    var cloudPushTimer = null;
     const SIRUP_DETAIL_BASE_URL = 'https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/';
-    const SALES_ROLE_MAP = { SP: 'Sales Pemerintah', SR: 'Sales Reguler', MP: 'Manager Pemasaran', AM: 'Area Manager', BM: 'Branch Manager', RKN: 'Rekanan' };
 
     const DEFAULT_COMBO_CONFIG = {
       pmCategories: [
-        { code: 'IPE', label: 'Intan Pariwara Edukasi' },
-        { code: 'PPL', label: 'Produk Pembelajaran & Literasi' },
-        { code: 'ATS', label: 'Alat Tulis & Sarana' },
-        { code: 'SKE', label: 'Sarana Komputer & Elektronika' },
-        { code: 'SMK', label: 'Sarana Menengah Kejuruan' },
-        { code: 'MJC', label: 'Media Jaringan & Cetak' }
+        { code: 'PPL', label: 'Peralatan Pendidikan & Lab' },
+        { code: 'SKE', label: 'Sarana Kesehatan & Elektronik' },
+        { code: 'MJC', label: 'Mebelair & Jaringan Cerdas' },
+        { code: 'TI', label: 'Teknologi Informasi & Komputer' }
       ],
       requestCategories: [
         { name: 'Penawaran/RAB', autoStatus: 'Request NSM' },
         { name: 'Link Produk', autoStatus: 'Request NSM' },
         { name: 'Proposal', autoStatus: 'Request NSM' },
+        { name: 'RAB+Proposal', autoStatus: 'Request NSM' },
         { name: 'RKA/RAPBD', autoStatus: 'Request NSM' },
-        { name: 'Kunjungan Relasi', autoStatus: 'Penugasan Sales' }
+        { name: 'Kunjungan Relasi', autoStatus: 'Menunggu/Diproses' }
       ],
-      requestStatuses: ['Request NSM', 'Penugasan Sales', 'Menunggu/Diproses', 'Selesai', 'Batal'],
-      sirupTypes: ['Barang', 'Pekerjaan Konstruksi', 'Jasa Konsultansi', 'Jasa Lainnya'],
-      sirupMethods: ['E-Purchasing', 'Pengadaan Langsung', 'Tender', 'Seleksi', 'Dikecualikan'],
-      sirupFunds: ['APBD', 'APBN', 'DAK', 'BLUD'],
-      visitResults: ['Prospek Panas', 'Closing', 'Menunggu Anggaran', 'Butuh Penawaran Ulang', 'Batal / Kalah']
+      requestStatuses: ['Request NSM', 'Menunggu/Diproses', 'Selesai', 'Batal'],
+      sirupMethods: ['E-Purchasing', 'Tender', 'Pengadaan Langsung', 'Penunjukan Langsung', 'Seleksi'],
+      sirupFunds: ['APBD', 'APBN', 'BLUD', 'DAK', 'BOS'],
+      sirupTypes: ['Barang', 'Jasa Lainnya', 'Pekerjaan Konstruksi', 'Jasa Konsultansi'],
+      visitResults: ['Cold', '50:50', 'Panas', 'Closing', 'Batal / Kalah']
     };
-
-    const DEFAULT_PM_LIST = [
-      { id: 'PM-IPE-01', kategoriPm: 'IPE', nama: 'Rizky Pratama', wa: '6281211112201' },
-      { id: 'PM-PPL-01', kategoriPm: 'PPL', nama: 'Nadia Safitri', wa: '6281211112202' },
-      { id: 'PM-ATS-01', kategoriPm: 'ATS', nama: 'Dimas Saputra', wa: '6281211112203' },
-      { id: 'PM-SKE-01', kategoriPm: 'SKE', nama: 'Fajar Nugroho', wa: '6281211112204' }
-    ];
 
     const DEFAULT_DATA = {
-      comboConfig: JSON.parse(JSON.stringify(DEFAULT_COMBO_CONFIG)),
-      pmList: JSON.parse(JSON.stringify(DEFAULT_PM_LIST)),
+      _schemaVersion: SCHEMA_VERSION,
+      _updatedAt: '',
       sirup: [
-        { id: 'RUP-54829101', jenis: 'Barang', namaPaket: 'Pengadaan Buku Teks Pendamping Kurikulum Merdeka Jenjang SD/SMP', klpd: 'Kab. Klaten', satker: 'Dinas Pendidikan Kab. Klaten', pagu: 1450000000, metode: 'E-Purchasing', sumberDana: 'DAK', jadwal: 'Januari 2027', status: 'Peluang Baru' },
-        { id: 'RUP-54831244', jenis: 'Barang', namaPaket: 'Belanja Peralatan TIK & Chromebook Laboratorium Sekolah', klpd: 'Prov. Jawa Tengah', satker: 'Dinas Pendidikan Prov. Jateng', pagu: 1850000000, metode: 'E-Purchasing', sumberDana: 'APBD', jadwal: 'Februari 2027', status: 'Sudah Di-assign' }
+        {
+          id: '69865242',
+          linkSirup: 'https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/69865242',
+          jenis: 'Barang',
+          namaPaket: 'Pengadaan Peralatan TIK & Mebelair Sekolah Dasar Negeri',
+          klpd: 'Kota Bekasi',
+          satker: 'Dinas Pendidikan Kota Bekasi',
+          pagu: 15343200000,
+          metode: 'E-Purchasing',
+          sumberDana: 'APBD',
+          tahun: '2026',
+          jadwal: '2026',
+          uraian: '120 Paket • Laptop, Proyektor, Meja Kursi Siswa',
+          tanggalDiumumkan: '2026-02-15',
+          status: 'Peluang Baru'
+        },
+        {
+          id: '69865310',
+          linkSirup: 'https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/69865310',
+          jenis: 'Barang',
+          namaPaket: 'Belanja Alat Laboratorium IPA & Bahasa Terpadu',
+          klpd: 'Kabupaten Klaten',
+          satker: 'Dinas Pendidikan Kabupaten Klaten',
+          pagu: 4250000000,
+          metode: 'E-Purchasing',
+          sumberDana: 'DAK',
+          tahun: '2026',
+          jadwal: '2026',
+          uraian: '45 Set • Kit Laboratorium IPA SMP',
+          tanggalDiumumkan: '2026-03-04',
+          status: 'Peluang Baru'
+        }
       ],
       sales: [
-        { id: 'SP-01', roleCode: 'SP', jabatan: 'Sales Pemerintah', nama: 'Budi Santoso', area: 'Jawa Tengah (Solo Raya & Klaten)', wa: '6281234567890', waStatus: 'Belum Di-WA', history: [{ id: 'LAP-001', tanggal: '2026-12-18', sumberJenis: 'Request Sales', refId: 'REQ-101', instansi: 'Dinas Pendidikan Kab. Klaten', hasil: 'Prospek Panas', ringkasan: 'Proposal terkirim' }, { id: 'LAP-002', tanggal: '2026-12-30', sumberJenis: 'Request Sales', refId: 'REQ-101', instansi: 'Dinas Pendidikan Kab. Klaten', hasil: 'Closing', ringkasan: 'SPK terbit' }] },
-        { id: 'SP-02', roleCode: 'SP', jabatan: 'Sales Pemerintah', nama: 'Rina Wijaya', area: 'DI Yogyakarta (Sleman & Bantul)', wa: '6281398765432', waStatus: 'Menunggu Balasan', history: [{ id: 'LAP-003', tanggal: '2026-12-17', sumberJenis: 'Request Sales', refId: 'REQ-102', instansi: 'Dinas Pendidikan Kab. Sleman', hasil: 'Prospek Panas', ringkasan: 'Kasi Kurikulum minta link e-Katalog' }] },
-        { id: 'SR-01', roleCode: 'SR', jabatan: 'Sales Reguler', nama: 'Andi Pratama', area: 'Semarang & Pantura', wa: '6281511223344', waStatus: 'Sudah Lapor', history: [{ id: 'LAP-004', tanggal: '2026-12-23', sumberJenis: 'Program Penugasan Pusat', refId: 'PRG-201', instansi: 'Dinas Pendidikan Prov. Jateng', hasil: 'Batal / Kalah', ringkasan: 'Anggaran dialihkan' }] }
+        {
+          id: 'MP-01',
+          roleCode: 'MP',
+          jabatan: 'Manager Pemasaran',
+          nama: 'Manaek Hendrawan Sitinjak',
+          area: 'Jabodetabek & Jabar',
+          wa: '6281234567890',
+          waStatus: 'Menunggu Balasan',
+          history: [
+            {
+              id: 'LAP-101',
+              tanggal: '2026-03-18',
+              sumberJenis: 'Request Sales',
+              refId: 'REQ-809',
+              instansi: 'Dinas Pendidikan Kota Bekasi',
+              hasil: 'Panas',
+              ringkasan: 'Presentasi RAB diterima PPK, lanjut verifikasi e-katalog minggu depan.'
+            }
+          ]
+        },
+        {
+          id: 'SP-01',
+          roleCode: 'SP',
+          jabatan: 'Sales Pemerintah',
+          nama: 'Yudha Pratista',
+          area: 'Jawa Tengah & DIY',
+          wa: '6281298765432',
+          waStatus: 'Belum Di-WA',
+          history: []
+        }
+      ],
+      pmList: [
+        { id: 'PM-PPL-01', kategoriPm: 'PPL', nama: 'Gilang', wa: '6281311112222' },
+        { id: 'PM-SKE-01', kategoriPm: 'SKE', nama: 'Eli', wa: '6281333334444' },
+        { id: 'PM-MJC-01', kategoriPm: 'MJC', nama: 'Joko', wa: '6281355556666' }
       ],
       requests: [
-        { id: 'REQ-101', jenis: 'Request Sales', salesId: 'SP-01', bendera: 'PT Intan Pariwara', instansi: 'Dinas Pendidikan Kab. Klaten', pagu: 1450000000, kategori: 'Penawaran/RAB', detail: 'RAB rincian buku teks pendamping SD/SMP.', prioritas: 'Tinggi', deadline: '2026-12-15', status: 'Selesai', sirupId: 'RUP-54829101', pmPengampu: '[PM-IPE-01] Rizky Pratama', pmPengampuList: ['[PM-IPE-01] Rizky Pratama'] },
-        { id: 'REQ-102', jenis: 'Request Sales', salesId: 'SP-02', bendera: 'CV Mitra Edukasi', instansi: 'Dinas Pendidikan Kab. Sleman', pagu: 185000000, kategori: 'Link Produk', detail: 'Link tayang produk e-Katalog 15 judul buku literasi.', prioritas: 'Tinggi', deadline: '2026-12-25', status: 'Request NSM', sirupId: 'RUP-54851902', pmPengampu: '[PM-PPL-01] Nadia Safitri', pmPengampuList: ['[PM-PPL-01] Nadia Safitri'] },
-        { id: 'PRG-201', jenis: 'Program Penugasan Pusat', salesId: 'SR-01', bendera: 'PT Nusantara Digital', instansi: 'Dinas Pendidikan Prov. Jateng', pagu: 1850000000, kategori: 'Kunjungan Relasi', detail: 'Penugasan visit PPK & Kabid Sarpras.', prioritas: 'Tinggi', deadline: '2026-12-27', status: 'Penugasan Sales', sirupId: 'RUP-54831244', pmPengampu: '', pmPengampuList: [] }
-      ]
+        {
+          id: 'REQ-809',
+          jenis: 'Request Sales',
+          salesId: 'MP-01',
+          bendera: 'PT Nusantara Sarana',
+          instansi: 'Dinas Pendidikan Kota Bekasi',
+          pagu: 15343200000,
+          kategori: 'RAB+Proposal',
+          detail: 'Meja Kursi, Laptop, dan Perangkat TIK SDN',
+          prioritas: 'Tinggi',
+          deadline: '2026-03-10',
+          status: 'Selesai',
+          statusKeterangan: 'RAB final sudah dikirim ke sales',
+          sirupId: '69865242',
+          pmPengampu: '[PM-PPL-01] Gilang',
+          pmPengampuList: ['[PM-PPL-01] Gilang'],
+          pmKeteranganProduk: 'Meja Kursi, Laptop',
+          pmWaDate: '',
+          pmCatatanHasil: ''
+        },
+        {
+          id: 'PRG-204',
+          jenis: 'Program Penugasan Pusat',
+          salesId: 'SP-01',
+          bendera: 'PT Nusantara Sarana',
+          instansi: 'Dinas Pendidikan Kabupaten Klaten',
+          pagu: 4250000000,
+          kategori: 'Penawaran/RAB',
+          detail: 'Penawaran Kit Laboratorium IPA Terpadu',
+          prioritas: 'Sedang',
+          deadline: '2026-03-22',
+          status: 'Menunggu/Diproses',
+          statusKeterangan: 'Sedang finalisasi harga dengan PM',
+          sirupId: '69865310',
+          pmPengampu: '[PM-SKE-01] Eli',
+          pmPengampuList: ['[PM-SKE-01] Eli'],
+          pmKeteranganProduk: 'Kit Lab IPA',
+          pmWaDate: '',
+          pmCatatanHasil: ''
+        }
+      ],
+      requestPmLinks: [
+        { id_req: 'REQ-809', id_pm: 'PM-PPL-01' },
+        { id_req: 'PRG-204', id_pm: 'PM-SKE-01' }
+      ],
+      updateNsmLog: [],
+      comboConfig: JSON.parse(JSON.stringify(DEFAULT_COMBO_CONFIG))
     };
 
-    function getComboCfg() { return (state && state.comboConfig) ? state.comboConfig : JSON.parse(JSON.stringify(DEFAULT_COMBO_CONFIG)); }
-    function getRequestStatuses() { const l = getComboCfg().requestStatuses; return (Array.isArray(l) && l.length) ? l : [...DEFAULT_COMBO_CONFIG.requestStatuses]; }
-    function getRequestCategoryConfigs() { return getComboCfg().requestCategories || DEFAULT_COMBO_CONFIG.requestCategories; }
-    function getPmList() { return (state && Array.isArray(state.pmList)) ? state.pmList : JSON.parse(JSON.stringify(DEFAULT_PM_LIST)); }
-    function escapeHtml(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
-    function getTodayISO() { const n = new Date(); return new Date(n.getTime() - n.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
-    function normalizeExcelDate(val, fb = '') { if (!val) return fb; const s = String(val).trim(); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : fb || s; }
-    function getSirupDetailUrl(id) { return SIRUP_DETAIL_BASE_URL + encodeURIComponent(String(id || '').replace(/[^\d]/g, '') || id); }
-    function normalizeJenisRequest(raw) { return String(raw || '').toLowerCase().includes('pusat') ? 'Program Penugasan Pusat' : 'Request Sales'; }
-    function getAutoStatusByKategori(kat, jenis = 'Request Sales') {
-      const f = getRequestCategoryConfigs().find(c => c.name.toLowerCase() === String(kat || '').toLowerCase());
-      const st = (f && f.autoStatus) ? f.autoStatus : (jenis === 'Program Penugasan Pusat' ? 'Penugasan Sales' : 'Request NSM');
-      return ['request pm', 'diproses pm'].includes(String(st).toLowerCase()) ? 'Request NSM' : st;
-    }
-    function formatPmLabel(pm) { return pm ? `[${pm.id}] ${pm.nama}` : ''; }
-    function getItemPmPengampuList(item) {
-      if (!item) return [];
-      const arr = Array.isArray(item.pmPengampuList) && item.pmPengampuList.length ? item.pmPengampuList : (item.pmPengampu ? String(item.pmPengampu).split(/[;,]+/) : []);
-      return [...new Set(arr.map(x => String(x || '').trim()).filter(Boolean))];
-    }
-    function getItemPmPengampuDisplay(item) { return getItemPmPengampuList(item).join(', '); }
-    function findPmByLabel(lbl) {
-      const t = String(lbl || '').trim().toLowerCase();
-      return getPmList().find(p => formatPmLabel(p).toLowerCase() === t || p.id.toLowerCase() === t || p.nama.toLowerCase() === t) || null;
-    }
-    function sendWaToPmFromRequest(item) {
-      const pms = getItemPmPengampuList(item);
-      if (!pms.length) { showToast('Belum ada PM yang dipilih pada request ini.', 'info'); return; }
-      const pm = findPmByLabel(pms[0]);
-      const msg = `Halo ${pm ? pm.nama : pms[0]}, mohon tindak lanjut Request ${item.id} (${item.instansi} — ${item.kategori}, Pagu: ${formatRupiahFull(item.pagu)}). Detail: ${item.detail || '-'}`;
-      item.pmWaDate = getTodayISO();
-      saveState();
-      if (pm && pm.wa) window.open(`https://wa.me/${pm.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-      else showToast('Nomor WA PM belum terdaftar.', 'info');
-    }
-    function downloadSirupTemplateExcel() {
-      if (typeof XLSX === 'undefined') { showToast('Library Excel belum siap.', 'error'); return; }
-      const sample = [
-        {
-          'Kode RUP': 'RUP-54999001',
-          'Link_Sirup': 'https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/54999001',
-          'Nama Paket': 'Contoh Pengadaan Buku Teks Pendamping Kurikulum Merdeka',
-          'Nama KLPD': 'Kab. Klaten',
-          'Satuan Kerja': 'Dinas Pendidikan Kab. Klaten',
-          'Total Pagu': 500000000,
-          'Metode Pemilihan': 'E-Purchasing',
-          'Sumber Dana': 'DAK',
-          'Tahun Anggaran': '2027',
-          'Jenis Pengadaan': 'Barang',
-          'Volume': '1 Paket',
-          'Uraian': 'Pengadaan buku teks pendamping jenjang SD/SMP',
-          'Spek pekerjaan': 'Sesuai Katalog V6',
-          'Tanggal Diumumkan': getTodayISO()
-        }
-      ];
-      const wb = XLSX.utils.book_new();
-      const ws = XLSX.utils.json_to_sheet(sample);
-      XLSX.utils.book_append_sheet(wb, ws, 'Template_SIRUP');
-      XLSX.writeFile(wb, 'template_upload_sirup.xlsx');
-      showToast('Template Excel SIRUP berhasil diunduh.', 'success');
-    }
-    function formatRupiah(n) { const v = Number(n) || 0; return v >= 1e9 ? 'Rp ' + (v / 1e9).toFixed(2).replace('.', ',') + ' M' : v >= 1e6 ? 'Rp ' + Math.round(v / 1e6).toLocaleString('id-ID') + ' Jt' : 'Rp ' + v.toLocaleString('id-ID'); }
-    function formatRupiahFull(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
-    function calcAiScore(pkg) { let s = 50; if (pkg.metode === 'E-Purchasing') s += 25; else if (pkg.metode === 'Pengadaan Langsung') s += 20; if (pkg.pagu >= 1e9) s += 15; return Math.min(99, s); }
-    function getUnifiedStatusBadgeClass(st) {
-      const m = {
-        'Request NSM': 'bg-amber-50 text-amber-700 border-amber-200',
-        'Penugasan Sales': 'bg-sky-50 text-sky-700 border-sky-200',
-        'Menunggu/Diproses': 'bg-amber-50 text-amber-700 border-amber-200',
-        'Selesai': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        'Batal': 'bg-rose-50 text-rose-700 border-rose-200'
-      };
-      return m[st] || 'bg-slate-100 text-slate-700 border-slate-200';
+    /* ================= HELPER UTILITIES ================= */
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    function setupSearchableCombobox({ inputId, hiddenId, listId, clearBtnId, items, initialValue = '', onSelect = null, emptyText = 'Tidak ada data yang cocok.' }) {
-      const inp = document.getElementById(inputId);
-      const hid = document.getElementById(hiddenId);
-      const list = document.getElementById(listId);
-      const clr = clearBtnId ? document.getElementById(clearBtnId) : null;
-      if (!inp || !hid || !list) return;
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
 
-      const findByVal = (v) => items.find(it => String(it.value) === String(v)) || null;
-      const syncClear = () => { if (clr) clr.classList.toggle('hidden', !inp.value.trim()); };
+    function formatRupiah(num) {
+      const n = Number(num) || 0;
+      if (n >= 1e12) return 'Rp ' + (n / 1e12).toFixed(2).replace(/\.00$/, '') + ' T';
+      if (n >= 1e9) return 'Rp ' + (n / 1e9).toFixed(2).replace(/\.00$/, '') + ' M';
+      if (n >= 1e6) return 'Rp ' + (n / 1e6).toFixed(1).replace(/\.0$/, '') + ' Jt';
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
 
-      if (initialValue) {
-        const found = findByVal(initialValue);
-        if (found) {
-          hid.value = found.value;
-          inp.value = found.display;
-        }
+    function formatRupiahFull(num) {
+      const n = Number(num) || 0;
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    function normalizeExcelDate(val, fallback = '') {
+      if (val == null || val === '') return fallback;
+      if (typeof val === 'number' && val > 20000) {
+        const dt = new Date(Math.round((val - 25569) * 86400 * 1000));
+        if (!isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
       }
-      syncClear();
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const m1 = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m1) return `${m1[3]}-${m1[2].padStart(2, '0')}-${m1[1].padStart(2, '0')}`;
+      const dt = new Date(s);
+      if (!isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
+      return fallback || s;
+    }
 
-      const renderList = (query = '') => {
-        const q = String(query || '').trim().toLowerCase();
-        const terms = q ? q.split(/\s+/) : [];
-        const matched = items.filter(it => {
-          if (!terms.length) return true;
-          const hay = String(it.searchText || `${it.value} ${it.title} ${it.subtitle || ''}`).toLowerCase();
-          return terms.every(t => hay.includes(t));
-        }).slice(0, 15);
+    function computeSirupAiScore(pkg) {
+      let score = 50;
+      const pagu = Number(pkg.pagu) || 0;
+      if (pagu >= 5e9) score += 25;
+      else if (pagu >= 1e9) score += 18;
+      else if (pagu >= 2e8) score += 10;
+      const m = String(pkg.metode || '').toLowerCase();
+      if (m.includes('e-purchasing') || m.includes('katalog')) score += 15;
+      else if (m.includes('tender')) score += 8;
+      const j = String(pkg.jenis || '').toLowerCase();
+      if (j.includes('barang')) score += 8;
+      return Math.min(99, score);
+    }
 
-        if (!matched.length) {
-          list.innerHTML = `<div class="px-3 py-2.5 text-[11px] text-slate-400 text-center">${escapeHtml(emptyText)}</div>`;
-          list.classList.remove('hidden');
-          return;
-        }
+    function getComboCfg() {
+      if (!state.comboConfig || typeof state.comboConfig !== 'object') {
+        state.comboConfig = JSON.parse(JSON.stringify(DEFAULT_COMBO_CONFIG));
+      }
+      return state.comboConfig;
+    }
 
-        list.innerHTML = matched.map(it => `
-          <button type="button" data-val="${escapeHtml(it.value)}" class="w-full text-left px-3 py-2 hover:bg-indigo-50 border-b border-slate-100 last:border-b-0 transition-colors">
-            <div class="text-[11px] font-semibold text-slate-800 truncate">${escapeHtml(it.title)}</div>
-            ${it.subtitle ? `<div class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(it.subtitle)}</div>` : ''}
-          </button>
-        `).join('');
-        list.classList.remove('hidden');
+    function getPmList() {
+      if (!Array.isArray(state.pmList)) state.pmList = [];
+      return state.pmList;
+    }
 
-        list.querySelectorAll('button[data-val]').forEach(btn => {
-          btn.addEventListener('mousedown', (ev) => {
-            ev.preventDefault();
-            const picked = findByVal(btn.dataset.val);
-            if (!picked) return;
-            hid.value = picked.value;
-            inp.value = picked.display;
-            list.classList.add('hidden');
-            syncClear();
-            if (typeof onSelect === 'function') onSelect(picked);
-          });
-        });
-      };
+    function formatPmLabel(pm) {
+      return `[${pm.id}] ${pm.nama}`;
+    }
 
-      inp.addEventListener('focus', () => renderList(inp.value));
-      inp.addEventListener('input', () => {
-        if (!inp.value.trim()) {
-          hid.value = '';
-          if (typeof onSelect === 'function') onSelect(null);
-        }
-        syncClear();
-        renderList(inp.value);
+    function getItemPmPengampuList(r) {
+      if (Array.isArray(r.pmPengampuList) && r.pmPengampuList.length) return r.pmPengampuList.filter(Boolean);
+      if (r.pmPengampu && String(r.pmPengampu).trim()) {
+        return String(r.pmPengampu).split(',').map(s => s.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
+    function getRequestCategoryConfigs() {
+      const cfg = getComboCfg();
+      return Array.isArray(cfg.requestCategories) && cfg.requestCategories.length
+        ? cfg.requestCategories
+        : DEFAULT_COMBO_CONFIG.requestCategories;
+    }
+
+    function getRequestStatuses() {
+      const cfg = getComboCfg();
+      const base = Array.isArray(cfg.requestStatuses) && cfg.requestStatuses.length
+        ? cfg.requestStatuses
+        : DEFAULT_COMBO_CONFIG.requestStatuses;
+      return base.filter(s => {
+        const low = String(s).toLowerCase();
+        return low !== 'request pm' && low !== 'diproses pm';
       });
-      inp.addEventListener('blur', () => {
-        setTimeout(() => list.classList.add('hidden'), 150);
-      });
-      if (clr) {
-        clr.addEventListener('click', () => {
-          inp.value = '';
-          hid.value = '';
-          syncClear();
-          if (typeof onSelect === 'function') onSelect(null);
-          inp.focus();
-          renderList('');
-        });
+    }
+
+    function getAutoStatusByKategori(katName, jenis = '') {
+      const found = getRequestCategoryConfigs().find(c => c.name === katName);
+      if (found && found.autoStatus) {
+        const low = String(found.autoStatus).toLowerCase();
+        if (low === 'request pm' || low === 'diproses pm') return 'Request NSM';
+        return found.autoStatus;
       }
+      return jenis === 'Program Penugasan Pusat' ? 'Menunggu/Diproses' : 'Request NSM';
     }
 
-    function parseAndNormalizeState(raw) {
-      if (!raw) return null;
-      const p = typeof raw === 'string' ? JSON.parse(raw) : raw;
-      if (!p || !Array.isArray(p.sirup) || !Array.isArray(p.sales) || !Array.isArray(p.requests)) return null;
-      p.comboConfig = { ...JSON.parse(JSON.stringify(DEFAULT_COMBO_CONFIG)), ...(p.comboConfig || {}) };
-      if (!Array.isArray(p.pmList) || !p.pmList.length) p.pmList = JSON.parse(JSON.stringify(DEFAULT_PM_LIST));
-      if (!Array.isArray(p.updateNsmLog)) p.updateNsmLog = [];
-      if (!Array.isArray(p.requestPmLinks)) p.requestPmLinks = [];
-      if (!p._schemaVersion) p._schemaVersion = 1;
-      return p;
+    function getUnifiedStatusBadgeClass(status) {
+      const s = String(status || '').toLowerCase();
+      if (s === 'selesai') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (s.includes('batal')) return 'bg-rose-50 text-rose-700 border-rose-200';
+      if (s.includes('menunggu') || s.includes('diproses')) return 'bg-amber-50 text-amber-700 border-amber-200';
+      return 'bg-indigo-50 text-indigo-700 border-indigo-200';
     }
 
-    function createSnapshotBackup(rawString) {
-      try {
-        if (typeof localStorage !== 'undefined' && rawString) {
-          localStorage.setItem(BACKUP_KEY, rawString);
-        }
-      } catch (e) {
-        console.warn('Gagal membuat backup snapshot:', e);
-      }
+    function extractPmIdFromLabel(lbl) {
+      const m = String(lbl || '').match(/^\[([^\]]+)\]/);
+      return m ? m[1].trim() : '';
     }
 
-    function migrateStateIfNeeded(st, rawBefore = '') {
-      if (!st) return st;
-      if ((Number(st._schemaVersion) || 1) < SCHEMA_VERSION) {
-        if (rawBefore) createSnapshotBackup(rawBefore);
-        // Bersihkan status khusus PM agar semua request masuk Request NSM
-        if (st.comboConfig && Array.isArray(st.comboConfig.requestStatuses)) {
-          st.comboConfig.requestStatuses = st.comboConfig.requestStatuses.filter(s => !['request pm', 'diproses pm'].includes(String(s).toLowerCase()));
-          if (!st.comboConfig.requestStatuses.length) st.comboConfig.requestStatuses = [...DEFAULT_COMBO_CONFIG.requestStatuses];
-        }
-        if (st.comboConfig && Array.isArray(st.comboConfig.requestCategories)) {
-          st.comboConfig.requestCategories = st.comboConfig.requestCategories.map(c => ({
-            ...c,
-            autoStatus: ['request pm', 'diproses pm'].includes(String(c.autoStatus || '').toLowerCase()) ? 'Request NSM' : c.autoStatus
-          }));
-        }
-        const linkSet = new Set(st.requestPmLinks.map(l => `${l.id_req}__${l.id_pm}`));
-        st.requests.forEach(r => {
-          if (['request pm', 'diproses pm'].includes(String(r.status || '').toLowerCase())) {
-            r.status = 'Request NSM';
-          }
-          const pms = getItemPmPengampuList(r);
-          pms.forEach(lbl => {
-            const match = String(lbl).match(/\[([^\]]+)\]/);
-            const idPm = match ? match[1] : lbl;
-            const key = `${r.id}__${idPm}`;
-            if (!linkSet.has(key)) {
-              linkSet.add(key);
-              st.requestPmLinks.push({ id_req: r.id, id_pm: idPm, label: lbl });
-            }
-          });
-        });
-        st._schemaVersion = SCHEMA_VERSION;
-        st._migratedAt = new Date().toISOString();
-      }
-      return st;
-    }
-
-    function syncRequestPmLinks(reqId, chosenPmLabels) {
-      if (!state) return;
+    function syncRequestPmLinks(idReq, pmLabels) {
       if (!Array.isArray(state.requestPmLinks)) state.requestPmLinks = [];
-      state.requestPmLinks = state.requestPmLinks.filter(l => l.id_req !== reqId);
-      (chosenPmLabels || []).forEach(lbl => {
-        const match = String(lbl).match(/\[([^\]]+)\]/);
-        const idPm = match ? match[1] : lbl;
-        state.requestPmLinks.push({ id_req: reqId, id_pm: idPm, label: lbl });
+      state.requestPmLinks = state.requestPmLinks.filter(l => l.id_req !== idReq);
+      (pmLabels || []).forEach(lbl => {
+        const idPm = extractPmIdFromLabel(lbl);
+        if (idPm) state.requestPmLinks.push({ id_req: idReq, id_pm: idPm });
       });
     }
 
     const db = {
       logNsmUpdate(idReq, statusUpdate, ketStatus) {
         if (!Array.isArray(state.updateNsmLog)) state.updateNsmLog = [];
-        state.updateNsmLog.push({
-          id_update_nsm: 'NSM-' + Date.now() + '-' + Math.floor(10 + Math.random() * 89),
+        state.updateNsmLog.unshift({
+          id_update_nsm: 'UPD-' + Date.now() + '-' + Math.floor(10 + Math.random() * 89),
           id_req: idReq,
           status_update: statusUpdate,
           ket_status: ketStatus || '',
@@ -909,22 +933,89 @@
       }
     };
 
+    /* ================= STATE & MIGRATION ================= */
+    function parseAndNormalizeState(raw) {
+      try {
+        const obj = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw));
+        if (!obj || typeof obj !== 'object') return null;
+        if (!Array.isArray(obj.sirup)) obj.sirup = [];
+        if (!Array.isArray(obj.sales)) obj.sales = [];
+        if (!Array.isArray(obj.pmList)) obj.pmList = [];
+        if (!Array.isArray(obj.requests)) obj.requests = [];
+        if (!Array.isArray(obj.requestPmLinks)) obj.requestPmLinks = [];
+        if (!Array.isArray(obj.updateNsmLog)) obj.updateNsmLog = [];
+        obj.sales.forEach(s => { if (!Array.isArray(s.history)) s.history = []; });
+        if (!obj.comboConfig || typeof obj.comboConfig !== 'object') {
+          obj.comboConfig = JSON.parse(JSON.stringify(DEFAULT_COMBO_CONFIG));
+        }
+        return obj;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function createSnapshotBackup(rawObj) {
+      try {
+        if (typeof localStorage !== 'undefined' && rawObj) {
+          localStorage.setItem(BACKUP_KEY, JSON.stringify(rawObj));
+        }
+      } catch (e) {}
+    }
+
+    function migrateStateIfNeeded(st) {
+      const curVer = Number(st._schemaVersion) || 1;
+      if (curVer < SCHEMA_VERSION) {
+        createSnapshotBackup(st);
+        // Migrasi v3: hapus sisa status khusus PM & satukan ke Request NSM
+        st.requests.forEach(r => {
+          const low = String(r.status || '').toLowerCase();
+          if (low === 'request pm' || low === 'diproses pm') r.status = 'Menunggu/Diproses';
+          if (r.statusKeterangan == null) r.statusKeterangan = r.pmCatatanHasil || '';
+          const pmList = getItemPmPengampuList(r);
+          r.pmPengampuList = pmList;
+          r.pmPengampu = pmList.join(', ');
+          if (pmList.length && !st.requestPmLinks.some(l => l.id_req === r.id)) {
+            pmList.forEach(lbl => {
+              const idPm = extractPmIdFromLabel(lbl);
+              if (idPm) st.requestPmLinks.push({ id_req: r.id, id_pm: idPm });
+            });
+          }
+        });
+        if (st.comboConfig && Array.isArray(st.comboConfig.requestStatuses)) {
+          st.comboConfig.requestStatuses = st.comboConfig.requestStatuses.filter(s => {
+            const low = String(s).toLowerCase();
+            return low !== 'request pm' && low !== 'diproses pm';
+          });
+          if (!st.comboConfig.requestStatuses.includes('Menunggu/Diproses')) {
+            st.comboConfig.requestStatuses.push('Menunggu/Diproses');
+          }
+        }
+        if (st.comboConfig && Array.isArray(st.comboConfig.requestCategories)) {
+          st.comboConfig.requestCategories.forEach(c => {
+            const low = String(c.autoStatus || '').toLowerCase();
+            if (low === 'request pm' || low === 'diproses pm') c.autoStatus = 'Request NSM';
+          });
+        }
+        delete st.updatePmLog;
+        st._schemaVersion = SCHEMA_VERSION;
+      }
+      return st;
+    }
+
     function loadState() {
       try {
         if (typeof localStorage !== 'undefined') {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const saved = parseAndNormalizeState(raw);
-            if (saved) return migrateStateIfNeeded(saved, raw);
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = parseAndNormalizeState(saved);
+            if (parsed) return migrateStateIfNeeded(parsed);
           }
         }
-      } catch (e) {
-        console.warn('Gagal membaca localStorage:', e);
-      }
+      } catch (e) {}
       return migrateStateIfNeeded(parseAndNormalizeState(DEFAULT_DATA));
     }
 
-    function saveState() {
+    function saveState(skipCloud = false) {
       try {
         if (typeof localStorage !== 'undefined') {
           state._schemaVersion = SCHEMA_VERSION;
@@ -934,123 +1025,399 @@
       } catch (e) {
         console.warn('Gagal menyimpan localStorage:', e);
       }
+      if (!skipCloud) scheduleCloudPush();
     }
 
+    /* ================= SUPABASE HYBRID AUTO-SYNC ================= */
+    function updateCloudStatus(mode, text, subText = '') {
+      const wrap = document.getElementById('cloudStatusWrap');
+      const dot = document.getElementById('cloudStatusDot');
+      const txt = document.getElementById('cloudStatusText');
+      const sub = document.getElementById('cloudLastSync');
+      if (txt) txt.textContent = text;
+      if (sub && subText) sub.textContent = subText;
+      if (wrap && dot) {
+        wrap.classList.remove('text-emerald-400', 'text-amber-300', 'text-rose-400');
+        dot.classList.remove('bg-emerald-400', 'bg-amber-400', 'bg-rose-400');
+        if (mode === 'online') {
+          wrap.classList.add('text-emerald-400');
+          dot.classList.add('bg-emerald-400');
+        } else if (mode === 'error') {
+          wrap.classList.add('text-rose-400');
+          dot.classList.add('bg-rose-400');
+        } else {
+          wrap.classList.add('text-amber-300');
+          dot.classList.add('bg-amber-400');
+        }
+      }
+    }
+
+    function formatSyncClock() {
+      const now = new Date();
+      return 'Sync: ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function scheduleCloudPush() {
+      if (!sbClient || !cloudConnected) return;
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        pushToSupabase(true);
+      }, 800);
+    }
+
+    async function pullFromSupabase(silent = false) {
+      if (!sbClient) {
+        if (!silent) showToast('Klien Supabase belum siap (cek koneksi internet).', 'error');
+        return false;
+      }
+      try {
+        updateCloudStatus('loading', 'Menarik data cloud...');
+        const { data, error } = await sbClient
+          .from(SUPABASE_STATE_TABLE)
+          .select('payload, updated_at')
+          .eq('app_key', SUPABASE_APP_KEY)
+          .maybeSingle();
+
+        if (error) {
+          cloudConnected = false;
+          const isMissingTable = String(error.message || '').toLowerCase().includes('relation') || String(error.code || '') === '42P01' || String(error.code || '') === 'PGRST205';
+          updateCloudStatus('error', isMissingTable ? 'SQL Tabel Belum Dibuat' : 'Mode Lokal (Offline)', isMissingTable ? 'Jalankan supabase_schema_v3.sql' : 'Cek koneksi / RLS Supabase');
+          if (!silent) {
+            showToast(isMissingTable ? 'Tabel nsm_app_state belum ada. Jalankan supabase_schema_v3.sql di SQL Editor Supabase.' : `Gagal terhubung ke Supabase: ${error.message}`, 'error');
+          }
+          return false;
+        }
+
+        cloudConnected = true;
+        if (data && data.payload) {
+          const parsed = parseAndNormalizeState(data.payload);
+          if (parsed) {
+            const cloudTime = new Date(parsed._updatedAt || data.updated_at || 0).getTime();
+            const localTime = new Date(state?._updatedAt || 0).getTime();
+            if (!silent || cloudTime >= localTime || !state?._updatedAt) {
+              state = migrateStateIfNeeded(parsed);
+              saveState(true);
+              renderAll();
+              updateCloudStatus('online', 'Supabase Cloud Aktif', formatSyncClock());
+              if (!silent) showToast('Data berhasil ditarik dari Supabase.', 'success');
+              return true;
+            }
+          }
+        }
+
+        updateCloudStatus('online', 'Supabase Cloud Aktif', 'Cloud kosong, menyinkronkan...');
+        await pushToSupabase(silent);
+        return true;
+      } catch (err) {
+        console.warn('Supabase pull error:', err);
+        cloudConnected = false;
+        updateCloudStatus('error', 'Mode Lokal (Offline)', 'Tidak dapat menjangkau server');
+        if (!silent) showToast('Gagal terhubung ke server Supabase.', 'error');
+        return false;
+      }
+    }
+
+    async function pushToSupabase(silent = false) {
+      if (!sbClient) {
+        if (!silent) showToast('Klien Supabase belum siap.', 'error');
+        return false;
+      }
+      try {
+        if (!silent) updateCloudStatus('loading', 'Mengirim ke Supabase...');
+        state._schemaVersion = SCHEMA_VERSION;
+        state._updatedAt = new Date().toISOString();
+        const { error } = await sbClient
+          .from(SUPABASE_STATE_TABLE)
+          .upsert({
+            app_key: SUPABASE_APP_KEY,
+            schema_version: SCHEMA_VERSION,
+            payload: state,
+            updated_at: state._updatedAt
+          }, { onConflict: 'app_key' });
+
+        if (error) {
+          cloudConnected = false;
+          const isMissingTable = String(error.message || '').toLowerCase().includes('relation') || String(error.code || '') === '42P01' || String(error.code || '') === 'PGRST205';
+          updateCloudStatus('error', isMissingTable ? 'SQL Tabel Belum Dibuat' : 'Gagal Push Cloud', isMissingTable ? 'Jalankan supabase_schema_v3.sql' : error.message);
+          if (!silent) showToast(`Gagal kirim ke Supabase: ${error.message}`, 'error');
+          return false;
+        }
+
+        cloudConnected = true;
+        updateCloudStatus('online', 'Supabase Cloud Aktif', formatSyncClock());
+        if (!silent) showToast('Seluruh data berhasil disinkronkan ke Supabase!', 'success');
+        return true;
+      } catch (err) {
+        console.warn('Supabase push error:', err);
+        cloudConnected = false;
+        updateCloudStatus('error', 'Mode Lokal (Offline)', 'Koneksi terputus');
+        if (!silent) showToast('Koneksi ke Supabase terputus.', 'error');
+        return false;
+      }
+    }
+
+    async function initSupabase() {
+      try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false }
+          });
+          await pullFromSupabase(true);
+        } else {
+          updateCloudStatus('error', 'Mode Lokal (Offline)', 'SDK Supabase tidak termuat');
+        }
+      } catch (err) {
+        console.warn('Init Supabase error:', err);
+        updateCloudStatus('error', 'Mode Lokal (Browser)', 'Fallback lokal aktif');
+      }
+    }
+
+    /* ================= UI COMPONENTS (TOAST, MODAL, NAV, COMBOBOX) ================= */
     function showToast(msg, type = 'info') {
-      const c = document.getElementById('toastContainer');
-      if (!c) return;
-      const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-slate-900 text-white' };
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const cls = type === 'success'
+        ? 'bg-emerald-600 text-white'
+        : type === 'error'
+          ? 'bg-rose-600 text-white'
+          : 'bg-slate-900 text-white';
       const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium ${colors[type] || colors.info}`;
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold transition-all duration-300 ${cls}`;
       el.textContent = msg;
-      c.appendChild(el);
-      setTimeout(() => el.remove(), 2600);
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
     }
 
     function openModal(title, html) {
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalBody').innerHTML = html;
-      document.getElementById('modalBackdrop').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
+      const backdrop = document.getElementById('modalBackdrop');
+      const titleEl = document.getElementById('modalTitle');
+      const bodyEl = document.getElementById('modalBody');
+      if (!backdrop || !titleEl || !bodyEl) return;
+      titleEl.textContent = title;
+      bodyEl.innerHTML = html;
+      backdrop.classList.remove('hidden');
+      try { if (window.lucide) lucide.createIcons(); } catch (e) {}
     }
 
     function closeModal() {
-      document.getElementById('modalBackdrop').classList.add('hidden');
-      document.getElementById('modalBody').innerHTML = '';
+      const backdrop = document.getElementById('modalBackdrop');
+      if (backdrop) backdrop.classList.add('hidden');
     }
 
     function switchTab(tab) {
-      if (tab === 'pmreq') tab = 'requests';
       activeTab = tab;
-      ['dashboard', 'reports', 'sirup', 'requests', 'followup', 'salesdb', 'pmdb', 'mastercombo'].forEach(t => {
-        document.getElementById(`view-${t}`)?.classList.toggle('hidden', t !== tab);
+      const views = ['dashboard', 'reports', 'sirup', 'requests', 'followup', 'salesdb', 'pmdb', 'mastercombo'];
+      views.forEach(v => {
+        const sec = document.getElementById('view-' + v);
+        if (sec) sec.classList.toggle('hidden', v !== tab);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle('bg-indigo-600', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('text-slate-300', !active);
+        const isAct = btn.dataset.tab === tab;
+        btn.classList.toggle('bg-indigo-600', isAct);
+        btn.classList.toggle('text-white', isAct);
+        btn.classList.toggle('text-slate-300', !isAct);
       });
       const titles = {
         dashboard: ['Monitor Follow UP', 'Pantau Lead SIRUP, Request NSM (Request Sales & Program Penugasan Pusat) & Chat Sales.'],
-        reports: ['History Report', 'Rekapitulasi resmi laporan hasil kunjungan lapangan sales.'],
-        sirup: ['Lead SIRUP', 'Analisa peluang pengadaan dari portal resmi sirup.inaproc.id.'],
-        requests: ['Request NSM', 'Seluruh data aktif Request Sales dan Program Penugasan Pusat.'],
-        followup: ['Chat Sales', 'Follow-up mingguan WA sales aktif.'],
-        salesdb: ['Database Sales', 'Kelola data tim sales nasional.'],
-        pmdb: ['Database PM', 'Kelola data Product Manager (PM).'],
-        mastercombo: ['Master Data & Combo', 'Pengaturan opsi dropdown seluruh menu aplikasi.']
+        reports: ['History Report', 'Rekapitulasi riwayat laporan hasil kunjungan lapangan sales.'],
+        sirup: ['Lead SIRUP', 'Analisa peluang pengadaan pemerintah dari portal SIRUP.INAPROC.ID.'],
+        requests: ['Request NSM', 'Kelola seluruh Request Sales dan Program Penugasan Pusat dalam satu pintu.'],
+        followup: ['Chat Sales', 'Follow-up WhatsApp mingguan untuk sales yang memiliki tugas aktif.'],
+        salesdb: ['Database Sales', 'Daftar lengkap personel sales beserta area dan nomor WhatsApp.'],
+        pmdb: ['Database PM', 'Daftar Product Manager pengampu beserta beban pendampingan request.'],
+        mastercombo: ['Master Data & Combo', 'Kelola seluruh opsi dropdown kategori, status, metode, dan hasil kunjungan.']
       };
-      if (titles[tab]) {
-        const pt = document.getElementById('pageTitle'), ps = document.getElementById('pageSubtitle');
-        if (pt) pt.textContent = titles[tab][0];
-        if (ps) ps.textContent = titles[tab][1];
-      }
-      const nav = document.getElementById('sidebarNav');
-      if (nav && window.innerWidth < 1024) nav.classList.add('hidden');
+      const meta = titles[tab] || titles.dashboard;
+      const tEl = document.getElementById('pageTitle');
+      const sEl = document.getElementById('pageSubtitle');
+      if (tEl) tEl.textContent = meta[0];
+      if (sEl) sEl.textContent = meta[1];
+      document.getElementById('sidebarNav')?.classList.add('hidden');
       renderAll();
     }
 
+    function setupSearchableCombobox({ inputId, hiddenId, listId, clearBtnId, items, initialValue = '', emptyText = 'Data tidak ditemukan.', onSelect = null }) {
+      const inp = document.getElementById(inputId);
+      const hid = document.getElementById(hiddenId);
+      const list = document.getElementById(listId);
+      const clr = document.getElementById(clearBtnId);
+      if (!inp || !hid || !list) return;
+
+      const setSelected = (item, triggerCb = false) => {
+        if (item) {
+          hid.value = item.value;
+          inp.value = item.display;
+          if (clr) clr.classList.remove('hidden');
+          if (triggerCb && typeof onSelect === 'function') onSelect(item);
+        } else {
+          hid.value = '';
+          inp.value = '';
+          if (clr) clr.classList.add('hidden');
+        }
+      };
+
+      if (initialValue) {
+        const initItem = items.find(i => String(i.value) === String(initialValue));
+        if (initItem) setSelected(initItem, false);
+      }
+
+      const renderList = (query = '') => {
+        const q = String(query || '').trim().toLowerCase();
+        const matches = (q ? items.filter(i => i.searchText.toLowerCase().includes(q)) : items).slice(0, 15);
+        if (!matches.length) {
+          list.innerHTML = `<div class="px-3 py-2.5 text-[11px] text-slate-400 text-center">${escapeHtml(emptyText)}</div>`;
+        } else {
+          list.innerHTML = matches.map((m, idx) => `
+            <button type="button" data-combo-idx="${idx}" class="w-full text-left px-3 py-2 hover:bg-indigo-50 border-b border-slate-100 last:border-b-0 transition-colors">
+              <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(m.title)}</div>
+              ${m.subtitle ? `<div class="text-[11px] text-slate-500 truncate">${escapeHtml(m.subtitle)}</div>` : ''}
+            </button>
+          `).join('');
+          list.querySelectorAll('[data-combo-idx]').forEach(btn => {
+            btn.addEventListener('mousedown', (e) => {
+              e.preventDefault();
+              const picked = matches[Number(btn.dataset.comboIdx)];
+              setSelected(picked, true);
+              list.classList.add('hidden');
+            });
+          });
+        }
+        list.classList.remove('hidden');
+      };
+
+      inp.addEventListener('focus', () => renderList(inp.value));
+      inp.addEventListener('input', () => {
+        hid.value = '';
+        if (clr) clr.classList.toggle('hidden', !inp.value);
+        renderList(inp.value);
+      });
+      inp.addEventListener('blur', () => {
+        setTimeout(() => list.classList.add('hidden'), 160);
+      });
+      if (clr) {
+        clr.addEventListener('click', () => {
+          setSelected(null, false);
+          inp.focus();
+          renderList('');
+        });
+      }
+    }
+
+    function downloadSirupTemplateExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap.', 'error');
+        return;
+      }
+      const sample = [
+        {
+          'Kode RUP': '69865242',
+          'Link_Sirup': 'https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/69865242',
+          'Nama Paket': 'Pengadaan Peralatan TIK & Mebelair Sekolah',
+          'Nama KLPD': 'Kota Bekasi',
+          'Satuan Kerja': 'Dinas Pendidikan Kota Bekasi',
+          'Total Pagu': 15343200000,
+          'Metode Pemilihan': 'E-Purchasing',
+          'Sumber Dana': 'APBD',
+          'Tahun Anggaran': '2026',
+          'Jenis Pengadaan': 'Barang',
+          'Volume': '120 Paket',
+          'Uraian': 'Laptop, Proyektor, Meja Kursi Siswa',
+          'Spek pekerjaan': 'TKDN >= 40%',
+          'Tanggal Diumumkan': getTodayISO()
+        }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sample), 'Template_SIRUP');
+      XLSX.writeFile(wb, 'template_upload_sirup.xlsx');
+      showToast('Template Excel SIRUP berhasil diunduh.', 'success');
+    }
+
+    /* ================= DATA QUERIES & BADGES ================= */
     function getActiveSubmitSales() {
-      return (state.sales || []).filter(s => (state.requests || []).some(r => r.salesId === s.id));
+      const activeIds = new Set(state.requests.map(r => r.salesId));
+      const pool = state.sales.filter(s => activeIds.has(s.id));
+      return pool.length ? pool : state.sales;
     }
 
     function getAllVisitReports() {
-      const list = [];
+      const all = [];
       let seq = 0;
-      (state.sales || []).forEach(s => {
+      state.sales.forEach(s => {
         (s.history || []).forEach(h => {
           seq++;
-          list.push({
-            _seq: seq,
-            id: h.id || '-',
-            tanggal: h.tanggal || '-',
+          all.push({
+            ...h,
             salesId: s.id,
             salesNama: s.nama,
             salesArea: s.area,
-            sumberJenis: normalizeJenisRequest(h.sumberJenis),
-            refId: h.refId || '-',
-            instansi: h.instansi || '-',
-            hasil: h.hasil || '-',
-            ringkasan: h.ringkasan || '-'
+            _seq: seq
           });
         });
       });
-      return list.sort((a, b) => {
-        const d = String(b.tanggal).localeCompare(String(a.tanggal));
+      return all.sort((a, b) => {
+        const d = String(b.tanggal || '').localeCompare(String(a.tanggal || ''));
         return d !== 0 ? d : b._seq - a._seq;
       });
     }
 
-    function renderBadges() {
-      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      set('badgePendingReq', state.requests.filter(r => !['selesai', 'batal'].includes(String(r.status || '').toLowerCase())).length);
-      set('badgePendingWA', getActiveSubmitSales().filter(s => s.waStatus !== 'Sudah Lapor').length);
-      set('badgeTotalSales', state.sales.length);
-      set('badgeTotalPm', getPmList().length);
-      set('badgeTotalReports', getAllVisitReports().length);
+    function isActiveNsmRequest(r) {
+      const s = String(r.status || '').toLowerCase();
+      return s !== 'selesai' && !s.includes('batal');
     }
 
-    function renderDashboard() {
-      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      const totalReqPagu = state.requests.reduce((a, r) => a + (Number(r.pagu) || 0), 0);
-      set('kpiTotalReqPagu', formatRupiahFull(totalReqPagu));
-      set('kpiTotalReqCount', `${state.requests.length} data request terdata`);
-      set('kpiCountReqSales', state.requests.filter(r => r.jenis === 'Request Sales').length);
-      set('kpiCountProgPusat', state.requests.filter(r => r.jenis === 'Program Penugasan Pusat').length);
+    function renderBadges() {
+      const allReports = getAllVisitReports();
+      const pendingReq = state.requests.filter(isActiveNsmRequest).length;
+      const pendingWa = getActiveSubmitSales().filter(s => s.waStatus !== 'Sudah Lapor').length;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('badgeTotalReports', allReports.length);
+      setTxt('badgePendingReq', pendingReq);
+      setTxt('badgePendingWA', pendingWa);
+      setTxt('badgeTotalSales', state.sales.length);
+      setTxt('badgeTotalPm', getPmList().length);
+    }
 
-      const reports = getAllVisitReports();
-      const countRes = (fn) => reports.filter(r => fn(String(r.hasil || '').toLowerCase())).length;
-      const doneNoReportCount = state.requests.filter(r => {
-        if (String(r.status || '').toLowerCase() !== 'selesai') return false;
-        return !reports.some(v => v.refId === r.id);
-      }).length;
-      set('kpiResNoReport', doneNoReportCount);
-      set('kpiResCold', countRes(h => h.includes('cold')));
-      set('kpiResHalf', countRes(h => h.includes('50:50') || h.includes('menunggu')));
-      set('kpiResHot', countRes(h => h.includes('panas')));
-      set('kpiResClosing', countRes(h => h.includes('closing')));
-      set('kpiResLost', countRes(h => h.includes('batal') || h.includes('kalah')));
+    /* ================= VIEW RENDERERS ================= */
+    function renderDashboard() {
+      const totalPagu = state.requests.reduce((acc, r) => acc + (Number(r.pagu) || 0), 0);
+      const countSalesReq = state.requests.filter(r => r.jenis === 'Request Sales').length;
+      const countPusatReq = state.requests.filter(r => r.jenis === 'Program Penugasan Pusat').length;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('kpiTotalReqPagu', formatRupiah(totalPagu));
+      setTxt('kpiTotalReqCount', `${state.requests.length} data request terdata`);
+      setTxt('kpiCountReqSales', countSalesReq);
+      setTxt('kpiCountProgPusat', countPusatReq);
+
+      const allReports = getAllVisitReports();
+      const reportedRefIds = new Set(allReports.map(v => v.refId).filter(Boolean));
+      const doneReqs = state.requests.filter(r => String(r.status || '').toLowerCase() === 'selesai');
+      const noReportCount = doneReqs.filter(r => !reportedRefIds.has(r.id)).length;
+
+      const latestByGroup = new Map();
+      allReports.forEach(v => {
+        const key = `${String(v.instansi || '').toLowerCase()}__${v.salesId}`;
+        if (!latestByGroup.has(key)) latestByGroup.set(key, v);
+      });
+      let cCold = 0, cHalf = 0, cHot = 0, cClose = 0, cLost = 0;
+      latestByGroup.forEach(v => {
+        const h = String(v.hasil || '').toLowerCase();
+        if (h === 'closing') cClose++;
+        else if (h.includes('batal') || h.includes('kalah')) cLost++;
+        else if (h.includes('panas') || h.includes('hot')) cHot++;
+        else if (h.includes('50')) cHalf++;
+        else cCold++;
+      });
+
+      setTxt('kpiResNoReport', noReportCount);
+      setTxt('kpiResCold', cCold);
+      setTxt('kpiResHalf', cHalf);
+      setTxt('kpiResHot', cHot);
+      setTxt('kpiResClosing', cClose);
+      setTxt('kpiResLost', cLost);
 
       renderDashboardMonitoring();
     }
@@ -1059,194 +1426,370 @@
       const tbody = document.getElementById('dashboardMonitoringBody');
       if (!tbody) return;
       const q = (document.getElementById('monitoringSearchInput')?.value || '').trim().toLowerCase();
-      const fJenis = document.getElementById('monitoringFilterJenis')?.value || '';
+      const fJ = document.getElementById('monitoringFilterJenis')?.value || '';
+      const allReports = getAllVisitReports();
 
-      const doneReqs = state.requests.filter(r => {
+      const doneList = state.requests.filter(r => {
         if (String(r.status || '').toLowerCase() !== 'selesai') return false;
-        if (fJenis && r.jenis !== fJenis) return false;
-        if (!q) return true;
+        if (fJ && r.jenis !== fJ) return false;
         const s = state.sales.find(x => x.id === r.salesId);
-        return [r.id, r.jenis, r.instansi, r.kategori, r.detail, s ? `${s.id} ${s.nama} ${s.area}` : ''].join(' ').toLowerCase().includes(q);
+        const hay = `${r.id} ${r.instansi} ${r.detail} ${r.bendera || ''} ${s ? s.nama + ' ' + s.area : ''}`.toLowerCase();
+        return !q || hay.includes(q);
       });
 
       const badge = document.getElementById('monitoringCountBadge');
-      if (badge) badge.textContent = `${doneReqs.length} Selesai`;
-      const totalPages = Math.max(1, Math.ceil(doneReqs.length / MONITORING_PAGE_SIZE));
+      if (badge) badge.textContent = `${doneList.length} Selesai`;
+
+      const totalPages = Math.max(1, Math.ceil(doneList.length / MONITORING_PAGE_SIZE));
       if (monitoringPage > totalPages) monitoringPage = totalPages;
       const start = (monitoringPage - 1) * MONITORING_PAGE_SIZE;
-      const pageItems = doneReqs.slice(start, start + MONITORING_PAGE_SIZE);
+      const pageItems = doneList.slice(start, start + MONITORING_PAGE_SIZE);
 
       const pageInfo = document.getElementById('monitoringPageInfo');
-      if (pageInfo) pageInfo.textContent = doneReqs.length ? `Menampilkan ${start + 1}–${Math.min(start + MONITORING_PAGE_SIZE, doneReqs.length)} dari ${doneReqs.length} data` : 'Belum ada data Request & Penugasan berstatus Selesai';
-      const prevBtn = document.getElementById('btnMonPrev'), nextBtn = document.getElementById('btnMonNext');
+      if (pageInfo) pageInfo.textContent = doneList.length ? `Menampilkan ${start + 1}–${Math.min(start + MONITORING_PAGE_SIZE, doneList.length)} dari ${doneList.length} data` : 'Menampilkan 0–0 dari 0 data';
+      const prevBtn = document.getElementById('btnMonPrev');
+      const nextBtn = document.getElementById('btnMonNext');
       if (prevBtn) prevBtn.disabled = monitoringPage <= 1;
       if (nextBtn) nextBtn.disabled = monitoringPage >= totalPages;
 
       tbody.innerHTML = '';
       if (!pageItems.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-8 px-4 text-center text-xs text-slate-500">Belum ada data berstatus <strong>Selesai</strong>.</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Belum ada Request &amp; Penugasan berstatus Selesai yang sesuai filter.</td></tr>`;
         return;
       }
 
-      const allReports = getAllVisitReports();
       pageItems.forEach(r => {
-        const sales = state.sales.find(s => s.id === r.salesId);
-        const latestVisit = allReports.find(v => v.refId === r.id) || null;
+        const s = state.sales.find(x => x.id === r.salesId);
+        const latestVisit = allReports.find(v => v.refId === r.id) || allReports.find(v => v.salesId === r.salesId && String(v.instansi || '').toLowerCase() === String(r.instansi || '').toLowerCase());
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50/80 align-top';
+        tr.className = 'hover:bg-slate-50/80 transition-colors';
         tr.innerHTML = `
-          <td class="py-3 px-3 break-words"><span class="font-mono text-[11px] font-bold block">${escapeHtml(r.id)}</span><span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${r.jenis === 'Program Penugasan Pusat' ? 'bg-sky-50 text-sky-800 border-sky-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">${escapeHtml(r.jenis)}</span><p class="text-[10px] text-slate-400 mt-1">Tgl: ${escapeHtml(normalizeExcelDate(r.deadline, '-'))}</p></td>
-          <td class="py-3 px-3 break-words"><p class="font-bold text-slate-900 leading-snug">${escapeHtml(r.instansi)}</p><p class="text-[11px] text-indigo-600 font-medium">${escapeHtml(r.kategori)}</p><p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(r.detail)}</p></td>
-          <td class="py-3 px-3 break-words">${sales ? `<span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${escapeHtml(sales.id)}</span> <span class="font-bold">${escapeHtml(sales.nama)}</span><p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(sales.area)}</p>` : '-'}</td>
-          <td class="py-3 px-3 font-bold text-emerald-700 tabular-nums break-words">${formatRupiahFull(r.pagu)}</td>
-          <td class="py-3 px-3 break-words">${latestVisit ? `<p class="text-[11px] text-slate-800 font-bold">${escapeHtml(latestVisit.hasil)} <span class="font-normal text-slate-500">(${escapeHtml(latestVisit.tanggal)})</span></p><p class="text-[11px] text-slate-600 mt-0.5 line-clamp-2">${escapeHtml(latestVisit.ringkasan)}</p>` : '<p class="text-[11px] text-amber-700 font-medium">Belum ada laporan kunjungan lanjutan</p>'}</td>
-          <td class="py-3 px-3 text-right whitespace-nowrap"><div class="inline-flex gap-1"><button type="button" data-action="visit" class="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white" title="Catat Visit"><i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i></button><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Chat Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button></div></td>
+          <td class="py-3 px-3 align-top">
+            <div class="font-mono font-bold text-indigo-700">${escapeHtml(r.id)}</div>
+            <div class="text-[11px] text-slate-500 truncate">${escapeHtml(r.jenis)}</div>
+          </td>
+          <td class="py-3 px-3 align-top">
+            <div class="font-semibold text-slate-900 truncate" title="${escapeHtml(r.instansi)}">${escapeHtml(r.instansi)}</div>
+            <div class="text-[11px] text-slate-500 line-clamp-2">${escapeHtml(r.detail)}</div>
+          </td>
+          <td class="py-3 px-3 align-top">
+            <div class="font-semibold text-slate-800 truncate">${s ? escapeHtml(`[${s.id}] ${s.nama}`) : escapeHtml(r.salesId)}</div>
+            <div class="text-[11px] text-slate-500 truncate">${s ? escapeHtml(s.area) : '-'}</div>
+          </td>
+          <td class="py-3 px-3 align-top font-semibold text-slate-800 tabular-nums">${formatRupiah(r.pagu)}</td>
+          <td class="py-3 px-3 align-top">
+            ${latestVisit
+              ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(latestVisit.hasil)}</span>
+                 <div class="text-[11px] text-slate-600 mt-1 line-clamp-2">${escapeHtml(latestVisit.ringkasan)}</div>
+                 <div class="text-[10px] text-slate-400">${escapeHtml(latestVisit.tanggal)}</div>`
+              : `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-50 text-violet-700 border border-violet-200">Belum Lapor</span>`}
+          </td>
+          <td class="py-3 px-3 align-top text-right">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" data-mon-wa="${escapeHtml(r.id)}" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700" title="Follow-Up WA Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-mon-visit="${escapeHtml(r.id)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">Catat Visit</button>
+            </div>
+          </td>
         `;
-        tr.querySelector('[data-action="visit"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; openLogVisitModal(r); });
-        tr.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
         tbody.appendChild(tr);
       });
+
+      tbody.querySelectorAll('[data-mon-visit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const req = state.requests.find(x => x.id === btn.dataset.monVisit);
+          if (req) openLogVisitModal(req);
+        });
+      });
+      tbody.querySelectorAll('[data-mon-wa]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const req = state.requests.find(x => x.id === btn.dataset.monWa);
+          const s = req && state.sales.find(x => x.id === req.salesId);
+          if (!s) return;
+          const msg = `Halo ${s.nama}, mohon update laporan kunjungan untuk ${req.instansi} (${req.id} - ${req.detail}). Terima kasih!`;
+          window.open(`https://wa.me/${s.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+        });
+      });
+      try { if (window.lucide) lucide.createIcons(); } catch (e) {}
     }
 
     function renderSirup() {
       const cfg = getComboCfg();
-      const fill = (id, lbl, arr) => { const el = document.getElementById(id); if (!el) return; const c = el.value; el.innerHTML = `<option value="">${lbl}</option>` + (arr || []).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join(''); el.value = c; };
-      fill('sirupFilterType', 'Semua Jenis Pengadaan', cfg.sirupTypes);
-      fill('sirupFilterMethod', 'Semua Metode Pemilihan', cfg.sirupMethods);
-      fill('sirupFilterFund', 'Semua Sumber Dana', cfg.sirupFunds);
+      const fillSel = (id, label, arr) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const cur = el.value;
+        el.innerHTML = `<option value="">${label}</option>` + (arr || []).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        el.value = cur;
+      };
+      fillSel('sirupFilterType', 'Semua Jenis Pengadaan', cfg.sirupTypes);
+      fillSel('sirupFilterMethod', 'Semua Metode Pemilihan', cfg.sirupMethods);
+      fillSel('sirupFilterFund', 'Semua Sumber Dana', cfg.sirupFunds);
 
       const q = (document.getElementById('sirupSearch')?.value || '').trim().toLowerCase();
-      const t = document.getElementById('sirupFilterType')?.value || '';
-      const m = document.getElementById('sirupFilterMethod')?.value || '';
-      const f = document.getElementById('sirupFilterFund')?.value || '';
-      const ms = Number(document.getElementById('sirupFilterScore')?.value) || 0;
+      const fT = document.getElementById('sirupFilterType')?.value || '';
+      const fM = document.getElementById('sirupFilterMethod')?.value || '';
+      const fF = document.getElementById('sirupFilterFund')?.value || '';
+      const fS = Number(document.getElementById('sirupFilterScore')?.value) || 0;
 
-      const filtered = state.sirup.filter(p => (!q || [p.id, p.namaPaket, p.klpd, p.satker, p.uraian].join(' ').toLowerCase().includes(q)) && (!t || p.jenis === t) && (!m || p.metode === m) && (!f || p.sumberDana === f) && calcAiScore(p) >= ms);
+      const filtered = state.sirup.filter(p => {
+        const sc = computeSirupAiScore(p);
+        const hay = `${p.id} ${p.namaPaket} ${p.klpd} ${p.satker} ${p.uraian}`.toLowerCase();
+        return (!q || hay.includes(q)) && (!fT || p.jenis === fT) && (!fM || p.metode === fM) && (!fF || p.sumberDana === fF) && (sc >= fS);
+      });
+
       const totalPages = Math.max(1, Math.ceil(filtered.length / SIRUP_PAGE_SIZE));
       if (sirupPage > totalPages) sirupPage = totalPages;
       const start = (sirupPage - 1) * SIRUP_PAGE_SIZE;
       const pageItems = filtered.slice(start, start + SIRUP_PAGE_SIZE);
 
+      const delBtn = document.getElementById('btnDeleteSelectedSirup');
+      const delLbl = document.getElementById('sirupSelectedCountLabel');
+      if (delBtn && delLbl) {
+        delBtn.classList.toggle('hidden', sirupSelectedIds.size === 0);
+        delLbl.textContent = `Hapus (${sirupSelectedIds.size})`;
+      }
+
+      const selectAllCb = document.getElementById('sirupSelectAllCheckbox');
+      if (selectAllCb) {
+        const pageIds = pageItems.map(p => p.id);
+        selectAllCb.dataset.pageIds = JSON.stringify(pageIds);
+        selectAllCb.checked = pageIds.length > 0 && pageIds.every(id => sirupSelectedIds.has(id));
+      }
+
       const pageInfo = document.getElementById('sirupPageInfo');
       if (pageInfo) pageInfo.textContent = filtered.length ? `Menampilkan ${start + 1}–${Math.min(start + SIRUP_PAGE_SIZE, filtered.length)} dari ${filtered.length} data` : 'Menampilkan 0–0 dari 0 data';
-      const prevBtn = document.getElementById('btnSirupPrev'), nextBtn = document.getElementById('btnSirupNext');
+      const prevBtn = document.getElementById('btnSirupPrev');
+      const nextBtn = document.getElementById('btnSirupNext');
       if (prevBtn) prevBtn.disabled = sirupPage <= 1;
       if (nextBtn) nextBtn.disabled = sirupPage >= totalPages;
 
-      const delBtn = document.getElementById('btnDeleteSelectedSirup');
-      const selLbl = document.getElementById('sirupSelectedCountLabel');
-      if (delBtn && selLbl) {
-        selLbl.textContent = `Hapus (${sirupSelectedIds.size})`;
-        delBtn.classList.toggle('hidden', sirupSelectedIds.size === 0);
-      }
-
-      const selectAll = document.getElementById('sirupSelectAllCheckbox');
-      if (selectAll) {
-        selectAll.dataset.pageIds = JSON.stringify(pageItems.map(p => p.id));
-        selectAll.checked = pageItems.length > 0 && pageItems.every(p => sirupSelectedIds.has(p.id));
-      }
-
-      const tbody = document.getElementById('sirupTableBody'), empty = document.getElementById('sirupEmpty');
+      const tbody = document.getElementById('sirupTableBody');
+      const empty = document.getElementById('sirupEmpty');
       if (!tbody) return;
       tbody.innerHTML = '';
-      if (!pageItems.length) { empty?.classList.remove('hidden'); return; }
+      if (!pageItems.length) {
+        empty?.classList.remove('hidden');
+        return;
+      }
       empty?.classList.add('hidden');
 
       pageItems.forEach(p => {
-        const href = p.linkSirup || getSirupDetailUrl(p.id);
+        const sc = computeSirupAiScore(p);
+        const link = p.linkSirup || (SIRUP_DETAIL_BASE_URL + encodeURIComponent(p.id));
+        const scCls = sc >= 80 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : sc >= 60 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-100 text-slate-600 border-slate-200';
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50/80 align-top';
+        tr.className = 'hover:bg-slate-50/80';
         tr.innerHTML = `
-          <td class="py-3 px-4"><a href="${escapeHtml(href)}" target="_blank" rel="noopener" class="font-mono text-[11px] font-semibold text-indigo-600 hover:underline">${escapeHtml(p.id)}</a><p class="font-semibold text-slate-900 mt-0.5">${escapeHtml(p.namaPaket)}</p></td>
-          <td class="py-3 px-4"><p class="font-medium">${escapeHtml(p.klpd)}</p><p class="text-[11px] text-slate-500">${escapeHtml(p.satker)}</p></td>
-          <td class="py-3 px-4 font-bold tabular-nums">${formatRupiahFull(p.pagu)}</td>
-          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-medium">${escapeHtml(p.metode)}</span><p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(p.tahun || p.jadwal || '-')}</p></td>
-          <td class="py-3 px-4 max-w-[220px]"><p class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(p.uraian || '-')}</p></td>
-          <td class="py-3 px-4 whitespace-nowrap text-[11px] text-slate-600">${escapeHtml(p.tanggalDiumumkan || p.jadwal || '-')}</td>
-          <td class="py-3 px-4 font-bold text-emerald-700">${calcAiScore(p)}</td>
-          <td class="py-3 px-4 text-right whitespace-nowrap">
-            <div class="inline-flex items-center gap-1.5">
-              <button type="button" data-action="assign" class="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white" title="Penugasan"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
-              <button type="button" data-action="delete" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-              <input type="checkbox" data-action="select" class="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 cursor-pointer" ${sirupSelectedIds.has(p.id) ? 'checked' : ''} />
+          <td class="py-3 px-4 align-top">
+            <a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="font-mono font-bold text-indigo-600 hover:underline">${escapeHtml(p.id)}</a>
+            <div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(p.namaPaket)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(p.jenis)} • ${escapeHtml(p.sumberDana)} (${escapeHtml(p.tahun || p.jadwal || '-')})</div>
+          </td>
+          <td class="py-3 px-4 align-top">
+            <div class="font-semibold text-slate-800">${escapeHtml(p.klpd)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(p.satker)}</div>
+          </td>
+          <td class="py-3 px-4 align-top font-bold text-slate-900 tabular-nums whitespace-nowrap">${formatRupiah(p.pagu)}</td>
+          <td class="py-3 px-4 align-top"><span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-700 font-medium">${escapeHtml(p.metode)}</span></td>
+          <td class="py-3 px-4 align-top text-slate-600 max-w-xs">${escapeHtml(p.uraian || '-')}</td>
+          <td class="py-3 px-4 align-top text-slate-500 whitespace-nowrap">${escapeHtml(p.tanggalDiumumkan || '-')}</td>
+          <td class="py-3 px-4 align-top"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${scCls}">${sc}</span></td>
+          <td class="py-3 px-4 align-top text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-2">
+              <button type="button" data-sirup-req="${escapeHtml(p.id)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">+ Request</button>
+              <input type="checkbox" data-sirup-cb="${escapeHtml(p.id)}" ${sirupSelectedIds.has(p.id) ? 'checked' : ''} class="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 cursor-pointer" />
             </div>
           </td>
         `;
-        tr.querySelector('[data-action="assign"]').addEventListener('click', () => openAddRequestModal(p));
-        tr.querySelector('[data-action="delete"]').addEventListener('click', () => {
-          state.sirup = state.sirup.filter(x => x.id !== p.id);
-          sirupSelectedIds.delete(p.id);
-          saveState();
-          renderSirup();
-          showToast(`Paket ${p.id} dihapus.`, 'info');
-        });
-        tr.querySelector('[data-action="select"]').addEventListener('change', (e) => {
-          if (e.target.checked) sirupSelectedIds.add(p.id);
-          else sirupSelectedIds.delete(p.id);
-          renderSirup();
-        });
         tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('[data-sirup-req]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pkg = state.sirup.find(x => x.id === btn.dataset.sirupReq);
+          if (pkg) openAddRequestModal(pkg);
+        });
+      });
+      tbody.querySelectorAll('[data-sirup-cb]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          if (cb.checked) sirupSelectedIds.add(cb.dataset.sirupCb);
+          else sirupSelectedIds.delete(cb.dataset.sirupCb);
+          renderSirup();
+        });
       });
     }
 
     function renderRequests() {
-      const allNsm = state.requests;
-      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      setTxt('kpiReqNsmTotal', allNsm.length);
-      setTxt('kpiReqNsmProgress', allNsm.filter(r => !['selesai', 'batal'].includes(String(r.status || '').toLowerCase())).length);
-      setTxt('kpiReqNsmDone', allNsm.filter(r => String(r.status || '').toLowerCase() === 'selesai').length);
-      setTxt('kpiReqNsmCancel', allNsm.filter(r => String(r.status || '').toLowerCase() === 'batal').length);
+      const stSel = document.getElementById('reqFilterStatus');
+      if (stSel) {
+        const cur = stSel.value;
+        const activeStatuses = getRequestStatuses().filter(st => {
+          const l = st.toLowerCase();
+          return l !== 'selesai' && !l.includes('batal');
+        });
+        stSel.innerHTML = '<option value="">Semua Status Aktif NSM</option>' + activeStatuses.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
+        stSel.value = cur;
+      }
 
-      const sel = document.getElementById('reqFilterStatus');
-      if (sel) {
-        const cur = sel.value;
-        sel.innerHTML = '<option value="">Semua Status Aktif NSM</option>' + getRequestStatuses().map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
-        sel.value = cur;
+      // KPI Request NSM
+      const totalAll = state.requests.length;
+      const countProgress = state.requests.filter(isActiveNsmRequest).length;
+      const countDone = state.requests.filter(r => String(r.status || '').toLowerCase() === 'selesai').length;
+      const countCancel = state.requests.filter(r => String(r.status || '').toLowerCase().includes('batal')).length;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('kpiReqNsmTotal', totalAll);
+      setTxt('kpiReqNsmProgress', countProgress);
+      setTxt('kpiReqNsmDone', countDone);
+      setTxt('kpiReqNsmCancel', countCancel);
+
+      // Toggle Grid / Table button styles
+      const bGrid = document.getElementById('btnReqViewGrid');
+      const bTable = document.getElementById('btnReqViewTable');
+      if (bGrid && bTable) {
+        bGrid.className = reqViewMode === 'grid' ? 'px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-xs' : 'px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600';
+        bTable.className = reqViewMode === 'table' ? 'px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-xs' : 'px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600';
       }
-      const grid = document.getElementById('requestsGrid'), wrap = document.getElementById('requestsTableWrap'), tbody = document.getElementById('requestsTableBody'), empty = document.getElementById('requestsEmpty');
-      if (!grid || !wrap || !tbody) return;
-      const gBtn = document.getElementById('btnReqViewGrid'), tBtn = document.getElementById('btnReqViewTable');
-      if (gBtn) gBtn.className = `px-2.5 py-1.5 rounded-md text-xs font-semibold ${reqViewMode === 'grid' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'}`;
-      if (tBtn) tBtn.className = `px-2.5 py-1.5 rounded-md text-xs font-semibold ${reqViewMode === 'table' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'}`;
-      const fJenis = document.getElementById('reqFilterJenis')?.value || '';
+
       const q = (document.getElementById('reqSearchInput')?.value || '').trim().toLowerCase();
-      const fStatus = document.getElementById('reqFilterStatus')?.value || '';
-      const filtered = state.requests.filter(r => {
-        const stLow = String(r.status || '').toLowerCase();
-        if (!fStatus && (stLow === 'selesai' || stLow === 'batal')) return false;
-        const sls = state.sales.find(s => s.id === r.salesId);
-        const hay = [r.id, r.jenis, r.instansi, r.bendera, r.kategori, r.detail, sls ? `${sls.id} ${sls.nama}` : ''].join(' ').toLowerCase();
-        return (!fJenis || r.jenis === fJenis) && (!fStatus || r.status === fStatus) && (!q || q.split(/\s+/).every(t => hay.includes(t)));
+      const fJ = document.getElementById('reqFilterJenis')?.value || '';
+      const fS = stSel?.value || '';
+
+      const activeItems = state.requests.filter(r => {
+        if (!isActiveNsmRequest(r)) return false;
+        if (fJ && r.jenis !== fJ) return false;
+        if (fS && r.status !== fS) return false;
+        const s = state.sales.find(x => x.id === r.salesId);
+        const hay = `${r.id} ${r.instansi} ${r.bendera || ''} ${r.kategori} ${r.detail} ${r.pmPengampu || ''} ${r.statusKeterangan || ''} ${s ? s.nama + ' ' + s.id : ''}`.toLowerCase();
+        return !q || hay.includes(q);
       });
-      grid.innerHTML = ''; tbody.innerHTML = '';
-      if (!filtered.length) { grid.classList.add('hidden'); wrap.classList.add('hidden'); empty?.classList.remove('hidden'); return; }
-      empty?.classList.add('hidden');
-      if (reqViewMode === 'grid') {
-        grid.classList.remove('hidden'); wrap.classList.add('hidden');
-        filtered.forEach(r => {
-          const s = state.sales.find(x => x.id === r.salesId);
-          const card = document.createElement('div');
-          const pmDisplay = getItemPmPengampuDisplay(r);
-          const ketStatus = (r.statusKeterangan && String(r.statusKeterangan).trim()) ? r.statusKeterangan.trim() : '';
-          card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
-          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs font-bold text-emerald-700 tabular-nums mt-1">${formatRupiahFull(r.pagu)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.detail)}</p>${pmDisplay ? `<p class="text-[11px] text-purple-800 bg-purple-50 border border-purple-200/80 rounded-lg px-2 py-1 mt-2 flex items-center gap-1.5"><i data-lucide="user-cog" class="w-3 h-3 flex-shrink-0"></i><span class="truncate">PM: ${escapeHtml(pmDisplay)}</span></p>` : ''}${ketStatus ? `<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-2 py-1 mt-1.5">Ket: ${escapeHtml(ketStatus)}</p>` : ''}</div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1">${pmDisplay ? `<button type="button" data-action="wa-pm" class="p-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white" title="WA PM"><i data-lucide="user-check" class="w-3.5 h-3.5"></i></button>` : ''}<button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="WA Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white" title="Update NSM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
-          const waPmBtn = card.querySelector('[data-action="wa-pm"]');
-          if (waPmBtn) waPmBtn.addEventListener('click', () => sendWaToPmFromRequest(r));
-          card.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
-          card.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
-          grid.appendChild(card);
-        });
-      } else {
-        grid.classList.add('hidden'); wrap.classList.remove('hidden');
-        filtered.forEach(r => {
-          const s = state.sales.find(x => x.id === r.salesId);
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-50/80 align-top';
-          tr.innerHTML = `<td class="py-3 px-3 font-mono text-[11px] font-bold">${escapeHtml(r.id)}<p class="font-sans text-[10px] text-slate-500">${escapeHtml(r.jenis)}</p></td><td class="py-3 px-3"><p class="font-bold">${escapeHtml(r.kategori)}</p><p class="text-indigo-600">${escapeHtml(r.instansi)}</p></td><td class="py-3 px-3"><p>${escapeHtml(r.bendera || '-')}</p><p class="font-bold text-emerald-700">${formatRupiahFull(r.pagu)}</p></td><td class="py-3 px-3">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</td><td class="py-3 px-3">${escapeHtml(normalizeExcelDate(r.deadline, '-'))}</td><td class="py-3 px-3"><span class="text-[11px] px-2 py-0.5 rounded-full border font-semibold ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td><td class="py-3 px-3 text-right whitespace-nowrap"><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-indigo-600 text-white" title="Update NSM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></td>`;
-          tr.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
-          tbody.appendChild(tr);
-        });
+
+      const grid = document.getElementById('requestsGrid');
+      const tableWrap = document.getElementById('requestsTableWrap');
+      const tbody = document.getElementById('requestsTableBody');
+      const empty = document.getElementById('requestsEmpty');
+      if (!grid || !tableWrap || !tbody) return;
+
+      grid.innerHTML = '';
+      tbody.innerHTML = '';
+
+      if (!activeItems.length) {
+        grid.classList.add('hidden');
+        tableWrap.classList.add('hidden');
+        empty?.classList.remove('hidden');
+        return;
       }
+      empty?.classList.add('hidden');
+      grid.classList.toggle('hidden', reqViewMode !== 'grid');
+      tableWrap.classList.toggle('hidden', reqViewMode !== 'table');
+
+      activeItems.forEach(r => {
+        const s = state.sales.find(x => x.id === r.salesId);
+        const pmList = getItemPmPengampuList(r);
+        const pmDisplay = pmList.join(', ');
+        const badgeCls = getUnifiedStatusBadgeClass(r.status);
+
+        // Find first PM object with WA
+        let firstPmObj = null;
+        for (const lbl of pmList) {
+          const pmId = extractPmIdFromLabel(lbl);
+          const found = getPmList().find(p => p.id === pmId || lbl.toLowerCase().includes(p.nama.toLowerCase()));
+          if (found && found.wa) { firstPmObj = found; break; }
+        }
+
+        if (reqViewMode === 'grid') {
+          const card = document.createElement('div');
+          card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3 hover:border-indigo-300 transition-colors';
+          card.innerHTML = `
+            <div class="space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-[11px] font-mono text-slate-400">${escapeHtml(r.id)} &bull; ${escapeHtml(r.jenis)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${badgeCls}">${escapeHtml(r.status || 'Request NSM')}</span>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900">${escapeHtml(r.kategori)}</h4>
+              <p class="text-xs font-semibold text-indigo-700">${escapeHtml(r.instansi)}</p>
+              <p class="text-xs font-bold text-emerald-700 tabular-nums">Pagu: ${formatRupiahFull(r.pagu)}</p>
+              <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(r.detail)}</p>
+              ${pmDisplay ? `<p class="text-[11px] text-purple-700 font-medium pt-0.5">PM: ${escapeHtml(pmDisplay)}</p>` : ''}
+              ${r.statusKeterangan ? `<p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/70 rounded-lg px-2 py-1">Ket: ${escapeHtml(r.statusKeterangan)}</p>` : ''}
+            </div>
+            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium text-slate-600 truncate">${s ? escapeHtml(`[${s.id}] ${s.nama}`) : escapeHtml(r.salesId)}</span>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                ${s && s.wa ? `<button type="button" data-req-wa-sales="${escapeHtml(r.id)}" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="WA Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
+                ${firstPmObj ? `<button type="button" data-req-wa-pm="${escapeHtml(r.id)}" class="p-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white" title="WA PM (${escapeHtml(firstPmObj.nama)})"><i data-lucide="user-cog" class="w-3.5 h-3.5"></i></button>` : ''}
+                <button type="button" data-req-edit="${escapeHtml(r.id)}" class="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white" title="Update / Edit Request"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        } else {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/80';
+          tr.innerHTML = `
+            <td class="py-3 px-3 align-top">
+              <div class="font-mono font-bold text-indigo-700">${escapeHtml(r.id)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(r.jenis)}</div>
+            </td>
+            <td class="py-3 px-3 align-top">
+              <div class="font-bold text-slate-900">${escapeHtml(r.kategori)}</div>
+              <div class="text-indigo-700 font-medium">${escapeHtml(r.instansi)}</div>
+              <div class="text-[11px] text-slate-500 line-clamp-1">${escapeHtml(r.detail)}</div>
+              ${pmDisplay ? `<div class="text-[11px] text-purple-700">PM: ${escapeHtml(pmDisplay)}</div>` : ''}
+            </td>
+            <td class="py-3 px-3 align-top">
+              <div class="text-slate-700">${escapeHtml(r.bendera || '-')}</div>
+              <div class="font-bold text-emerald-700 tabular-nums">${formatRupiah(r.pagu)}</div>
+            </td>
+            <td class="py-3 px-3 align-top">${s ? escapeHtml(`[${s.id}] ${s.nama}`) : escapeHtml(r.salesId)}</td>
+            <td class="py-3 px-3 align-top whitespace-nowrap">${escapeHtml(r.deadline || '-')}</td>
+            <td class="py-3 px-3 align-top">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}">${escapeHtml(r.status)}</span>
+              ${r.statusKeterangan ? `<div class="text-[10px] text-amber-700 mt-1">${escapeHtml(r.statusKeterangan)}</div>` : ''}
+            </td>
+            <td class="py-3 px-3 align-top text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                ${firstPmObj ? `<button type="button" data-req-wa-pm="${escapeHtml(r.id)}" class="p-1.5 rounded-lg bg-purple-600 text-white" title="WA PM"><i data-lucide="user-cog" class="w-3.5 h-3.5"></i></button>` : ''}
+                <button type="button" data-req-edit="${escapeHtml(r.id)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold">Update</button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        }
+      });
+
+      const root = reqViewMode === 'grid' ? grid : tbody;
+      root.querySelectorAll('[data-req-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = state.requests.find(x => x.id === btn.dataset.reqEdit);
+          if (r) openEditRequestModal(r);
+        });
+      });
+      root.querySelectorAll('[data-req-wa-sales]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = state.requests.find(x => x.id === btn.dataset.reqWaSales);
+          const s = r && state.sales.find(x => x.id === r.salesId);
+          if (!s) return;
+          const msg = `Halo ${s.nama}, terkait ${r.id} (${r.kategori}) di ${r.instansi} (Pagu ${formatRupiahFull(r.pagu)}), mohon koordinasinya. Terima kasih!`;
+          window.open(`https://wa.me/${s.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+        });
+      });
+      root.querySelectorAll('[data-req-wa-pm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = state.requests.find(x => x.id === btn.dataset.reqWaPm);
+          if (!r) return;
+          const pmList = getItemPmPengampuList(r);
+          let pmObj = null;
+          for (const lbl of pmList) {
+            const pmId = extractPmIdFromLabel(lbl);
+            const found = getPmList().find(p => p.id === pmId || lbl.toLowerCase().includes(p.nama.toLowerCase()));
+            if (found && found.wa) { pmObj = found; break; }
+          }
+          if (!pmObj) { showToast('Nomor WA PM tidak ditemukan.', 'error'); return; }
+          const msg = `Halo PM ${pmObj.nama}, mohon bantuan tindak lanjut untuk ${r.id} (${r.kategori}) — ${r.instansi} | Pagu: ${formatRupiahFull(r.pagu)} | Detail: ${r.detail}. Terima kasih!`;
+          window.open(`https://wa.me/${pmObj.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+        });
+      });
+      try { if (window.lucide) lucide.createIcons(); } catch (e) {}
     }
 
     function openLogVisitModal(prefillReq = null) {
@@ -1530,14 +2073,16 @@
         if (!salesIdVal) { showToast('Pilih Sales Penugasan dari daftar terlebih dahulu.', 'error'); return; }
         const jenis = fd.get('jenis');
         const chosenPm = fd.getAll('pmPengampuMulti').map(v => String(v).trim()).filter(Boolean);
+        const newReqId = (jenis === 'Program Penugasan Pusat' ? 'PRG-' : 'REQ-') + Math.floor(100 + Math.random() * 900);
         state.requests.unshift({
-          id: (jenis === 'Program Penugasan Pusat' ? 'PRG-' : 'REQ-') + Math.floor(100 + Math.random() * 900),
+          id: newReqId,
           jenis, salesId: salesIdVal, bendera: fd.get('bendera').trim(), instansi: fd.get('instansi').trim(),
           pagu: Number(fd.get('pagu')) || 0, kategori: fd.get('kategori'), detail: fd.get('detail').trim(),
           prioritas: fd.get('prioritas'), deadline: fd.get('deadline'), status: fd.get('status'),
           statusKeterangan: '',
           sirupId: fd.get('sirupId') || '', pmPengampu: chosenPm.join(', '), pmPengampuList: chosenPm, pmKeteranganProduk: fd.get('detail').trim(), pmWaDate: '', pmCatatanHasil: ''
         });
+        syncRequestPmLinks(newReqId, chosenPm);
         saveState(); closeModal(); renderAll(); showToast(`Request disimpan (${fd.get('status')}).`, 'success');
       });
     }
@@ -1551,7 +2096,7 @@
       }).join('');
       const stVal = String(r.status || '').trim();
       const statusOpts = `
-        <option value="Menunggu/Diproses" ${stVal === 'Menunggu/Diproses' ? 'selected' : ''}>Menunggu/Diproses</option>
+        <option value="Menunggu/Diproses" ${stVal === 'Menunggu/Diproses' || stVal === 'Request NSM' ? 'selected' : ''}>Menunggu/Diproses</option>
         <option value="Selesai" ${stVal === 'Selesai' ? 'selected' : ''}>Selesai</option>
         <option value="Batal" ${stVal === 'Batal' ? 'selected' : ''}>Batal</option>
       `;
@@ -1647,7 +2192,11 @@
       });
 
       document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
-      document.getElementById('deleteReqBtn').addEventListener('click', () => { state.requests = state.requests.filter(x => x.id !== r.id); saveState(); closeModal(); renderAll(); showToast(`${r.id} dihapus.`, 'info'); });
+      document.getElementById('deleteReqBtn').addEventListener('click', () => {
+        state.requests = state.requests.filter(x => x.id !== r.id);
+        state.requestPmLinks = (state.requestPmLinks || []).filter(l => l.id_req !== r.id);
+        saveState(); closeModal(); renderAll(); showToast(`${r.id} dihapus.`, 'info');
+      });
       document.getElementById('formEditRequest').addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
@@ -1725,7 +2274,7 @@
         });
         saveState();
         closeModal();
-        if (typeof renderAll === 'function') renderAll();
+        renderAll();
         showToast('Paket SIRUP ditambahkan.', 'success');
       });
     }
@@ -1834,7 +2383,7 @@
           }
           sirupPage = 1;
           saveState();
-          if (typeof renderAll === 'function') renderAll();
+          renderAll();
           showToast(`${parsed.length} data SIRUP berhasil diproses.`, 'success');
         } catch (err) {
           console.error(err);
@@ -1858,40 +2407,34 @@
     }
 
     function renderAll() {
-      try { if (typeof renderBadges === 'function') renderBadges(); } catch (e) {}
+      try { renderBadges(); } catch (e) { console.error(e); }
       try {
-        if (activeTab === 'dashboard' && typeof renderDashboard === 'function') renderDashboard();
-        if (activeTab === 'sirup' && typeof renderSirup === 'function') renderSirup();
-        if (activeTab === 'requests' && typeof renderRequests === 'function') renderRequests();
-        if (activeTab === 'followup' && typeof renderFollowUp === 'function') renderFollowUp();
-        if (activeTab === 'salesdb' && typeof renderSalesDatabase === 'function') renderSalesDatabase();
-        if (activeTab === 'pmdb' && typeof renderPmDatabase === 'function') renderPmDatabase();
-        if (activeTab === 'mastercombo' && typeof renderMasterComboView === 'function') renderMasterComboView();
-        if (activeTab === 'reports' && typeof renderReports === 'function') renderReports();
+        if (activeTab === 'dashboard') renderDashboard();
+        if (activeTab === 'sirup') renderSirup();
+        if (activeTab === 'requests') renderRequests();
+        if (activeTab === 'followup') renderFollowUp();
+        if (activeTab === 'salesdb') renderSalesDatabase();
+        if (activeTab === 'pmdb') renderPmDatabase();
+        if (activeTab === 'mastercombo') renderMasterComboView();
+        if (activeTab === 'reports') renderReports();
       } catch (e) { console.error(e); }
       try { if (window.lucide) lucide.createIcons(); } catch (e) {}
     }
 
     function bindEvents() {
       const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
-      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
-        if (typeof switchTab === 'function') switchTab(btn.dataset.tab);
-      }));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       on('mobileMenuBtn', 'click', () => document.getElementById('sidebarNav')?.classList.toggle('hidden'));
-      on('modalClose', 'click', () => { if (typeof closeModal === 'function') closeModal(); });
-      on('modalBackdrop', 'click', (e) => { if (e.target.id === 'modalBackdrop' && typeof closeModal === 'function') closeModal(); });
+      on('modalClose', 'click', closeModal);
+      on('modalBackdrop', 'click', (e) => { if (e.target.id === 'modalBackdrop') closeModal(); });
       on('btnExportAllXlsx', 'click', exportAllDatabaseXlsx);
       on('btnQuickAddReq', 'click', () => openAddRequestModal(null));
-      on('btnQuickWA', 'click', () => { if (typeof switchTab === 'function') switchTab('followup'); });
-      on('btnGoSalesDb', 'click', () => { if (typeof switchTab === 'function') switchTab('salesdb'); });
-      on('btnGoPmDb', 'click', () => { if (typeof switchTab === 'function') switchTab('pmdb'); });
-      on('btnGoMasterFromPmDb', 'click', () => { if (typeof switchTab === 'function') switchTab('mastercombo'); });
-      on('btnManageMasterPm', 'click', () => { if (typeof switchTab === 'function') switchTab('mastercombo'); });
-      on('btnRefreshBrief', 'click', () => { if (typeof renderDashboard === 'function') renderDashboard(); showToast('Analisis diperbarui.', 'info'); });
-      on('monitoringSearchInput', 'input', () => { monitoringPage = 1; if (typeof renderDashboardMonitoring === 'function') renderDashboardMonitoring(); });
-      on('monitoringFilterJenis', 'change', () => { monitoringPage = 1; if (typeof renderDashboardMonitoring === 'function') renderDashboardMonitoring(); });
-      on('btnMonPrev', 'click', () => { if (monitoringPage > 1) { monitoringPage--; if (typeof renderDashboardMonitoring === 'function') renderDashboardMonitoring(); } });
-      on('btnMonNext', 'click', () => { monitoringPage++; if (typeof renderDashboardMonitoring === 'function') renderDashboardMonitoring(); });
+      on('btnQuickWA', 'click', () => switchTab('followup'));
+      on('btnGoSalesDb', 'click', () => switchTab('salesdb'));
+      on('monitoringSearchInput', 'input', () => { monitoringPage = 1; renderDashboardMonitoring(); });
+      on('monitoringFilterJenis', 'change', () => { monitoringPage = 1; renderDashboardMonitoring(); });
+      on('btnMonPrev', 'click', () => { if (monitoringPage > 1) { monitoringPage--; renderDashboardMonitoring(); } });
+      on('btnMonNext', 'click', () => { monitoringPage++; renderDashboardMonitoring(); });
       ['sirupSearch', 'sirupFilterType', 'sirupFilterMethod', 'sirupFilterFund', 'sirupFilterScore'].forEach(id => {
         on(id, 'input', () => { sirupPage = 1; renderSirup(); });
         on(id, 'change', () => { sirupPage = 1; renderSirup(); });
@@ -1951,6 +2494,8 @@
       });
       on('btnOpenWA', 'click', () => { const s = state.sales.find(x => x.id === selectedSalesId); if (s) window.open(`https://wa.me/${s.wa}?text=${encodeURIComponent(document.getElementById('waMessageDraft').value)}`, '_blank', 'noopener'); });
       on('btnLogVisitResult', 'click', () => openLogVisitModal());
+      on('btnSyncCloud', 'click', () => pushToSupabase(false));
+      on('btnPullCloud', 'click', () => pullFromSupabase(false));
       on('btnResetDemo', 'click', () => { state = parseAndNormalizeState(DEFAULT_DATA); selectedSalesId = state.sales[0]?.id || null; saveState(); renderAll(); showToast('Data demo direset.', 'info'); });
     }
 
@@ -1959,6 +2504,7 @@
         if (!state) state = loadState();
         bindEvents();
         renderAll();
+        initSupabase();
         window.addEventListener('storage', (e) => {
           if (e.key === STORAGE_KEY && e.newValue) {
             const synced = parseAndNormalizeState(e.newValue);
