@@ -108,10 +108,6 @@
             <span>Tarik Cloud</span>
           </button>
         </div>
-        <button type="button" id="btnResetDemo" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700 transition-colors">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          <span>Reset Data Demo</span>
-        </button>
       </div>
     </aside>
 
@@ -2496,7 +2492,6 @@
       on('btnLogVisitResult', 'click', () => openLogVisitModal());
       on('btnSyncCloud', 'click', () => pushToSupabase(false));
       on('btnPullCloud', 'click', () => pullFromSupabase(false));
-      on('btnResetDemo', 'click', () => { state = parseAndNormalizeState(DEFAULT_DATA); selectedSalesId = state.sales[0]?.id || null; saveState(); renderAll(); showToast('Data demo direset.', 'info'); });
     }
 
     function bootApp() {
