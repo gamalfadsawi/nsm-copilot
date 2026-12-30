@@ -63,6 +63,11 @@
             <span>Request NSM</span>
             <span id="badgePendingReq" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">0</span>
           </button>
+          <button type="button" data-tab="proposals" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
+            <i data-lucide="file-signature" class="w-4 h-4"></i>
+            <span>Proposal</span>
+            <span id="badgeTotalProposals" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300">0</span>
+          </button>
           <button type="button" data-tab="followup" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
             <i data-lucide="message-circle" class="w-4 h-4"></i>
             <span>Chat Sales</span>
@@ -382,6 +387,65 @@
             </div>
           </div>
           <div id="requestsEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">Belum ada data aktif Request NSM yang sesuai filter.</div>
+        </section>
+
+        <!-- VIEW 3B: PROPOSAL (MAIL MERGE) -->
+        <section id="view-proposals" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Monitoring &amp; Generator Proposal (Mail Merge)</h3>
+                <p class="text-xs text-slate-500">Kelola database surat penawaran/proposal sesuai format mail merge, cetak langsung, atau ekspor ke Excel.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnExportProposalsXlsx" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  <span>Ekspor Excel Mail Merge</span>
+                </button>
+                <button type="button" id="btnAddProposal" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-xs">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Request Proposal Baru</span>
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
+                <input id="propSearchInput" type="text" placeholder="Cari No. Surat, Instansi, Sales, KdSirup..." class="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <select id="propFilterKota" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white font-medium text-slate-700">
+                <option value="">Semua Kota</option>
+              </select>
+              <select id="propFilterCV" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white font-medium text-slate-700">
+                <option value="">Semua Nama CV / Bendera</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-800">Daftar Database Proposal</span>
+              <span id="proposalCountBadge" class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 font-semibold">0 Proposal</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
+                  <tr>
+                    <th class="py-3 px-3">ID &amp; Request</th>
+                    <th class="py-3 px-3">Nomor Surat &amp; Tgl</th>
+                    <th class="py-3 px-3">Perihal &amp; Lampiran</th>
+                    <th class="py-3 px-3">Instansi, Alamat &amp; Kota</th>
+                    <th class="py-3 px-3">KdSirup</th>
+                    <th class="py-3 px-3">Sales &amp; HP</th>
+                    <th class="py-3 px-3">Nama CV</th>
+                    <th class="py-3 px-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="proposalsTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
+            </div>
+            <div id="proposalsEmpty" class="hidden p-8 text-center text-xs text-slate-500">Belum ada data proposal yang sesuai filter.</div>
+          </div>
         </section>
 
         <!-- VIEW 4: CHAT SALES (FOLLOW-UP WA) -->
@@ -778,6 +842,24 @@
         { id_req: 'REQ-809', id_pm: 'PM-PPL-01' },
         { id_req: 'PRG-204', id_pm: 'PM-SKE-01' }
       ],
+      proposals: [
+        {
+          id_propose: 1,
+          id_request: 'REQ-001',
+          nomor_surat: '001/INT/2026',
+          tanggal: '02 Oktober 2026',
+          lampiran: '1 berkas',
+          perihal: 'Penawaran Produk',
+          nama_kepala: 'Kepala',
+          nama_instansi: 'Dinas Kesehatan Kab. Pasuruan',
+          alamat: 'Gedung Kapiten, Komplek Perkantoran',
+          kota: 'Pasuruan',
+          kd_sirup: '657852;64599;69365',
+          sales: 'Rezki Anugraha',
+          hp: '085263007019',
+          nama_cv: 'PT Adi Jaya Raya'
+        }
+      ],
       updateNsmLog: [],
       comboConfig: JSON.parse(JSON.stringify(DEFAULT_COMBO_CONFIG))
     };
@@ -939,6 +1021,7 @@
         if (!Array.isArray(obj.pmList)) obj.pmList = [];
         if (!Array.isArray(obj.requests)) obj.requests = [];
         if (!Array.isArray(obj.requestPmLinks)) obj.requestPmLinks = [];
+        if (!Array.isArray(obj.proposals)) obj.proposals = [];
         if (!Array.isArray(obj.updateNsmLog)) obj.updateNsmLog = [];
         obj.sales.forEach(s => { if (!Array.isArray(s.history)) s.history = []; });
         if (!obj.comboConfig || typeof obj.comboConfig !== 'object') {
@@ -1205,7 +1288,7 @@
 
     function switchTab(tab) {
       activeTab = tab;
-      const views = ['dashboard', 'reports', 'sirup', 'requests', 'followup', 'salesdb', 'pmdb', 'mastercombo'];
+      const views = ['dashboard', 'reports', 'sirup', 'requests', 'proposals', 'followup', 'salesdb', 'pmdb', 'mastercombo'];
       views.forEach(v => {
         const sec = document.getElementById('view-' + v);
         if (sec) sec.classList.toggle('hidden', v !== tab);
@@ -1221,6 +1304,7 @@
         reports: ['History Report', 'Rekapitulasi riwayat laporan hasil kunjungan lapangan sales.'],
         sirup: ['Lead SIRUP', 'Analisa peluang pengadaan pemerintah dari portal SIRUP.INAPROC.ID.'],
         requests: ['Request NSM', 'Kelola seluruh Request Sales dan Program Penugasan Pusat dalam satu pintu.'],
+        proposals: ['Proposal (Mail Merge)', 'Kelola database surat proposal, cetak mail merge, dan ekspor ke Excel.'],
         followup: ['Chat Sales', 'Follow-up WhatsApp mingguan untuk sales yang memiliki tugas aktif.'],
         salesdb: ['Database Sales', 'Daftar lengkap personel sales beserta area dan nomor WhatsApp.'],
         pmdb: ['Database PM', 'Daftar Product Manager pengampu beserta beban pendampingan request.'],
@@ -1371,6 +1455,7 @@
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       setTxt('badgeTotalReports', allReports.length);
       setTxt('badgePendingReq', pendingReq);
+      setTxt('badgeTotalProposals', (state.proposals || []).length);
       setTxt('badgePendingWA', pendingWa);
       setTxt('badgeTotalSales', state.sales.length);
       setTxt('badgeTotalPm', getPmList().length);
@@ -1703,6 +1788,7 @@
               </div>
               <h4 class="text-sm font-bold text-slate-900">${escapeHtml(r.kategori)}</h4>
               <p class="text-xs font-semibold text-indigo-700">${escapeHtml(r.instansi)}</p>
+              ${r.bendera ? `<p class="text-[11px] font-medium text-teal-700 flex items-center gap-1"><i data-lucide="flag" class="w-3 h-3"></i><span>Bendera: ${escapeHtml(r.bendera)}</span></p>` : ''}
               <p class="text-xs font-bold text-emerald-700 tabular-nums">Pagu: ${formatRupiahFull(r.pagu)}</p>
               <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(r.detail)}</p>
               ${pmDisplay ? `<p class="text-[11px] text-purple-700 font-medium pt-0.5">PM: ${escapeHtml(pmDisplay)}</p>` : ''}
@@ -2123,31 +2209,32 @@
             <div><label class="block font-semibold mb-1">Bendera</label><input name="bendera" value="${escapeHtml(r.bendera || '')}" class="w-full px-3 py-2 rounded-lg border" /></div>
           </div>
           <div class="grid grid-cols-3 gap-3">
-            <div class="col-span-2"><label class="block font-semibold mb-1">Instansi / KLPD</label><input id="editReqInstansiInp" name="instansi" required value="${escapeHtml(r.instansi)}" class="w-full px-3 py-2 rounded-lg border" /></div>
-            <div><label class="block font-semibold mb-1">Nilai Pagu (Rp)</label><input id="editReqPaguInp" name="pagu" type="number" min="0" value="${Number(r.pagu) || 0}" class="w-full px-3 py-2 rounded-lg border tabular-nums" /></div>
+            <div class="col-span-2"><label class="block font-semibold mb-1">Instansi / KLPD</label><input id="editReqInstansiInp" name="instansi" required value="${escapeHtml(r.instansi || '')}" class="w-full px-3 py-2 rounded-lg border" /></div>
+            <div><label class="block font-semibold mb-1">Nilai Pagu</label><input id="editReqPaguInp" name="pagu" type="number" value="${Number(r.pagu) || 0}" class="w-full px-3 py-2 rounded-lg border" /></div>
           </div>
           <div class="grid grid-cols-3 gap-3">
             <div><label class="block font-semibold mb-1">Kategori</label><select name="kategori" class="w-full px-3 py-2 rounded-lg border bg-white">${catOpts}</select></div>
-            <div><label class="block font-semibold mb-1">Prioritas</label><select name="prioritas" class="w-full px-3 py-2 rounded-lg border bg-white"><option value="Tinggi" ${r.prioritas === 'Tinggi' ? 'selected' : ''}>Tinggi</option><option value="Sedang" ${(!r.prioritas || r.prioritas === 'Sedang') ? 'selected' : ''}>Sedang</option><option value="Rendah" ${r.prioritas === 'Rendah' ? 'selected' : ''}>Rendah</option></select></div>
-            <div><label class="block font-semibold mb-1">Status</label><select name="status" class="w-full px-3 py-2 rounded-lg border bg-white font-semibold">${statusOpts}</select></div>
+            <div><label class="block font-semibold mb-1">Prioritas</label><select name="prioritas" class="w-full px-3 py-2 rounded-lg border bg-white"><option ${r.prioritas === 'Tinggi' ? 'selected' : ''}>Tinggi</option><option ${r.prioritas === 'Sedang' ? 'selected' : ''}>Sedang</option><option ${r.prioritas === 'Rendah' ? 'selected' : ''}>Rendah</option></select></div>
+            <div><label class="block font-semibold mb-1">Status</label><select name="status" class="w-full px-3 py-2 rounded-lg border bg-white">${statusOpts}</select></div>
           </div>
           <div>
             <label class="block font-semibold mb-1">Pilih Nama PM (Opsional)</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-28 overflow-y-auto p-1.5 rounded-xl border border-slate-200 bg-white">${pmCheckboxesHtml || '<span class="text-slate-400 px-2 py-1">Belum ada data PM.</span>'}</div>
           </div>
-          <div><label class="block font-semibold mb-1">Keterangan Status</label><input name="statusKeterangan" value="${escapeHtml(r.statusKeterangan || '')}" placeholder="Contoh: Menunggu persetujuan PPK / Dalam review..." class="w-full px-3 py-2 rounded-lg border" /></div>
-          <div><label class="block font-semibold mb-1">Detail Kebutuhan</label><textarea name="detail" rows="2" class="w-full px-3 py-2 rounded-lg border">${escapeHtml(r.detail)}</textarea></div>
-          <div class="flex flex-wrap justify-between items-end gap-2 pt-2">
-            <div class="flex items-end gap-2">
-              <div><label class="block font-semibold mb-1">Tanggal Request</label><input name="deadline" type="date" value="${escapeHtml(normalizeExcelDate(r.deadline, getTodayISO()))}" class="px-3 py-2 rounded-lg border" /></div>
-              <button type="button" id="deleteReqBtn" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-700 font-semibold">Hapus</button>
+          <div><label class="block font-semibold mb-1">Detail Kebutuhan</label><textarea id="editReqDetailInp" name="detail" required rows="2" class="w-full px-3 py-2 rounded-lg border">${escapeHtml(r.detail || '')}</textarea></div>
+          <div><label class="block font-semibold mb-1">Keterangan Status</label><input name="statusKeterangan" value="${escapeHtml(r.statusKeterangan || '')}" placeholder="Catatan progres terbaru..." class="w-full px-3 py-2 rounded-lg border" /></div>
+          <div class="flex justify-between items-end pt-1">
+            <div><label class="block font-semibold mb-1">Tanggal Request</label><input name="deadline" type="date" value="${escapeHtml(r.deadline || getTodayISO())}" class="px-3 py-2 rounded-lg border" /></div>
+            <div class="flex gap-2">
+              <button type="button" id="btnDeleteReq" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Hapus</button>
+              <button type="button" id="cancelModalBtn" class="px-3 py-2 rounded-lg border">Batal</button>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Simpan Update</button>
             </div>
-            <div class="flex gap-2"><button type="button" id="cancelModalBtn" class="px-3 py-2 rounded-lg border">Batal</button><button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Simpan</button></div>
           </div>
         </form>
       `);
 
-      const editSirupItems = state.sirup.map(p => ({
+      const sirupComboItems = state.sirup.map(p => ({
         value: p.id,
         display: `${p.id} — ${p.klpd}`,
         title: `${p.id} — ${p.klpd} (${formatRupiah(p.pagu)})`,
@@ -2160,7 +2247,7 @@
         hiddenId: 'editReqSirupIdHid',
         listId: 'editReqSirupDropdown',
         clearBtnId: 'editReqSirupClearBtn',
-        items: editSirupItems,
+        items: sirupComboItems,
         initialValue: r.sirupId || '',
         emptyText: 'Paket SIRUP tidak ditemukan.',
         onSelect: (picked) => {
@@ -2170,7 +2257,7 @@
         }
       });
 
-      const editSalesItems = state.sales.map(s => ({
+      const salesComboItems = state.sales.map(s => ({
         value: s.id,
         display: `[${s.id}] ${s.nama}`,
         title: `[${s.id}] ${s.nama}`,
@@ -2182,126 +2269,67 @@
         hiddenId: 'editReqSalesIdHid',
         listId: 'editReqSalesDropdown',
         clearBtnId: 'editReqSalesClearBtn',
-        items: editSalesItems,
+        items: salesComboItems,
         initialValue: r.salesId || '',
         emptyText: 'Sales tidak ditemukan.'
       });
 
       document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
-      document.getElementById('deleteReqBtn').addEventListener('click', () => {
+      document.getElementById('btnDeleteReq').addEventListener('click', () => {
         state.requests = state.requests.filter(x => x.id !== r.id);
-        state.requestPmLinks = (state.requestPmLinks || []).filter(l => l.id_req !== r.id);
-        saveState(); closeModal(); renderAll(); showToast(`${r.id} dihapus.`, 'info');
+        syncRequestPmLinks(r.id, []);
+        saveState();
+        closeModal();
+        renderAll();
+        showToast(`Request ${r.id} dihapus.`, 'info');
       });
       document.getElementById('formEditRequest').addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
-        const salesIdVal = String(fd.get('salesId') || '').trim();
-        if (!salesIdVal) { showToast('Pilih Sales Penugasan dari daftar terlebih dahulu.', 'error'); return; }
         const chosenPm = fd.getAll('pmPengampuMulti').map(v => String(v).trim()).filter(Boolean);
         r.jenis = fd.get('jenis');
         r.sirupId = fd.get('sirupId') || '';
-        r.salesId = salesIdVal;
-        r.bendera = String(fd.get('bendera') || '').trim();
+        r.salesId = fd.get('salesId') || r.salesId;
+        r.bendera = fd.get('bendera').trim();
         r.instansi = fd.get('instansi').trim();
         r.pagu = Number(fd.get('pagu')) || 0;
         r.kategori = fd.get('kategori');
         r.prioritas = fd.get('prioritas');
         r.status = fd.get('status');
-        r.deadline = fd.get('deadline') || r.deadline;
+        r.statusKeterangan = fd.get('statusKeterangan').trim();
+        r.detail = fd.get('detail').trim();
+        r.deadline = fd.get('deadline');
         r.pmPengampuList = chosenPm;
         r.pmPengampu = chosenPm.join(', ');
-        r.statusKeterangan = String(fd.get('statusKeterangan') || '').trim();
-        r.detail = fd.get('detail').trim();
         syncRequestPmLinks(r.id, chosenPm);
         db.logNsmUpdate(r.id, r.status, r.statusKeterangan);
-        saveState(); closeModal(); renderAll(); showToast(`Request ${r.id} diperbarui.`, 'success');
-      });
-    }
-
-    function openAddSirupModal() {
-      const cfg = getComboCfg();
-      openModal('Tambah Paket SIRUP (Manual)', `
-        <form id="formAddSirup" class="space-y-3 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="block font-semibold mb-1">Kode RUP</label><input name="id" required placeholder="RUP-54901234" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="block font-semibold mb-1">Total Pagu (Rp)</label><input name="pagu" type="number" min="0" required class="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums" /></div>
-          </div>
-          <div><label class="block font-semibold mb-1">Nama Paket</label><input name="namaPaket" required class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="block font-semibold mb-1">Nama KLPD</label><input name="klpd" required class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="block font-semibold mb-1">Satuan Kerja</label><input name="satker" required class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <select name="jenis" class="px-2 py-2 rounded-lg border border-slate-300 bg-white">${(cfg.sirupTypes || []).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('')}</select>
-            <select name="metode" class="px-2 py-2 rounded-lg border border-slate-300 bg-white">${(cfg.sirupMethods || []).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('')}</select>
-            <select name="sumberDana" class="px-2 py-2 rounded-lg border border-slate-300 bg-white">${(cfg.sirupFunds || []).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('')}</select>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="block font-semibold mb-1">Tahun / Jadwal</label><input name="jadwal" value="2027" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="block font-semibold mb-1">Link SIRUP (Opsional)</label><input name="linkSirup" placeholder="https://sirup.inaproc.id/..." class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          </div>
-          <div><label class="block font-semibold mb-1">Volume / Uraian / Spek</label><textarea name="uraian" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea></div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" id="cancelModalBtn" class="px-3 py-2 rounded-lg border border-slate-300 font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Simpan</button>
-          </div>
-        </form>
-      `);
-      document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
-      document.getElementById('formAddSirup').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        state.sirup.unshift({
-          id: String(fd.get('id') || '').trim(),
-          linkSirup: String(fd.get('linkSirup') || '').trim(),
-          jenis: fd.get('jenis') || 'Barang',
-          namaPaket: String(fd.get('namaPaket') || '').trim(),
-          klpd: String(fd.get('klpd') || '').trim(),
-          satker: String(fd.get('satker') || '').trim(),
-          pagu: Number(fd.get('pagu')) || 0,
-          metode: fd.get('metode') || 'E-Purchasing',
-          sumberDana: fd.get('sumberDana') || 'APBD',
-          tahun: String(fd.get('jadwal') || '2027').trim(),
-          jadwal: String(fd.get('jadwal') || '2027').trim(),
-          uraian: String(fd.get('uraian') || '').trim(),
-          tanggalDiumumkan: getTodayISO(),
-          status: 'Peluang Baru'
-        });
         saveState();
         closeModal();
         renderAll();
-        showToast('Paket SIRUP ditambahkan.', 'success');
+        showToast(`Request ${r.id} diperbarui (${r.status}).`, 'success');
       });
     }
 
     function openSirupUploadChoiceModal() {
-      openModal('Upload / Tambah Data Lead SIRUP', `
+      openModal('Upload Data Lead SIRUP (Excel / CSV)', `
         <div class="space-y-3 text-xs">
-          <p class="text-slate-600">Pilih metode penambahan atau pembaruan data paket pengadaan SIRUP:</p>
-          <button type="button" id="btnSirupModeUpsert" class="w-full text-left p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/80 transition-colors flex items-start gap-3">
-            <span class="p-2 rounded-lg bg-emerald-600 text-white"><i data-lucide="file-plus-2" class="w-4 h-4"></i></span>
-            <span>
-              <strong class="block text-emerald-950 text-xs">1. Update Kode yang Sama &amp; Tambah Data Baru (Excel)</strong>
-              <span class="text-[11px] text-emerald-800">Memperbarui data dengan Kode RUP yang sama dan menambahkan paket baru dari file .xlsx/.csv.</span>
-            </span>
-          </button>
-          <button type="button" id="btnSirupModeReplace" class="w-full text-left p-3.5 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100/80 transition-colors flex items-start gap-3">
-            <span class="p-2 rounded-lg bg-amber-600 text-white"><i data-lucide="refresh-cw" class="w-4 h-4"></i></span>
-            <span>
-              <strong class="block text-amber-950 text-xs">2. Hapus Data Lama &amp; Ganti Data Baru (Excel)</strong>
-              <span class="text-[11px] text-amber-800">Mengganti seluruh daftar SIRUP saat ini dengan isi file Excel yang diunggah.</span>
-            </span>
-          </button>
-          <button type="button" id="btnSirupModeManual" class="w-full text-left p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/80 transition-colors flex items-start gap-3">
-            <span class="p-2 rounded-lg bg-indigo-600 text-white"><i data-lucide="plus-circle" class="w-4 h-4"></i></span>
-            <span>
-              <strong class="block text-indigo-950 text-xs">3. Tambah Secara Manual</strong>
-              <span class="text-[11px] text-indigo-800">Membuka formulir popup untuk menginput 1 paket RUP secara langsung.</span>
-            </span>
-          </button>
+          <p class="text-slate-600">Pilih mode pembaruan saat mengunggah file Excel <strong>(.xlsx / .xls / .csv)</strong>:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="btnSirupModeUpsert" class="p-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-left">
+              <div class="font-bold text-indigo-800">Tambah / Update (Upsert)</div>
+              <div class="text-[11px] text-indigo-700 mt-0.5">Data lama tetap aman, kode RUP sama diperbarui.</div>
+            </button>
+            <button type="button" id="btnSirupModeReplace" class="p-3 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-left">
+              <div class="font-bold text-amber-800">Ganti Semua (Replace)</div>
+              <div class="text-[11px] text-amber-700 mt-0.5">Menghapus data SIRUP lama dan mengganti dengan file baru.</div>
+            </button>
+          </div>
+          <div class="flex justify-end pt-1">
+            <button type="button" id="cancelModalBtn" class="px-3.5 py-2 rounded-lg border font-semibold">Batal</button>
+          </div>
         </div>
       `);
+      document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
       document.getElementById('btnSirupModeUpsert').addEventListener('click', () => {
         sirupUploadMode = 'upsert';
         closeModal();
@@ -2312,81 +2340,319 @@
         closeModal();
         document.getElementById('sirupExcelInput')?.click();
       });
-      document.getElementById('btnSirupModeManual').addEventListener('click', () => {
-        closeModal();
-        openAddSirupModal();
-      });
     }
 
     function handleSirupExcelUpload(file, mode = 'upsert') {
-      if (typeof XLSX === 'undefined') {
-        showToast('Library Excel belum siap.', 'error');
-        return;
-      }
+      if (typeof XLSX === 'undefined') { showToast('Library Excel belum siap.', 'error'); return; }
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = (evt) => {
         try {
-          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
-          if (!rows.length) {
-            showToast('File Excel kosong.', 'error');
-            return;
-          }
-          const getVal = (row, keys) => {
-            const normKeys = Object.keys(row);
-            for (const k of keys) {
-              const found = normKeys.find(rk => rk.trim().toLowerCase() === k.toLowerCase());
-              if (found && String(row[found]).trim() !== '') return row[found];
-            }
-            return '';
-          };
-          const parsed = rows.map(row => {
-            const rawId = String(getVal(row, ['Kode RUP', 'id', 'kode_rup']) || '').trim();
-            if (!rawId) return null;
-            const paguNum = Number(String(getVal(row, ['Total Pagu', 'Pagu', 'Nilai Pagu'])).replace(/[^\d]/g, '')) || 0;
-            const vol = String(getVal(row, ['Volume']) || '').trim();
-            const ur = String(getVal(row, ['Uraian']) || '').trim();
-            const spk = String(getVal(row, ['Spek pekerjaan', 'Spek Pekerjaan', 'Spesifikasi']) || '').trim();
+          const data = new Uint8Array(evt.target.result);
+          const wb = XLSX.read(data, { type: 'array', cellDates: true });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+          const mapped = rows.map(r => {
+            const id = String(r['Kode RUP'] || r.Kode_RUP || r.id || '').trim();
+            if (!id) return null;
             return {
-              id: rawId,
-              linkSirup: String(getVal(row, ['Link_Sirup', 'Link Sirup', 'URL']) || '').trim(),
-              jenis: String(getVal(row, ['Jenis Pengadaan', 'Jenis']) || 'Barang').trim(),
-              namaPaket: String(getVal(row, ['Nama Paket', 'Paket']) || '').trim(),
-              klpd: String(getVal(row, ['Nama KLPD', 'KLPD']) || '').trim(),
-              satker: String(getVal(row, ['Satuan Kerja', 'Satker']) || '').trim(),
-              pagu: paguNum,
-              metode: String(getVal(row, ['Metode Pemilihan', 'Metode']) || 'E-Purchasing').trim(),
-              sumberDana: String(getVal(row, ['Sumber Dana', 'Dana']) || 'APBD').trim(),
-              tahun: String(getVal(row, ['Tahun Anggaran', 'Tahun']) || '').trim(),
-              jadwal: String(getVal(row, ['Tahun Anggaran', 'Jadwal']) || '-').trim(),
-              uraian: [vol, ur, spk].filter(Boolean).join(' • '),
-              tanggalDiumumkan: normalizeExcelDate(getVal(row, ['Tanggal Diumumkan', 'Tanggal']), getTodayISO()),
+              id,
+              linkSirup: String(r['Link_Sirup'] || r.linkSirup || (SIRUP_DETAIL_BASE_URL + encodeURIComponent(id))).trim(),
+              namaPaket: String(r['Nama Paket'] || r.Nama_Paket || r.namaPaket || '').trim(),
+              klpd: String(r['Nama KLPD'] || r.KLPD || r.klpd || '').trim(),
+              satker: String(r['Satuan Kerja'] || r.Satker || r.satker || '').trim(),
+              pagu: Number(String(r['Total Pagu'] || r.Pagu_Rp || r.pagu || 0).replace(/[^\d]/g, '')) || 0,
+              metode: String(r['Metode Pemilihan'] || r.Metode_Pemilihan || r.metode || 'E-Purchasing').trim(),
+              sumberDana: String(r['Sumber Dana'] || r.Sumber_Dana || r.sumberDana || 'APBD').trim(),
+              tahun: String(r['Tahun Anggaran'] || r.tahun || '2026').trim(),
+              jenis: String(r['Jenis Pengadaan'] || r.Jenis_Pengadaan || r.jenis || 'Barang').trim(),
+              uraian: [r['Volume'], r['Uraian'], r['Spek pekerjaan']].filter(Boolean).join(' • ') || String(r.uraian || ''),
+              tanggalDiumumkan: normalizeExcelDate(r['Tanggal Diumumkan'] || r.tanggalDiumumkan, getTodayISO()),
               status: 'Peluang Baru'
             };
           }).filter(Boolean);
-
+          if (!mapped.length) { showToast('Tidak ada baris dengan Kode RUP valid ditemukan.', 'error'); return; }
           if (mode === 'replace') {
-            state.sirup = parsed;
-            sirupSelectedIds.clear();
+            state.sirup = mapped;
           } else {
-            const map = new Map(state.sirup.map(p => [String(p.id).toLowerCase(), p]));
-            parsed.forEach(item => {
-              const key = String(item.id).toLowerCase();
-              if (map.has(key)) Object.assign(map.get(key), item);
+            mapped.forEach(item => {
+              const idx = state.sirup.findIndex(x => x.id === item.id);
+              if (idx >= 0) state.sirup[idx] = { ...state.sirup[idx], ...item };
               else state.sirup.unshift(item);
             });
           }
-          sirupPage = 1;
           saveState();
           renderAll();
-          showToast(`${parsed.length} data SIRUP berhasil diproses.`, 'success');
+          showToast(`${mapped.length} paket SIRUP berhasil diunggah (${mode}).`, 'success');
         } catch (err) {
-          console.error(err);
           showToast('Gagal membaca file Excel SIRUP.', 'error');
         }
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    /* ================= PROPOSAL (MAIL MERGE) MODULE ================= */
+    function getProposalsList() {
+      if (!Array.isArray(state.proposals)) state.proposals = [];
+      return state.proposals;
+    }
+
+    function renderProposals() {
+      const list = getProposalsList();
+      const kotaSel = document.getElementById('propFilterKota');
+      const cvSel = document.getElementById('propFilterCV');
+      if (kotaSel) {
+        const cur = kotaSel.value;
+        const kotas = Array.from(new Set(list.map(p => String(p.kota || '').trim()).filter(Boolean))).sort();
+        kotaSel.innerHTML = '<option value="">Semua Kota</option>' + kotas.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+        kotaSel.value = cur;
+      }
+      if (cvSel) {
+        const cur = cvSel.value;
+        const cvs = Array.from(new Set(list.map(p => String(p.nama_cv || '').trim()).filter(Boolean))).sort();
+        cvSel.innerHTML = '<option value="">Semua Nama CV / Bendera</option>' + cvs.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        cvSel.value = cur;
+      }
+
+      const q = (document.getElementById('propSearchInput')?.value || '').trim().toLowerCase();
+      const fKota = kotaSel?.value || '';
+      const fCV = cvSel?.value || '';
+
+      const filtered = list.filter(p => {
+        if (fKota && p.kota !== fKota) return false;
+        if (fCV && p.nama_cv !== fCV) return false;
+        const hay = `${p.id_propose} ${p.id_request} ${p.nomor_surat} ${p.perihal} ${p.nama_instansi} ${p.alamat} ${p.kota} ${p.kd_sirup} ${p.sales} ${p.hp} ${p.nama_cv}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+
+      const badge = document.getElementById('proposalCountBadge');
+      if (badge) badge.textContent = `${filtered.length} Proposal`;
+
+      const tbody = document.getElementById('proposalsTableBody');
+      const empty = document.getElementById('proposalsEmpty');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (!filtered.length) {
+        empty?.classList.remove('hidden');
+        return;
+      }
+      empty?.classList.add('hidden');
+
+      filtered.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition-colors';
+        tr.innerHTML = `
+          <td class="py-3 px-3 align-top">
+            <div class="font-mono font-bold text-teal-700">#${escapeHtml(p.id_propose)}</div>
+            <div class="text-[11px] font-mono text-slate-500">${escapeHtml(p.id_request || '-')}</div>
+          </td>
+          <td class="py-3 px-3 align-top">
+            <div class="font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(p.nomor_surat)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(p.tanggal)}</div>
+          </td>
+          <td class="py-3 px-3 align-top">
+            <div class="font-medium text-slate-800">${escapeHtml(p.perihal)}</div>
+            <div class="text-[11px] text-slate-500">Lamp: ${escapeHtml(p.lampiran || '-')}</div>
+          </td>
+          <td class="py-3 px-3 align-top max-w-xs">
+            <div class="font-semibold text-indigo-700">${escapeHtml(p.nama_kepala || 'Kepala')} ${escapeHtml(p.nama_instansi)}</div>
+            <div class="text-[11px] text-slate-600 line-clamp-1">${escapeHtml(p.alamat || '-')}</div>
+            <div class="text-[11px] font-medium text-slate-700">${escapeHtml(p.kota || '-')}</div>
+          </td>
+          <td class="py-3 px-3 align-top font-mono text-[11px] text-slate-600 break-all max-w-[120px]">${escapeHtml(p.kd_sirup || '-')}</td>
+          <td class="py-3 px-3 align-top">
+            <div class="font-semibold text-slate-800">${escapeHtml(p.sales || '-')}</div>
+            <div class="text-[11px] font-mono text-slate-500">${escapeHtml(p.hp || '-')}</div>
+          </td>
+          <td class="py-3 px-3 align-top">
+            <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200">${escapeHtml(p.nama_cv || '-')}</span>
+          </td>
+          <td class="py-3 px-3 align-top text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" data-prop-preview="${escapeHtml(p.id_propose)}" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700" title="Pratinjau / Cetak Surat"><i data-lucide="printer" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-prop-edit="${escapeHtml(p.id_propose)}" class="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700" title="Edit Proposal"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-prop-del="${escapeHtml(p.id_propose)}" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700" title="Hapus Proposal"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('[data-prop-preview]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prop = getProposalsList().find(x => String(x.id_propose) === String(btn.dataset.propPreview));
+          if (prop) openProposalPreviewModal(prop);
+        });
+      });
+      tbody.querySelectorAll('[data-prop-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prop = getProposalsList().find(x => String(x.id_propose) === String(btn.dataset.propEdit));
+          if (prop) openProposalFormModal(prop);
+        });
+      });
+      tbody.querySelectorAll('[data-prop-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.propDel;
+          state.proposals = getProposalsList().filter(x => String(x.id_propose) !== String(id));
+          saveState();
+          renderAll();
+          showToast(`Proposal #${id} dihapus.`, 'info');
+        });
+      });
+      try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+    }
+
+    function openProposalFormModal(existing = null) {
+      const list = getProposalsList();
+      const nextId = existing
+        ? existing.id_propose
+        : (list.reduce((m, p) => Math.max(m, Number(p.id_propose) || 0), 0) + 1);
+      const reqOpts = '<option value="">-- Opsional: Pilih Id_request untuk isi otomatis --</option>' +
+        state.requests.map(r => `<option value="${escapeHtml(r.id)}" ${existing && existing.id_request === r.id ? 'selected' : ''}>${escapeHtml(r.id)} — ${escapeHtml(r.instansi)}</option>`).join('');
+      const todayIndo = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+      openModal(existing ? `Edit Proposal #${existing.id_propose}` : 'Request Proposal Baru (Mail Merge)', `
+        <form id="formProposal" class="space-y-3 text-xs">
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="block font-semibold mb-1">ID_Propose</label><input name="id_propose" type="number" required readonly value="${escapeHtml(nextId)}" class="w-full px-3 py-2 rounded-lg border bg-slate-100 font-mono" /></div>
+            <div class="col-span-2"><label class="block font-semibold mb-1">Id_request (Tautkan Request)</label><select id="propReqSelect" name="id_request" class="w-full px-3 py-2 rounded-lg border bg-white">${reqOpts}</select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block font-semibold mb-1">NomorSurat</label><input name="nomor_surat" required value="${existing ? escapeHtml(existing.nomor_surat) : ''}" placeholder="015/QUO-AZZ/X/2026" class="w-full px-3 py-2 rounded-lg border" /></div>
+            <div><label class="block font-semibold mb-1">Tanggal</label><input name="tanggal" required value="${existing ? escapeHtml(existing.tanggal) : todayIndo}" placeholder="15 Oktober 2026" class="w-full px-3 py-2 rounded-lg border" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block font-semibold mb-1">Lampiran</label><input name="lampiran" value="${existing ? escapeHtml(existing.lampiran) : '1 berkas'}" class="w-full px-3 py-2 rounded-lg border" /></div>
+            <div><label class="block font-semibold mb-1">Perihal</label><input name="perihal" required value="${existing ? escapeHtml(existing.perihal) : 'Penawaran Produk'}" class="w-full px-3 py-2 rounded-lg border" /></div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="block font-semibold mb-1">NamaKepala</label><input name="nama_kepala" value="${existing ? escapeHtml(existing.nama_kepala) : 'Kepala'}" class="w-full px-3 py-2 rounded-lg border" /></div>
+            <div class="col-span-2"><label class="block font-semibold mb-1">NamaInstansi</label><input id="propInstansiInp" name="nama_instansi" required value="${existing ? escapeHtml(existing.nama_instansi) : ''}" placeholder="Dinas Pendidikan..." class="w-full px-3 py-2 rounded-lg border" /></div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="col-span-2"><label class="block font-semibold mb-1">Alamat</label><input id="propAlamatInp" name="alamat" value="${existing ? escapeHtml(existing.alamat) : ''}" placeholder="Jl. Pemuda No. 2..." class="w-full px-3 py-2 rounded-lg border" /></div>
+            <div><label class="block font-semibold mb-1">Kota</label><input id="propKotaInp" name="kota" required value="${existing ? escapeHtml(existing.kota) : ''}" placeholder="Rembang" class="w-full px-3 py-2 rounded-lg border" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block font-semibold mb-1">KdSirup</label><input id="propSirupInp" name="kd_sirup" value="${existing ? escapeHtml(existing.kd_sirup) : ''}" placeholder="657852;64599" class="w-full px-3 py-2 rounded-lg border font-mono" /></div>
+            <div><label class="block font-semibold mb-1">NamaCV (Bendera)</label><input id="propCvInp" name="nama_cv" required value="${existing ? escapeHtml(existing.nama_cv) : ''}" placeholder="CV Alba Zam Zamy" class="w-full px-3 py-2 rounded-lg border" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block font-semibold mb-1">Sales</label><input id="propSalesInp" name="sales" required value="${existing ? escapeHtml(existing.sales) : ''}" placeholder="Nama Sales" class="w-full px-3 py-2 rounded-lg border" /></div>
+            <div><label class="block font-semibold mb-1">HP</label><input id="propHpInp" name="hp" value="${existing ? escapeHtml(existing.hp) : ''}" placeholder="085263007019" class="w-full px-3 py-2 rounded-lg border font-mono" /></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cancelModalBtn" class="px-3.5 py-2 rounded-lg border font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold">${existing ? 'Simpan Perubahan' : 'Simpan Proposal'}</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('propReqSelect')?.addEventListener('change', (e) => {
+        const req = state.requests.find(r => r.id === e.target.value);
+        if (!req) return;
+        const sales = state.sales.find(s => s.id === req.salesId);
+        document.getElementById('propInstansiInp').value = req.instansi || '';
+        document.getElementById('propSirupInp').value = req.sirupId || '';
+        document.getElementById('propCvInp').value = req.bendera || '';
+        if (sales) {
+          document.getElementById('propSalesInp').value = sales.nama || '';
+          document.getElementById('propHpInp').value = sales.wa || '';
+        }
+      });
+
+      document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+      document.getElementById('formProposal').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const payload = {
+          id_propose: Number(fd.get('id_propose')) || nextId,
+          id_request: String(fd.get('id_request') || '').trim(),
+          nomor_surat: String(fd.get('nomor_surat') || '').trim(),
+          tanggal: String(fd.get('tanggal') || '').trim(),
+          lampiran: String(fd.get('lampiran') || '').trim(),
+          perihal: String(fd.get('perihal') || '').trim(),
+          nama_kepala: String(fd.get('nama_kepala') || '').trim(),
+          nama_instansi: String(fd.get('nama_instansi') || '').trim(),
+          alamat: String(fd.get('alamat') || '').trim(),
+          kota: String(fd.get('kota') || '').trim(),
+          kd_sirup: String(fd.get('kd_sirup') || '').trim(),
+          sales: String(fd.get('sales') || '').trim(),
+          hp: String(fd.get('hp') || '').trim(),
+          nama_cv: String(fd.get('nama_cv') || '').trim()
+        };
+        if (existing) {
+          Object.assign(existing, payload);
+        } else {
+          getProposalsList().unshift(payload);
+        }
+        saveState();
+        closeModal();
+        renderAll();
+        showToast(`Proposal ${payload.nomor_surat} berhasil disimpan.`, 'success');
+      });
+    }
+
+    function openProposalPreviewModal(p) {
+      openModal(`Pratinjau Surat Proposal — ${p.nomor_surat}`, `
+        <div class="space-y-4 text-xs">
+          <div class="border border-slate-300 rounded-xl p-5 bg-white text-slate-800 leading-relaxed space-y-3">
+            <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+              <div>
+                <p class="font-bold text-sm text-slate-900">${escapeHtml(p.nama_cv || 'NAMA CV')}</p>
+                <p class="text-[11px] text-slate-500">Kode SIRUP: ${escapeHtml(p.kd_sirup || '-')}</p>
+              </div>
+              <p class="text-[11px] text-slate-600">${escapeHtml(p.kota)}, ${escapeHtml(p.tanggal)}</p>
+            </div>
+            <table class="text-xs">
+              <tr><td class="pr-3 font-semibold">Nomor</td><td>: ${escapeHtml(p.nomor_surat)}</td></tr>
+              <tr><td class="pr-3 font-semibold">Lampiran</td><td>: ${escapeHtml(p.lampiran)}</td></tr>
+              <tr><td class="pr-3 font-semibold">Perihal</td><td>: <strong>${escapeHtml(p.perihal)}</strong></td></tr>
+            </table>
+            <div class="pt-1">
+              <p>Kepada Yth.</p>
+              <p class="font-bold">${escapeHtml(p.nama_kepala)} ${escapeHtml(p.nama_instansi)}</p>
+              <p>${escapeHtml(p.alamat)}</p>
+              <p>di ${escapeHtml(p.kota)}</p>
+            </div>
+            <p class="pt-1">Dengan hormat, bersama surat ini kami menyampaikan penawaran produk sesuai kebutuhan pengadaan pada instansi Bapak/Ibu.</p>
+            <div class="pt-4">
+              <p>Hormat kami,</p>
+              <p class="font-bold mt-6">${escapeHtml(p.sales)}</p>
+              <p class="text-[11px] text-slate-500">Telp/WA: ${escapeHtml(p.hp)} — ${escapeHtml(p.nama_cv)}</p>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" id="cancelModalBtn" class="px-3.5 py-2 rounded-lg border font-semibold">Tutup</button>
+            <button type="button" id="btnPrintSingleProp" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold">Cetak / Simpan PDF</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+      document.getElementById('btnPrintSingleProp').addEventListener('click', () => window.print());
+    }
+
+    function exportProposalsXlsx() {
+      if (typeof XLSX === 'undefined') { showToast('Library Excel belum siap.', 'error'); return; }
+      const rows = getProposalsList().map(p => ({
+        ID_Propose: p.id_propose,
+        Id_request: p.id_request,
+        NomorSurat: p.nomor_surat,
+        Tanggal: p.tanggal,
+        Lampiran: p.lampiran,
+        Perihal: p.perihal,
+        NamaKepala: p.nama_kepala,
+        NamaInstansi: p.nama_instansi,
+        Alamat: p.alamat,
+        Kota: p.kota,
+        KdSirup: p.kd_sirup,
+        Sales: p.sales,
+        HP: p.hp,
+        NamaCV: p.nama_cv
+      }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Data_Proposal');
+      XLSX.writeFile(wb, `Database_Proposal_MailMerge_${getTodayISO()}.xlsx`);
+      showToast('File Excel Mail Merge Proposal berhasil diunduh.', 'success');
     }
 
     function exportAllDatabaseXlsx() {
@@ -2396,6 +2662,7 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.sales.map(s => ({ ID_Sales: s.id, Nama_Sales: s.nama, Area: s.area, WA: s.wa, Status_WA: s.waStatus }))), 'Database_Sales');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(getPmList()), 'Database_PM');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.requests), 'Request_dan_Penugasan');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(getProposalsList()), 'Database_Proposal');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.requestPmLinks || []), 'Request_PM_Links');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.updateNsmLog || []), 'Update_NSM_Log');
       XLSX.writeFile(wb, `Backup_Database_NSM_Propose_${getTodayISO()}.xlsx`);
@@ -2408,6 +2675,7 @@
         if (activeTab === 'dashboard') renderDashboard();
         if (activeTab === 'sirup') renderSirup();
         if (activeTab === 'requests') renderRequests();
+        if (activeTab === 'proposals') renderProposals();
         if (activeTab === 'followup') renderFollowUp();
         if (activeTab === 'salesdb') renderSalesDatabase();
         if (activeTab === 'pmdb') renderPmDatabase();
@@ -2467,6 +2735,11 @@
       on('btnAddRequest', 'click', () => openAddRequestModal(null));
       on('btnReqViewGrid', 'click', () => { reqViewMode = 'grid'; renderRequests(); });
       on('btnReqViewTable', 'click', () => { reqViewMode = 'table'; renderRequests(); });
+      on('btnAddProposal', 'click', () => openProposalFormModal(null));
+      on('btnExportProposalsXlsx', 'click', exportProposalsXlsx);
+      on('propSearchInput', 'input', renderProposals);
+      on('propFilterKota', 'change', renderProposals);
+      on('propFilterCV', 'change', renderProposals);
       on('salesDbSearch', 'input', renderSalesDatabase);
       on('salesDbFilterRole', 'change', renderSalesDatabase);
       on('pmDbSearch', 'input', renderPmDatabase);
