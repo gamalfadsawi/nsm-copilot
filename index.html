@@ -2514,7 +2514,7 @@
         <form id="formProposal" class="space-y-3 text-xs">
           <div class="grid grid-cols-3 gap-3">
             <div><label class="block font-semibold mb-1">ID_Propose</label><input name="id_propose" type="number" required readonly value="${escapeHtml(nextId)}" class="w-full px-3 py-2 rounded-lg border bg-slate-100 font-mono" /></div>
-            <div class="col-span-2"><label class="block font-semibold mb-1">Id_request (Tautkan Request)</label><select id="propReqSelect" name="id_request" class="w-full px-3 py-2 rounded-lg border bg-white">${reqOpts}</select></div>
+            <div class="col-span-2"><label class="block font-semibold mb-1">Id_request (Tautkan Request NSM)</label><select id="propReqSelect" name="id_request" class="w-full px-3 py-2 rounded-lg border bg-white">${reqOpts}</select></div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block font-semibold mb-1">NomorSurat</label><input name="nomor_surat" required value="${existing ? escapeHtml(existing.nomor_surat) : ''}" placeholder="015/QUO-AZZ/X/2026" class="w-full px-3 py-2 rounded-lg border" /></div>
@@ -2533,12 +2533,28 @@
             <div><label class="block font-semibold mb-1">Kota</label><input id="propKotaInp" name="kota" required value="${existing ? escapeHtml(existing.kota) : ''}" placeholder="Rembang" class="w-full px-3 py-2 rounded-lg border" /></div>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <div><label class="block font-semibold mb-1">KdSirup</label><input id="propSirupInp" name="kd_sirup" value="${existing ? escapeHtml(existing.kd_sirup) : ''}" placeholder="657852;64599" class="w-full px-3 py-2 rounded-lg border font-mono" /></div>
+            <div class="relative">
+              <label class="block font-semibold mb-1">KdSirup (Ketik / Pilih Lead SIRUP)</label>
+              <input type="hidden" id="propSirupHid" value="" />
+              <div class="relative">
+                <input id="propSirupInp" name="kd_sirup" autocomplete="off" value="${existing ? escapeHtml(existing.kd_sirup) : ''}" placeholder="657852;64599 atau cari..." class="w-full pl-3 pr-7 py-2 rounded-lg border font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <button type="button" id="propSirupClearBtn" class="${existing && existing.kd_sirup ? '' : 'hidden '}absolute right-2 top-2 text-slate-400 hover:text-slate-700" title="Bersihkan">&times;</button>
+              </div>
+              <div id="propSirupDropdown" class="hidden absolute left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-30"></div>
+            </div>
             <div><label class="block font-semibold mb-1">NamaCV (Bendera)</label><input id="propCvInp" name="nama_cv" required value="${existing ? escapeHtml(existing.nama_cv) : ''}" placeholder="CV Alba Zam Zamy" class="w-full px-3 py-2 rounded-lg border" /></div>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <div><label class="block font-semibold mb-1">Sales</label><input id="propSalesInp" name="sales" required value="${existing ? escapeHtml(existing.sales) : ''}" placeholder="Nama Sales" class="w-full px-3 py-2 rounded-lg border" /></div>
-            <div><label class="block font-semibold mb-1">HP</label><input id="propHpInp" name="hp" value="${existing ? escapeHtml(existing.hp) : ''}" placeholder="085263007019" class="w-full px-3 py-2 rounded-lg border font-mono" /></div>
+            <div class="relative">
+              <label class="block font-semibold mb-1">Sales (Ketik / Pilih Database Sales)</label>
+              <input type="hidden" id="propSalesHid" value="" />
+              <div class="relative">
+                <input id="propSalesInp" name="sales" autocomplete="off" required value="${existing ? escapeHtml(existing.sales) : ''}" placeholder="Ketik nama / ID sales..." class="w-full pl-3 pr-7 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <button type="button" id="propSalesClearBtn" class="${existing && existing.sales ? '' : 'hidden '}absolute right-2 top-2 text-slate-400 hover:text-slate-700" title="Bersihkan">&times;</button>
+              </div>
+              <div id="propSalesDropdown" class="hidden absolute left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-30"></div>
+            </div>
+            <div><label class="block font-semibold mb-1">HP (Auto dari Sales)</label><input id="propHpInp" name="hp" value="${existing ? escapeHtml(existing.hp) : ''}" placeholder="085263007019" class="w-full px-3 py-2 rounded-lg border font-mono" /></div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" id="cancelModalBtn" class="px-3.5 py-2 rounded-lg border font-semibold">Batal</button>
@@ -2547,16 +2563,69 @@
         </form>
       `);
 
+      // Auto-fill saat memilih Id_request NSM
       document.getElementById('propReqSelect')?.addEventListener('change', (e) => {
         const req = state.requests.find(r => r.id === e.target.value);
         if (!req) return;
         const sales = state.sales.find(s => s.id === req.salesId);
         document.getElementById('propInstansiInp').value = req.instansi || '';
         document.getElementById('propSirupInp').value = req.sirupId || '';
+        document.getElementById('propSirupClearBtn')?.classList.toggle('hidden', !req.sirupId);
         document.getElementById('propCvInp').value = req.bendera || '';
         if (sales) {
           document.getElementById('propSalesInp').value = sales.nama || '';
+          document.getElementById('propSalesClearBtn')?.classList.toggle('hidden', !sales.nama);
           document.getElementById('propHpInp').value = sales.wa || '';
+        }
+      });
+
+      // Searchable Combobox: KdSirup dari Lead SIRUP (tetap mendukung input manual)
+      const sirupPropItems = state.sirup.map(p => ({
+        value: p.id,
+        display: p.id,
+        title: `${p.id} — ${p.klpd || '-'} (${formatRupiah(p.pagu)})`,
+        subtitle: p.satker || p.namaPaket || '',
+        searchText: `${p.id} ${p.klpd} ${p.satker} ${p.namaPaket}`,
+        raw: p
+      }));
+      setupSearchableCombobox({
+        inputId: 'propSirupInp',
+        hiddenId: 'propSirupHid',
+        listId: 'propSirupDropdown',
+        clearBtnId: 'propSirupClearBtn',
+        items: sirupPropItems,
+        initialValue: '',
+        emptyText: 'Tidak ditemukan di Lead SIRUP (tetap bisa ketik manual).',
+        onSelect: (picked) => {
+          if (!picked || !picked.raw) return;
+          const instEl = document.getElementById('propInstansiInp');
+          const kotaEl = document.getElementById('propKotaInp');
+          if (instEl && !instEl.value.trim()) instEl.value = picked.raw.satker || '';
+          if (kotaEl && !kotaEl.value.trim()) kotaEl.value = picked.raw.klpd || '';
+        }
+      });
+
+      // Searchable Combobox: Sales dari Database Sales dengan auto-isi No. HP
+      const salesPropItems = state.sales.map(s => ({
+        value: s.id,
+        display: s.nama,
+        title: `[${s.id}] ${s.nama}`,
+        subtitle: `${s.area || '-'} • WA: ${s.wa || '-'}`,
+        searchText: `${s.id} ${s.nama} ${s.area} ${s.wa}`,
+        raw: s
+      }));
+      setupSearchableCombobox({
+        inputId: 'propSalesInp',
+        hiddenId: 'propSalesHid',
+        listId: 'propSalesDropdown',
+        clearBtnId: 'propSalesClearBtn',
+        items: salesPropItems,
+        initialValue: '',
+        emptyText: 'Tidak ditemukan di Database Sales (tetap bisa ketik manual).',
+        onSelect: (picked) => {
+          if (!picked || !picked.raw) return;
+          const hpEl = document.getElementById('propHpInp');
+          if (hpEl) hpEl.value = picked.raw.wa || '';
         }
       });
 
