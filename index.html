@@ -245,6 +245,10 @@
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   <span id="sirupSelectedCountLabel">Hapus (0)</span>
                 </button>
+                <button type="button" id="btnDownloadSirupTemplate" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 shadow-xs transition-colors" title="Unduh contoh template Excel upload SIRUP">
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  <span>Template Excel</span>
+                </button>
                 <button type="button" id="btnUploadSirupExcel" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors">
                   <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                   <span>Upload / Tambah SIRUP</span>
@@ -684,6 +688,46 @@
       return [...new Set(arr.map(x => String(x || '').trim()).filter(Boolean))];
     }
     function getItemPmPengampuDisplay(item) { return getItemPmPengampuList(item).join(', '); }
+    function findPmByLabel(lbl) {
+      const t = String(lbl || '').trim().toLowerCase();
+      return getPmList().find(p => formatPmLabel(p).toLowerCase() === t || p.id.toLowerCase() === t || p.nama.toLowerCase() === t) || null;
+    }
+    function sendWaToPmFromRequest(item) {
+      const pms = getItemPmPengampuList(item);
+      if (!pms.length) { showToast('Belum ada PM yang dipilih pada request ini.', 'info'); return; }
+      const pm = findPmByLabel(pms[0]);
+      const msg = `Halo ${pm ? pm.nama : pms[0]}, mohon tindak lanjut Request ${item.id} (${item.instansi} — ${item.kategori}, Pagu: ${formatRupiahFull(item.pagu)}). Detail: ${item.detail || '-'}`;
+      item.pmWaDate = getTodayISO();
+      saveState();
+      if (pm && pm.wa) window.open(`https://wa.me/${pm.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+      else showToast('Nomor WA PM belum terdaftar.', 'info');
+    }
+    function downloadSirupTemplateExcel() {
+      if (typeof XLSX === 'undefined') { showToast('Library Excel belum siap.', 'error'); return; }
+      const sample = [
+        {
+          'Kode RUP': 'RUP-54999001',
+          'Link_Sirup': 'https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/54999001',
+          'Nama Paket': 'Contoh Pengadaan Buku Teks Pendamping Kurikulum Merdeka',
+          'Nama KLPD': 'Kab. Klaten',
+          'Satuan Kerja': 'Dinas Pendidikan Kab. Klaten',
+          'Total Pagu': 500000000,
+          'Metode Pemilihan': 'E-Purchasing',
+          'Sumber Dana': 'DAK',
+          'Tahun Anggaran': '2027',
+          'Jenis Pengadaan': 'Barang',
+          'Volume': '1 Paket',
+          'Uraian': 'Pengadaan buku teks pendamping jenjang SD/SMP',
+          'Spek pekerjaan': 'Sesuai Katalog V6',
+          'Tanggal Diumumkan': getTodayISO()
+        }
+      ];
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(sample);
+      XLSX.utils.book_append_sheet(wb, ws, 'Template_SIRUP');
+      XLSX.writeFile(wb, 'template_upload_sirup.xlsx');
+      showToast('Template Excel SIRUP berhasil diunduh.', 'success');
+    }
     function formatRupiah(n) { const v = Number(n) || 0; return v >= 1e9 ? 'Rp ' + (v / 1e9).toFixed(2).replace('.', ',') + ' M' : v >= 1e6 ? 'Rp ' + Math.round(v / 1e6).toLocaleString('id-ID') + ' Jt' : 'Rp ' + v.toLocaleString('id-ID'); }
     function formatRupiahFull(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
     function calcAiScore(pkg) { let s = 50; if (pkg.metode === 'E-Purchasing') s += 25; else if (pkg.metode === 'Pengadaan Langsung') s += 20; if (pkg.pagu >= 1e9) s += 15; return Math.min(99, s); }
@@ -1096,7 +1140,9 @@
           const pmDisplay = getItemPmPengampuDisplay(r);
           const ketStatus = (r.statusKeterangan && String(r.statusKeterangan).trim()) ? r.statusKeterangan.trim() : '';
           card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
-          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.detail)}</p>${ketStatus ? `<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-2 py-1 mt-2">Ket: ${escapeHtml(ketStatus)}</p>` : ''}${pmDisplay ? `<p class="text-[11px] text-purple-800 bg-purple-50 border border-purple-200/80 rounded-lg px-2 py-1 mt-1.5 flex items-center gap-1.5"><i data-lucide="user-cog" class="w-3 h-3 flex-shrink-0"></i><span class="truncate">PM: ${escapeHtml(pmDisplay)}</span></p>` : ''}</div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 text-white" title="Chat Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-indigo-600 text-white" title="Update NSM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
+          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs font-bold text-emerald-700 tabular-nums mt-1">${formatRupiahFull(r.pagu)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.detail)}</p>${pmDisplay ? `<p class="text-[11px] text-purple-800 bg-purple-50 border border-purple-200/80 rounded-lg px-2 py-1 mt-2 flex items-center gap-1.5"><i data-lucide="user-cog" class="w-3 h-3 flex-shrink-0"></i><span class="truncate">PM: ${escapeHtml(pmDisplay)}</span></p>` : ''}${ketStatus ? `<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-2 py-1 mt-1.5">Ket: ${escapeHtml(ketStatus)}</p>` : ''}</div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1">${pmDisplay ? `<button type="button" data-action="wa-pm" class="p-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white" title="WA PM"><i data-lucide="user-check" class="w-3.5 h-3.5"></i></button>` : ''}<button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="WA Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white" title="Update NSM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
+          const waPmBtn = card.querySelector('[data-action="wa-pm"]');
+          if (waPmBtn) waPmBtn.addEventListener('click', () => sendWaToPmFromRequest(r));
           card.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
           card.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
           grid.appendChild(card);
@@ -1660,6 +1706,7 @@
       });
       on('btnSirupPrev', 'click', () => { if (sirupPage > 1) { sirupPage--; renderSirup(); } });
       on('btnSirupNext', 'click', () => { sirupPage++; renderSirup(); });
+      on('btnDownloadSirupTemplate', 'click', downloadSirupTemplateExcel);
       on('btnUploadSirupExcel', 'click', openSirupUploadChoiceModal);
       on('sirupExcelInput', 'change', (e) => {
         const file = e.target.files && e.target.files[0];
