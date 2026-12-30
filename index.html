@@ -62,11 +62,6 @@
             <span>Request NSM</span>
             <span id="badgePendingReq" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">0</span>
           </button>
-          <button type="button" data-tab="pmreq" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
-            <i data-lucide="package-check" class="w-4 h-4"></i>
-            <span>Request PM</span>
-            <span id="badgePendingPm" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">0</span>
-          </button>
           <button type="button" data-tab="followup" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
             <i data-lucide="message-circle" class="w-4 h-4"></i>
             <span>Chat Sales</span>
@@ -114,7 +109,7 @@
       <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
         <div>
           <h2 id="pageTitle" class="text-lg font-bold text-slate-900">Monitor Follow UP</h2>
-          <p id="pageSubtitle" class="text-xs text-slate-500">Pantau Lead SIRUP, Request Sales, Request PM, Program Penugasan Pusat &amp; Chat Sales.</p>
+          <p id="pageSubtitle" class="text-xs text-slate-500">Pantau Lead SIRUP, Request NSM (Request Sales &amp; Program Penugasan Pusat) &amp; Chat Sales.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button type="button" id="btnExportAllXlsx" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors">
@@ -203,11 +198,6 @@
                   <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2"></i>
                   <input id="monitoringSearchInput" type="text" placeholder="Cari kode, sales, instansi..." class="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
-                <select id="monitoringFilterSource" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="">Semua Sumber (NSM &amp; PM)</option>
-                  <option value="NSM">Request NSM</option>
-                  <option value="PM">Request PM</option>
-                </select>
                 <select id="monitoringFilterJenis" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                   <option value="">Semua Jenis</option>
                   <option value="Request Sales">Request Sales</option>
@@ -313,7 +303,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">Request NSM (Request Sales &amp; Penugasan Pusat)</h3>
-                <p class="text-xs text-slate-500">Menampilkan data aktif selain Request PM, Selesai, dan Batal.</p>
+                <p class="text-xs text-slate-500">Seluruh data catat request aktif (selain Selesai dan Batal) terpusat di sini.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <div class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5">
@@ -376,73 +366,6 @@
             </div>
           </div>
           <div id="requestsEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">Belum ada data aktif Request NSM yang sesuai filter.</div>
-        </section>
-
-        <!-- VIEW 3B: REQUEST PM -->
-        <section id="view-pmreq" class="hidden space-y-4">
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Monitoring &amp; Tindak Lanjut Request PM</h3>
-                <p class="text-xs text-slate-500">Menampilkan data berstatus <strong>Request PM / Diproses PM</strong>.</p>
-              </div>
-              <div class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5">
-                <button type="button" id="btnPmViewGrid" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-purple-700 shadow-xs">Grid</button>
-                <button type="button" id="btnPmViewTable" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600">Table</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div class="bg-purple-50 border border-purple-200 rounded-xl p-3">
-                <p class="text-[11px] font-medium text-purple-700">Total Request PM</p>
-                <p id="kpiPmTotal" class="text-xl font-bold text-purple-950 mt-0.5 tabular-nums">0</p>
-              </div>
-              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
-                <p class="text-[11px] font-medium text-amber-700">Menunggu / Diproses</p>
-                <p id="kpiPmProgress" class="text-xl font-bold text-amber-950 mt-0.5 tabular-nums">0</p>
-              </div>
-              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-                <p class="text-[11px] font-medium text-emerald-700">Selesai</p>
-                <p id="kpiPmSuccess" class="text-xl font-bold text-emerald-950 mt-0.5 tabular-nums">0</p>
-              </div>
-              <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
-                <p class="text-[11px] font-medium text-rose-700">Batal</p>
-                <p id="kpiPmFailed" class="text-xl font-bold text-rose-950 mt-0.5 tabular-nums">0</p>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input id="pmSearchInput" type="text" placeholder="Cari kode, instansi, sales, PM..." class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
-              <select id="pmFilterOfficer" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
-                <option value="">Semua PM Pengampu</option>
-              </select>
-              <select id="pmFilterStatus" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
-                <option value="">Semua Status Aktif PM</option>
-                <option value="Request PM">Request PM</option>
-                <option value="Diproses PM">Diproses PM</option>
-                <option value="Selesai">Selesai</option>
-                <option value="Batal">Batal</option>
-              </select>
-            </div>
-          </div>
-          <div id="pmGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-          <div id="pmTableWrap" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
-                    <th class="py-3 px-4">Kode &amp; Instansi</th>
-                    <th class="py-3 px-4">Sales &amp; Tgl Request</th>
-                    <th class="py-3 px-4">PM Pengampu</th>
-                    <th class="py-3 px-4">Keterangan Produk</th>
-                    <th class="py-3 px-4">Tgl WA PM</th>
-                    <th class="py-3 px-4">Status</th>
-                    <th class="py-3 px-4 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="pmTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
-              </table>
-            </div>
-          </div>
-          <div id="pmEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">Belum ada data aktif Request PM yang sesuai filter.</div>
         </section>
 
         <!-- VIEW 4: CHAT SALES (FOLLOW-UP WA) -->
@@ -684,11 +607,10 @@
     var sirupUploadMode = 'upsert';
     var sirupSelectedIds = new Set();
     var reqViewMode = 'grid';
-    var pmViewMode = 'grid';
 
     const STORAGE_KEY = 'nsm_ai_copilot_v1';
-    const BACKUP_KEY = 'nsm_ai_copilot_v1_backup_v2';
-    const SCHEMA_VERSION = 2;
+    const BACKUP_KEY = 'nsm_ai_copilot_v1_backup_v3';
+    const SCHEMA_VERSION = 3;
     const SIRUP_DETAIL_BASE_URL = 'https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/';
     const SALES_ROLE_MAP = { SP: 'Sales Pemerintah', SR: 'Sales Reguler', MP: 'Manager Pemasaran', AM: 'Area Manager', BM: 'Branch Manager', RKN: 'Rekanan' };
 
@@ -702,13 +624,13 @@
         { code: 'MJC', label: 'Media Jaringan & Cetak' }
       ],
       requestCategories: [
-        { name: 'Penawaran/RAB', autoStatus: 'Request PM' },
-        { name: 'Link Produk', autoStatus: 'Request PM' },
+        { name: 'Penawaran/RAB', autoStatus: 'Request NSM' },
+        { name: 'Link Produk', autoStatus: 'Request NSM' },
         { name: 'Proposal', autoStatus: 'Request NSM' },
         { name: 'RKA/RAPBD', autoStatus: 'Request NSM' },
         { name: 'Kunjungan Relasi', autoStatus: 'Penugasan Sales' }
       ],
-      requestStatuses: ['Request PM', 'Request NSM', 'Penugasan Sales', 'Diproses PM', 'Diproses NSM', 'Terkirim ke Sales', 'Selesai', 'Batal'],
+      requestStatuses: ['Request NSM', 'Penugasan Sales', 'Menunggu/Diproses', 'Selesai', 'Batal'],
       sirupTypes: ['Barang', 'Pekerjaan Konstruksi', 'Jasa Konsultansi', 'Jasa Lainnya'],
       sirupMethods: ['E-Purchasing', 'Pengadaan Langsung', 'Tender', 'Seleksi', 'Dikecualikan'],
       sirupFunds: ['APBD', 'APBN', 'DAK', 'BLUD'],
@@ -735,9 +657,9 @@
         { id: 'SR-01', roleCode: 'SR', jabatan: 'Sales Reguler', nama: 'Andi Pratama', area: 'Semarang & Pantura', wa: '6281511223344', waStatus: 'Sudah Lapor', history: [{ id: 'LAP-004', tanggal: '2026-12-23', sumberJenis: 'Program Penugasan Pusat', refId: 'PRG-201', instansi: 'Dinas Pendidikan Prov. Jateng', hasil: 'Batal / Kalah', ringkasan: 'Anggaran dialihkan' }] }
       ],
       requests: [
-        { id: 'REQ-101', jenis: 'Request Sales', salesId: 'SP-01', bendera: 'PT Intan Pariwara', instansi: 'Dinas Pendidikan Kab. Klaten', pagu: 1450000000, kategori: 'Penawaran/RAB', detail: 'RAB rincian buku teks pendamping SD/SMP.', prioritas: 'Tinggi', deadline: '2026-12-15', status: 'Selesai', sirupId: 'RUP-54829101', pmPengampu: '[PM-IPE-01] Rizky Pratama', pmPengampuList: ['[PM-IPE-01] Rizky Pratama'], pmKeteranganProduk: 'Paket Buku SD/SMP', pmWaDate: '2026-12-12', pmCatatanHasil: 'Selesai' },
-        { id: 'REQ-102', jenis: 'Request Sales', salesId: 'SP-02', bendera: 'CV Mitra Edukasi', instansi: 'Dinas Pendidikan Kab. Sleman', pagu: 185000000, kategori: 'Link Produk', detail: 'Link tayang produk e-Katalog 15 judul buku literasi.', prioritas: 'Tinggi', deadline: '2026-12-25', status: 'Request PM', sirupId: 'RUP-54851902', pmPengampu: '[PM-PPL-01] Nadia Safitri', pmPengampuList: ['[PM-PPL-01] Nadia Safitri'], pmKeteranganProduk: '15 Judul Buku Literasi SD', pmWaDate: '2026-12-21', pmCatatanHasil: '' },
-        { id: 'PRG-201', jenis: 'Program Penugasan Pusat', salesId: 'SR-01', bendera: 'PT Nusantara Digital', instansi: 'Dinas Pendidikan Prov. Jateng', pagu: 1850000000, kategori: 'Kunjungan Relasi', detail: 'Penugasan visit PPK & Kabid Sarpras.', prioritas: 'Tinggi', deadline: '2026-12-27', status: 'Penugasan Sales', sirupId: 'RUP-54831244', pmPengampu: '', pmPengampuList: [], pmKeteranganProduk: '', pmWaDate: '', pmCatatanHasil: '' }
+        { id: 'REQ-101', jenis: 'Request Sales', salesId: 'SP-01', bendera: 'PT Intan Pariwara', instansi: 'Dinas Pendidikan Kab. Klaten', pagu: 1450000000, kategori: 'Penawaran/RAB', detail: 'RAB rincian buku teks pendamping SD/SMP.', prioritas: 'Tinggi', deadline: '2026-12-15', status: 'Selesai', sirupId: 'RUP-54829101', pmPengampu: '[PM-IPE-01] Rizky Pratama', pmPengampuList: ['[PM-IPE-01] Rizky Pratama'] },
+        { id: 'REQ-102', jenis: 'Request Sales', salesId: 'SP-02', bendera: 'CV Mitra Edukasi', instansi: 'Dinas Pendidikan Kab. Sleman', pagu: 185000000, kategori: 'Link Produk', detail: 'Link tayang produk e-Katalog 15 judul buku literasi.', prioritas: 'Tinggi', deadline: '2026-12-25', status: 'Request NSM', sirupId: 'RUP-54851902', pmPengampu: '[PM-PPL-01] Nadia Safitri', pmPengampuList: ['[PM-PPL-01] Nadia Safitri'] },
+        { id: 'PRG-201', jenis: 'Program Penugasan Pusat', salesId: 'SR-01', bendera: 'PT Nusantara Digital', instansi: 'Dinas Pendidikan Prov. Jateng', pagu: 1850000000, kategori: 'Kunjungan Relasi', detail: 'Penugasan visit PPK & Kabid Sarpras.', prioritas: 'Tinggi', deadline: '2026-12-27', status: 'Penugasan Sales', sirupId: 'RUP-54831244', pmPengampu: '', pmPengampuList: [] }
       ]
     };
 
@@ -752,15 +674,8 @@
     function normalizeJenisRequest(raw) { return String(raw || '').toLowerCase().includes('pusat') ? 'Program Penugasan Pusat' : 'Request Sales'; }
     function getAutoStatusByKategori(kat, jenis = 'Request Sales') {
       const f = getRequestCategoryConfigs().find(c => c.name.toLowerCase() === String(kat || '').toLowerCase());
-      return (f && f.autoStatus) ? f.autoStatus : (jenis === 'Program Penugasan Pusat' ? 'Penugasan Sales' : 'Request NSM');
-    }
-    function isPmRequestItem(item) {
-      if (!item) return false;
-      const st = String(item.status || '').toLowerCase();
-      if (st === 'request pm' || st === 'diproses pm') return true;
-      if (st === 'request nsm' || st === 'penugasan sales' || st === 'diproses nsm') return false;
-      const kat = String(item.kategori || '').toLowerCase();
-      return kat === 'penawaran/rab' || kat === 'link produk';
+      const st = (f && f.autoStatus) ? f.autoStatus : (jenis === 'Program Penugasan Pusat' ? 'Penugasan Sales' : 'Request NSM');
+      return ['request pm', 'diproses pm'].includes(String(st).toLowerCase()) ? 'Request NSM' : st;
     }
     function formatPmLabel(pm) { return pm ? `[${pm.id}] ${pm.nama}` : ''; }
     function getItemPmPengampuList(item) {
@@ -774,10 +689,8 @@
     function calcAiScore(pkg) { let s = 50; if (pkg.metode === 'E-Purchasing') s += 25; else if (pkg.metode === 'Pengadaan Langsung') s += 20; if (pkg.pagu >= 1e9) s += 15; return Math.min(99, s); }
     function getUnifiedStatusBadgeClass(st) {
       const m = {
-        'Request PM': 'bg-purple-50 text-purple-700 border-purple-200',
         'Request NSM': 'bg-amber-50 text-amber-700 border-amber-200',
         'Penugasan Sales': 'bg-sky-50 text-sky-700 border-sky-200',
-        'Diproses PM': 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
         'Menunggu/Diproses': 'bg-amber-50 text-amber-700 border-amber-200',
         'Selesai': 'bg-emerald-50 text-emerald-700 border-emerald-200',
         'Batal': 'bg-rose-50 text-rose-700 border-rose-200'
@@ -792,7 +705,6 @@
       p.comboConfig = { ...JSON.parse(JSON.stringify(DEFAULT_COMBO_CONFIG)), ...(p.comboConfig || {}) };
       if (!Array.isArray(p.pmList) || !p.pmList.length) p.pmList = JSON.parse(JSON.stringify(DEFAULT_PM_LIST));
       if (!Array.isArray(p.updateNsmLog)) p.updateNsmLog = [];
-      if (!Array.isArray(p.updatePmLog)) p.updatePmLog = [];
       if (!Array.isArray(p.requestPmLinks)) p.requestPmLinks = [];
       if (!p._schemaVersion) p._schemaVersion = 1;
       return p;
@@ -812,8 +724,22 @@
       if (!st) return st;
       if ((Number(st._schemaVersion) || 1) < SCHEMA_VERSION) {
         if (rawBefore) createSnapshotBackup(rawBefore);
+        // Bersihkan status khusus PM agar semua request masuk Request NSM
+        if (st.comboConfig && Array.isArray(st.comboConfig.requestStatuses)) {
+          st.comboConfig.requestStatuses = st.comboConfig.requestStatuses.filter(s => !['request pm', 'diproses pm'].includes(String(s).toLowerCase()));
+          if (!st.comboConfig.requestStatuses.length) st.comboConfig.requestStatuses = [...DEFAULT_COMBO_CONFIG.requestStatuses];
+        }
+        if (st.comboConfig && Array.isArray(st.comboConfig.requestCategories)) {
+          st.comboConfig.requestCategories = st.comboConfig.requestCategories.map(c => ({
+            ...c,
+            autoStatus: ['request pm', 'diproses pm'].includes(String(c.autoStatus || '').toLowerCase()) ? 'Request NSM' : c.autoStatus
+          }));
+        }
         const linkSet = new Set(st.requestPmLinks.map(l => `${l.id_req}__${l.id_pm}`));
         st.requests.forEach(r => {
+          if (['request pm', 'diproses pm'].includes(String(r.status || '').toLowerCase())) {
+            r.status = 'Request NSM';
+          }
           const pms = getItemPmPengampuList(r);
           pms.forEach(lbl => {
             const match = String(lbl).match(/\[([^\]]+)\]/);
@@ -847,16 +773,6 @@
         if (!Array.isArray(state.updateNsmLog)) state.updateNsmLog = [];
         state.updateNsmLog.push({
           id_update_nsm: 'NSM-' + Date.now() + '-' + Math.floor(10 + Math.random() * 89),
-          id_req: idReq,
-          status_update: statusUpdate,
-          ket_status: ketStatus || '',
-          created_at: new Date().toISOString()
-        });
-      },
-      logPmUpdate(idReq, statusUpdate, ketStatus) {
-        if (!Array.isArray(state.updatePmLog)) state.updatePmLog = [];
-        state.updatePmLog.push({
-          id_update_pm: 'PML-' + Date.now() + '-' + Math.floor(10 + Math.random() * 89),
           id_req: idReq,
           status_update: statusUpdate,
           ket_status: ketStatus || '',
@@ -916,8 +832,9 @@
     }
 
     function switchTab(tab) {
+      if (tab === 'pmreq') tab = 'requests';
       activeTab = tab;
-      ['dashboard', 'reports', 'sirup', 'requests', 'pmreq', 'followup', 'salesdb', 'pmdb', 'mastercombo'].forEach(t => {
+      ['dashboard', 'reports', 'sirup', 'requests', 'followup', 'salesdb', 'pmdb', 'mastercombo'].forEach(t => {
         document.getElementById(`view-${t}`)?.classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -927,11 +844,10 @@
         btn.classList.toggle('text-slate-300', !active);
       });
       const titles = {
-        dashboard: ['Monitor Follow UP', 'Pantau Lead SIRUP, Request Sales, Request PM, Program Penugasan Pusat & Chat Sales.'],
+        dashboard: ['Monitor Follow UP', 'Pantau Lead SIRUP, Request NSM (Request Sales & Program Penugasan Pusat) & Chat Sales.'],
         reports: ['History Report', 'Rekapitulasi resmi laporan hasil kunjungan lapangan sales.'],
         sirup: ['Lead SIRUP', 'Analisa peluang pengadaan dari portal resmi sirup.inaproc.id.'],
-        requests: ['Request NSM', 'Daftar aktif Request Sales dan Program Penugasan Pusat.'],
-        pmreq: ['Request PM', 'Monitoring & tindak lanjut Request PM.'],
+        requests: ['Request NSM', 'Seluruh data aktif Request Sales dan Program Penugasan Pusat.'],
         followup: ['Chat Sales', 'Follow-up mingguan WA sales aktif.'],
         salesdb: ['Database Sales', 'Kelola data tim sales nasional.'],
         pmdb: ['Database PM', 'Kelola data Product Manager (PM).'],
@@ -980,8 +896,7 @@
 
     function renderBadges() {
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      set('badgePendingReq', state.requests.filter(r => !isPmRequestItem(r) && !['selesai', 'batal'].includes(String(r.status || '').toLowerCase())).length);
-      set('badgePendingPm', state.requests.filter(r => isPmRequestItem(r) && !['selesai', 'batal'].includes(String(r.status || '').toLowerCase())).length);
+      set('badgePendingReq', state.requests.filter(r => !['selesai', 'batal'].includes(String(r.status || '').toLowerCase())).length);
       set('badgePendingWA', getActiveSubmitSales().filter(s => s.waStatus !== 'Sudah Lapor').length);
       set('badgeTotalSales', state.sales.length);
       set('badgeTotalPm', getPmList().length);
@@ -1011,14 +926,10 @@
       const tbody = document.getElementById('dashboardMonitoringBody');
       if (!tbody) return;
       const q = (document.getElementById('monitoringSearchInput')?.value || '').trim().toLowerCase();
-      const fSource = document.getElementById('monitoringFilterSource')?.value || '';
       const fJenis = document.getElementById('monitoringFilterJenis')?.value || '';
 
       const doneReqs = state.requests.filter(r => {
         if (String(r.status || '').toLowerCase() !== 'selesai') return false;
-        const isPm = isPmRequestItem(r);
-        if (fSource === 'PM' && !isPm) return false;
-        if (fSource === 'NSM' && isPm) return false;
         if (fJenis && r.jenis !== fJenis) return false;
         if (!q) return true;
         const s = state.sales.find(x => x.id === r.salesId);
@@ -1146,7 +1057,7 @@
     }
 
     function renderRequests() {
-      const allNsm = state.requests.filter(r => !isPmRequestItem(r));
+      const allNsm = state.requests;
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       setTxt('kpiReqNsmTotal', allNsm.length);
       setTxt('kpiReqNsmProgress', allNsm.filter(r => !['selesai', 'batal'].includes(String(r.status || '').toLowerCase())).length);
@@ -1169,7 +1080,7 @@
       const fStatus = document.getElementById('reqFilterStatus')?.value || '';
       const filtered = state.requests.filter(r => {
         const stLow = String(r.status || '').toLowerCase();
-        if (!fStatus && (stLow === 'selesai' || stLow === 'batal' || isPmRequestItem(r))) return false;
+        if (!fStatus && (stLow === 'selesai' || stLow === 'batal')) return false;
         const sls = state.sales.find(s => s.id === r.salesId);
         const hay = [r.id, r.jenis, r.instansi, r.bendera, r.kategori, r.detail, sls ? `${sls.id} ${sls.nama}` : ''].join(' ').toLowerCase();
         return (!fJenis || r.jenis === fJenis) && (!fStatus || r.status === fStatus) && (!q || q.split(/\s+/).every(t => hay.includes(t)));
@@ -1377,61 +1288,6 @@
       }
     }
 
-    function renderPmRequests() {
-      const allPm = state.requests.filter(isPmRequestItem);
-      document.getElementById('kpiPmTotal').textContent = allPm.length;
-      document.getElementById('kpiPmProgress').textContent = allPm.filter(r => !['selesai', 'batal'].includes(String(r.status || '').toLowerCase())).length;
-      document.getElementById('kpiPmSuccess').textContent = allPm.filter(r => String(r.status || '').toLowerCase() === 'selesai').length;
-      document.getElementById('kpiPmFailed').textContent = allPm.filter(r => String(r.status || '').toLowerCase() === 'batal').length;
-
-      const offSel = document.getElementById('pmFilterOfficer');
-      if (offSel) { const cur = offSel.value; offSel.innerHTML = '<option value="">Semua PM Pengampu</option>' + getPmList().map(p => `<option value="${escapeHtml(formatPmLabel(p))}">${escapeHtml(formatPmLabel(p))}</option>`).join(''); offSel.value = cur; }
-      const q = (document.getElementById('pmSearchInput')?.value || '').trim().toLowerCase();
-      const fOff = offSel?.value || '';
-      const fSt = document.getElementById('pmFilterStatus')?.value || '';
-      const filtered = allPm.filter(r => {
-        const stLow = String(r.status || '').toLowerCase();
-        if (!fSt && (stLow === 'selesai' || stLow === 'batal')) return false;
-        const pms = getItemPmPengampuList(r);
-        const s = state.sales.find(x => x.id === r.salesId);
-        const hay = [r.id, r.instansi, r.kategori, r.detail, pms.join(' '), s ? s.nama : ''].join(' ').toLowerCase();
-        return (!fOff || pms.some(p => p.toLowerCase() === fOff.toLowerCase())) && (!fSt || r.status === fSt) && (!q || q.split(/\s+/).every(t => hay.includes(t)));
-      });
-
-      const grid = document.getElementById('pmGrid'), wrap = document.getElementById('pmTableWrap'), tbody = document.getElementById('pmTableBody'), empty = document.getElementById('pmEmpty');
-      document.getElementById('btnPmViewGrid').className = `px-2.5 py-1.5 rounded-md text-xs font-semibold ${pmViewMode === 'grid' ? 'bg-white text-purple-700 shadow-xs' : 'text-slate-600'}`;
-      document.getElementById('btnPmViewTable').className = `px-2.5 py-1.5 rounded-md text-xs font-semibold ${pmViewMode === 'table' ? 'bg-white text-purple-700 shadow-xs' : 'text-slate-600'}`;
-      grid.innerHTML = ''; tbody.innerHTML = '';
-      if (!filtered.length) { grid.classList.add('hidden'); wrap.classList.add('hidden'); empty.classList.remove('hidden'); return; }
-      empty.classList.add('hidden');
-
-      if (pmViewMode === 'grid') {
-        grid.classList.remove('hidden'); wrap.classList.add('hidden');
-        filtered.forEach(r => {
-          const s = state.sales.find(x => x.id === r.salesId);
-          const card = document.createElement('div');
-          const pmDisplay = getItemPmPengampuDisplay(r);
-          const ketStatus = (r.pmCatatanHasil && String(r.pmCatatanHasil).trim()) ? r.pmCatatanHasil.trim() : ((r.statusKeterangan && String(r.statusKeterangan).trim()) ? r.statusKeterangan.trim() : '');
-          card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3';
-          card.innerHTML = `<div><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-slate-400">${escapeHtml(r.id)} • ${escapeHtml(r.jenis)}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></div><h4 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(r.kategori)}</h4><p class="text-xs font-medium text-indigo-600">${escapeHtml(r.instansi)}</p><p class="text-xs text-slate-600 mt-2">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</p>${ketStatus ? `<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-2 py-1 mt-2">Ket: ${escapeHtml(ketStatus)}</p>` : ''}${pmDisplay ? `<p class="text-[11px] text-purple-800 bg-purple-50 border border-purple-200/80 rounded-lg px-2 py-1 mt-1.5 flex items-center gap-1.5"><i data-lucide="user-cog" class="w-3 h-3 flex-shrink-0"></i><span class="truncate">PM: ${escapeHtml(pmDisplay)}</span></p>` : ''}</div><div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-slate-500 truncate">${escapeHtml(s ? `[${s.id}] ${s.nama}` : '-')}</span><div class="flex items-center gap-1 flex-shrink-0"><button type="button" data-action="wa" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" title="Chat Sales"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button><button type="button" data-action="update" class="p-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white" title="Update PM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></div>`;
-          card.querySelector('[data-action="wa"]').addEventListener('click', () => { if (r.salesId) selectedSalesId = r.salesId; switchTab('followup'); });
-          card.querySelector('[data-action="update"]').addEventListener('click', () => openManagePmModal(r));
-          grid.appendChild(card);
-        });
-      } else {
-        grid.classList.add('hidden'); wrap.classList.remove('hidden');
-        filtered.forEach(r => {
-          const s = state.sales.find(x => x.id === r.salesId);
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-50/80 align-top';
-          tr.innerHTML = `<td class="py-3 px-4 font-bold">${escapeHtml(r.id)}<p class="text-slate-600 font-normal">${escapeHtml(r.instansi)}</p></td><td class="py-3 px-4">${escapeHtml(s ? s.nama : '-')}<p class="text-[11px] text-slate-400">${escapeHtml(normalizeExcelDate(r.deadline, '-'))}</p></td><td class="py-3 px-4">${escapeHtml(getItemPmPengampuDisplay(r) || 'Belum dipilih')}</td><td class="py-3 px-4">${escapeHtml(r.pmKeteranganProduk || r.detail || '-')}</td><td class="py-3 px-4">${escapeHtml(r.pmWaDate || '-')}</td><td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${getUnifiedStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td><td class="py-3 px-4 text-right whitespace-nowrap"><div class="inline-flex items-center gap-1"><button type="button" data-action="edit" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" title="Edit Request"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-action="update" class="p-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white" title="Update PM"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></button></div></td>`;
-          tr.querySelector('[data-action="edit"]').addEventListener('click', () => openEditRequestModal(r));
-          tr.querySelector('[data-action="update"]').addEventListener('click', () => openManagePmModal(r));
-          tbody.appendChild(tr);
-        });
-      }
-    }
-
     function openAddRequestModal(prefillPkg = null) {
       const salesOpts = state.sales.map(s => `<option value="${escapeHtml(s.id)}">[${escapeHtml(s.id)}] ${escapeHtml(s.nama)}</option>`).join('');
       const sirupOpts = '<option value="">-- Opsional: Kaitkan ke Paket SIRUP --</option>' + state.sirup.map(p => `<option value="${escapeHtml(p.id)}" data-pagu="${p.pagu}" data-satker="${escapeHtml(p.satker)}" data-paket="${escapeHtml(p.namaPaket)}" ${prefillPkg && prefillPkg.id === p.id ? 'selected' : ''}>${escapeHtml(p.id)} — ${escapeHtml(p.klpd)} (${formatRupiah(p.pagu)})</option>`).join('');
@@ -1580,41 +1436,6 @@
       });
     }
 
-    function openManagePmModal(item) {
-      const selSet = new Set(getItemPmPengampuList(item).map(x => x.toLowerCase()));
-      const pmHtml = getPmList().map(p => {
-        const lbl = formatPmLabel(p);
-        return `<label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border bg-white cursor-pointer"><input type="checkbox" name="pmPengampuMulti" value="${escapeHtml(lbl)}" ${selSet.has(lbl.toLowerCase()) ? 'checked' : ''} /><span>${escapeHtml(lbl)}</span></label>`;
-      }).join('');
-      const stVal = String(item.status || '').trim();
-      openModal(`Update PM — ${item.id}`, `
-        <form id="formManagePm" class="space-y-3 text-xs">
-          <div class="bg-purple-50 border border-purple-200 rounded-xl p-3 font-bold text-purple-950">${escapeHtml(item.instansi)} (${escapeHtml(item.kategori)})</div>
-          <div class="max-h-32 overflow-y-auto space-y-1.5">${pmHtml}</div>
-          <div><label class="block font-semibold mb-1">Keterangan Request Produk</label><textarea name="pmKeteranganProduk" rows="2" class="w-full px-3 py-2 rounded-lg border">${escapeHtml(item.pmKeteranganProduk || item.detail || '')}</textarea></div>
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="block font-semibold mb-1">Tanggal WA ke PM</label><input name="pmWaDate" type="date" value="${escapeHtml(normalizeExcelDate(item.pmWaDate, getTodayISO()))}" class="w-full px-3 py-2 rounded-lg border" /></div>
-            <div><label class="block font-semibold mb-1">Status PM</label><select name="status" class="w-full px-3 py-2 rounded-lg border bg-white font-semibold"><option value="Menunggu/Diproses" ${stVal === 'Menunggu/Diproses' ? 'selected' : ''}>Menunggu/Diproses</option><option value="Selesai" ${stVal === 'Selesai' ? 'selected' : ''}>Selesai</option><option value="Batal" ${stVal === 'Batal' ? 'selected' : ''}>Batal</option></select></div>
-          </div>
-          <div><label class="block font-semibold mb-1">Keterangan Status / Laporan Hasil PM</label><textarea name="pmCatatanHasil" rows="2" placeholder="Contoh: Menunggu harga dari prinsipal..." class="w-full px-3 py-2 rounded-lg border">${escapeHtml(item.pmCatatanHasil || item.statusKeterangan || '')}</textarea></div>
-          <div class="flex justify-end gap-2"><button type="button" id="cancelModalBtn" class="px-3 py-2 rounded-lg border">Batal</button><button type="submit" class="px-4 py-2 rounded-lg bg-purple-600 text-white font-semibold">Simpan</button></div>
-        </form>
-      `);
-      document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
-      document.getElementById('formManagePm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const chosen = fd.getAll('pmPengampuMulti').map(v => String(v).trim()).filter(Boolean);
-        item.pmPengampuList = chosen; item.pmPengampu = chosen.join(', ');
-        item.pmKeteranganProduk = fd.get('pmKeteranganProduk').trim(); item.pmWaDate = fd.get('pmWaDate') || '';
-        item.status = fd.get('status');
-        item.pmCatatanHasil = fd.get('pmCatatanHasil').trim();
-        item.statusKeterangan = item.pmCatatanHasil;
-        syncRequestPmLinks(item.id, chosen);
-        db.logPmUpdate(item.id, item.status, item.pmCatatanHasil);
-        saveState(); closeModal(); renderAll(); showToast(`Status PM ${item.id} diperbarui.`, 'success');
-      });
-    }
     function openAddSirupModal() {
       const cfg = getComboCfg();
       openModal('Tambah Paket SIRUP (Manual)', `
@@ -1794,7 +1615,6 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.requests), 'Request_dan_Penugasan');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.requestPmLinks || []), 'Request_PM_Links');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.updateNsmLog || []), 'Update_NSM_Log');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.updatePmLog || []), 'Update_PM_Log');
       XLSX.writeFile(wb, `Backup_Database_NSM_Propose_${getTodayISO()}.xlsx`);
       showToast('Database Excel lengkap disimpan.', 'success');
     }
@@ -1805,7 +1625,6 @@
         if (activeTab === 'dashboard' && typeof renderDashboard === 'function') renderDashboard();
         if (activeTab === 'sirup' && typeof renderSirup === 'function') renderSirup();
         if (activeTab === 'requests' && typeof renderRequests === 'function') renderRequests();
-        if (activeTab === 'pmreq' && typeof renderPmRequests === 'function') renderPmRequests();
         if (activeTab === 'followup' && typeof renderFollowUp === 'function') renderFollowUp();
         if (activeTab === 'salesdb' && typeof renderSalesDatabase === 'function') renderSalesDatabase();
         if (activeTab === 'pmdb' && typeof renderPmDatabase === 'function') renderPmDatabase();
@@ -1832,7 +1651,6 @@
       on('btnManageMasterPm', 'click', () => { if (typeof switchTab === 'function') switchTab('mastercombo'); });
       on('btnRefreshBrief', 'click', () => { if (typeof renderDashboard === 'function') renderDashboard(); showToast('Analisis diperbarui.', 'info'); });
       on('monitoringSearchInput', 'input', () => { monitoringPage = 1; if (typeof renderDashboardMonitoring === 'function') renderDashboardMonitoring(); });
-      on('monitoringFilterSource', 'change', () => { monitoringPage = 1; if (typeof renderDashboardMonitoring === 'function') renderDashboardMonitoring(); });
       on('monitoringFilterJenis', 'change', () => { monitoringPage = 1; if (typeof renderDashboardMonitoring === 'function') renderDashboardMonitoring(); });
       on('btnMonPrev', 'click', () => { if (monitoringPage > 1) { monitoringPage--; if (typeof renderDashboardMonitoring === 'function') renderDashboardMonitoring(); } });
       on('btnMonNext', 'click', () => { monitoringPage++; if (typeof renderDashboardMonitoring === 'function') renderDashboardMonitoring(); });
@@ -1871,11 +1689,6 @@
       on('btnAddRequest', 'click', () => openAddRequestModal(null));
       on('btnReqViewGrid', 'click', () => { reqViewMode = 'grid'; renderRequests(); });
       on('btnReqViewTable', 'click', () => { reqViewMode = 'table'; renderRequests(); });
-      on('pmSearchInput', 'input', renderPmRequests);
-      on('pmFilterOfficer', 'change', renderPmRequests);
-      on('pmFilterStatus', 'change', renderPmRequests);
-      on('btnPmViewGrid', 'click', () => { pmViewMode = 'grid'; renderPmRequests(); });
-      on('btnPmViewTable', 'click', () => { pmViewMode = 'table'; renderPmRequests(); });
       on('salesDbSearch', 'input', renderSalesDatabase);
       on('salesDbFilterRole', 'change', renderSalesDatabase);
       on('pmDbSearch', 'input', renderPmDatabase);
